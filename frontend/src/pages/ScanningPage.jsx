@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, Loader2, Shield, Database, Newspaper, Calculator } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
-import axios from 'axios'
+import api from '../utils/axiosConfig'
 
 const STEPS = [
   { id: 1, label: 'Extracting Corporate Claims...', icon: Shield },
@@ -43,11 +43,10 @@ export default function ScanningPage() {
         }
 
         // Make actual API call
-        const response = await axios.post('http://localhost:5001/api/upload', uploadData, {
+        const response = await api.post('/api/upload', uploadData, {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
-          timeout: 120000, // 2 minutes timeout
         })
 
         if (response.data) {

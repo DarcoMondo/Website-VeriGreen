@@ -5,6 +5,7 @@ from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from services.auditor_service import AuditorService
 from services.pdf_extractor import PDFExtractor
+from middleware.auth import require_auth
 
 # Load environment variables from .env file in project root
 # Try multiple paths to find .env file
@@ -25,7 +26,7 @@ if not env_loaded:
     load_dotenv()  # Fallback to default behavior
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:5173", "http://127.0.0.1:5173"])
+CORS(app, origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_headers=["Content-Type", "Authorization"])
 
 UPLOAD_FOLDER = 'uploads'
 ALLOWED_EXTENSIONS = {'pdf'}
@@ -46,6 +47,7 @@ def health():
     return jsonify({"status": "healthy"}), 200
 
 @app.route('/api/upload', methods=['POST'])
+@require_auth
 def upload_file():
     try:
         if 'file' not in request.files:

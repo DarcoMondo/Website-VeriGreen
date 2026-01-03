@@ -50,7 +50,7 @@ export default function RemediationPage() {
               className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
             >
               <DownloadIcon className="w-4 h-4" />
-              Stampa audit
+              Print audit
             </button>
           </div>
 

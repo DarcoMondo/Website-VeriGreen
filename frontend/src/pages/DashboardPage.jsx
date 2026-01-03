@@ -65,7 +65,7 @@ export default function DashboardPage() {
               className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
             >
               <DownloadIcon className="w-4 h-4" />
-              Stampa dashboard
+              Print audit
             </button>
           </div>
           <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
