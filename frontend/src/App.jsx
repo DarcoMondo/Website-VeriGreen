@@ -55,7 +55,7 @@ function App() {
                 path="/remediation"
                 element={
                   <ProtectedRoute>
-                    <RemediationPage />
+                    <DashboardPage />
                   </ProtectedRoute>
                 }
               />

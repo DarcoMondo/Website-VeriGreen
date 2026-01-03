@@ -1,19 +1,23 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon } from 'lucide-react'
+import { useEffect, useState, useRef } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
 import ESRSChecklist from '../components/ESRSChecklist'
 import ESRSDetailedChecklist from '../components/ESRSDetailedChecklist'
 import EvidenceLocker from '../components/EvidenceLocker'
 import FineEstimator from '../components/FineEstimator'
+import RemediationItem from '../components/RemediationItem'
 import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 
 export default function DashboardPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { auditData, companyInfo } = useAuditContext()
   const [riskLevel, setRiskLevel] = useState('medium')
   const [riskLocked, setRiskLocked] = useState(false)
+  const [activeTab, setActiveTab] = useState('dashboard')
+  const esrsChecklistRef = useRef(null)
 
   useEffect(() => {
     if (!riskLocked && auditData?.sanctionRisk) {
@@ -28,7 +32,12 @@ export default function DashboardPage() {
       return
     }
     setRiskLevel(auditData.sanctionRisk?.level || 'medium')
-  }, [auditData, navigate])
+    
+    // Check if we're coming from /remediation route
+    if (location.pathname === '/remediation' || location.state?.tab === 'remediation') {
+      setActiveTab('remediation')
+    }
+  }, [auditData, navigate, location])
 
   if (!auditData) {
     return null
@@ -55,15 +64,25 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold text-slate-900 mb-2">
-                Executive Summary Dashboard
+                {activeTab === 'dashboard' ? 'Compliance Audit Report' : 'Action Plan & Remediation'}
               </h1>
               <p className="text-lg text-slate-600">
-                Compliance Shield Verdict for {auditData.companyName || companyInfo?.companyName}
+                {activeTab === 'dashboard' 
+                  ? `Compliance Shield Verdict for ${auditData.companyName || companyInfo?.companyName}`
+                  : 'AI-generated corrections to avoid legal penalties'
+                }
               </p>
             </div>
             <button
               onClick={async () => {
                 try {
+                  // Expand all accordions before generating PDF
+                  if (esrsChecklistRef.current) {
+                    esrsChecklistRef.current.expandAll()
+                    // Wait for React to update the DOM
+                    await new Promise(resolve => setTimeout(resolve, 300))
+                  }
+                  
                   const companyName = auditData.companyName || companyInfo?.companyName || 'audit'
                   const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
                   await saveAuditAsPdf(filename, {
@@ -77,20 +96,52 @@ export default function DashboardPage() {
               className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
             >
               <DownloadIcon className="w-4 h-4" />
-              Save audit
+              Download full report
             </button>
           </div>
-          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <p className="text-sm text-amber-800">
-              <strong>Disclaimer:</strong> This analysis provides a preliminary compliance assessment and does not constitute legal advice. 
-              Results should be validated by certified CSRD experts. This tool is designed to assist with pre-compliance screening, 
-              not to replace professional legal audit services.
-            </p>
+          
+          {/* Tabs */}
+          <div className="mt-6 flex gap-2 border-b border-slate-200">
+            <button
+              onClick={() => setActiveTab('dashboard')}
+              className={`px-6 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === 'dashboard'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Shield className="w-4 h-4 inline-block mr-2" />
+              Audit
+            </button>
+            <button
+              onClick={() => setActiveTab('remediation')}
+              className={`px-6 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === 'remediation'
+                  ? 'border-emerald-600 text-emerald-600'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <FileText className="w-4 h-4 inline-block mr-2" />
+              Remediation Plan
+            </button>
           </div>
+          
+          {activeTab === 'dashboard' && (
+            <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <p className="text-sm text-amber-800">
+                <strong>Disclaimer:</strong> This analysis provides a preliminary compliance assessment and does not constitute legal advice. 
+                Results should be validated by certified CSRD experts. This tool is designed to assist with pre-compliance screening, 
+                not to replace professional legal audit services.
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* Sanction Risk Gauge - Top Bar */}
-        <div className="card mb-6">
+        {/* Dashboard Tab Content */}
+        {activeTab === 'dashboard' && (
+          <>
+            {/* Sanction Risk Gauge - Top Bar */}
+            <div className="card mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-semibold text-slate-800 flex items-center gap-2">
               <Shield className="w-6 h-6 text-emerald-600" />
@@ -186,7 +237,7 @@ export default function DashboardPage() {
           <p className="text-sm text-slate-600 mb-4">
             Detailed verification of all European Sustainability Reporting Standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
           </p>
-          <ESRSDetailedChecklist csrdGaps={auditData.csrdGaps} />
+          <ESRSDetailedChecklist ref={esrsChecklistRef} csrdGaps={auditData.csrdGaps} />
         </div>
 
         {/* Evidence Locker */}
@@ -196,17 +247,66 @@ export default function DashboardPage() {
           </h3>
           <EvidenceLocker evidence={auditData.evidenceLocker} />
         </div>
+          </>
+        )}
 
-        {/* Action Button */}
-        <div className="flex flex-wrap justify-between gap-3">
-          <button
-            onClick={() => navigate('/remediation')}
-            className="btn-primary flex items-center gap-2 text-lg px-8 py-3"
-          >
-            View Remediation Plan
-            <ArrowRight className="w-5 h-5" />
-          </button>
-        </div>
+        {/* Remediation Tab Content */}
+        {activeTab === 'remediation' && (
+          <div>
+            {/* Remediation Plan */}
+            <div className="card mb-6">
+              <div className="flex items-center justify-between mb-6 gap-4">
+                <h2 className="text-2xl font-semibold text-slate-800 flex items-center gap-2">
+                  <FileText className="w-6 h-6 text-emerald-600" />
+                  Correction List
+                </h2>
+              </div>
+
+              {auditData.remediationPlan && auditData.remediationPlan.length > 0 ? (
+                <div className="space-y-4">
+                  {auditData.remediationPlan.map((item, index) => (
+                    <RemediationItem key={index} item={item} index={index + 1} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <CheckCircle className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
+                  <p className="text-lg text-slate-700 font-medium">
+                    No critical remediation items identified
+                  </p>
+                  <p className="text-slate-600 mt-2">
+                    Your sustainability report appears to be compliant with current regulations.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Summary */}
+            <div className="card bg-gradient-to-r from-emerald-50 to-slate-50 border-emerald-200">
+              <h3 className="text-xl font-semibold text-slate-800 mb-3">
+                Next Steps
+              </h3>
+              <ul className="space-y-2 text-slate-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span>Review each remediation item and implement suggested changes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span>Ensure all mandatory ESRS disclosures are included</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span>Verify claims with Life Cycle Assessment (LCA) documentation</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span>Re-run audit after implementing changes</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -141,6 +141,44 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
       navbar.style.display = 'none'
     }
 
+    // Open all accordions before generating PDF
+    // This is done by clicking all accordion buttons that are closed
+    const openAllAccordions = () => {
+      // Find all accordion buttons in ESRSDetailedChecklist
+      // They are buttons with class containing "bg-slate-50" that have a chevron icon
+      const accordionButtons = mainContent.querySelectorAll('button.w-full.p-4.bg-slate-50')
+      
+      accordionButtons.forEach(button => {
+        // Check if the accordion is closed by looking for ChevronDown icon
+        // or by checking if the next sibling (content div) doesn't exist or is hidden
+        const nextSibling = button.nextElementSibling
+        const isClosed = !nextSibling || 
+                        !nextSibling.classList.contains('p-4') ||
+                        nextSibling.style.display === 'none'
+        
+        // Also check for ChevronDown icon (closed state)
+        const svg = button.querySelector('svg')
+        if (svg) {
+          // Check if it's ChevronDown by looking at siblings or the icon itself
+          const hasChevronDown = button.querySelector('svg') && 
+                                 (nextSibling === null || !nextSibling.classList.contains('p-4'))
+          
+          if (isClosed || hasChevronDown) {
+            // Click to open the accordion
+            button.click()
+          }
+        } else if (isClosed) {
+          button.click()
+        }
+      })
+    }
+
+    // Open all accordions
+    openAllAccordions()
+    
+    // Wait for accordions to open and render (React needs time to update)
+    await new Promise(resolve => setTimeout(resolve, 600))
+
     // Add remediation content directly to the page if needed
     let remediationDiv = null
     

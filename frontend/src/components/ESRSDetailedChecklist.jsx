@@ -1,8 +1,20 @@
 import { CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 
-export default function ESRSDetailedChecklist({ csrdGaps }) {
+const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
   const [expandedSections, setExpandedSections] = useState({})
+
+  // Expose method to expand all sections
+  useImperativeHandle(ref, () => ({
+    expandAll: () => {
+      const allKeys = ['esrs1', 'esrs2', 'e1', 'e2', 'e3', 'e4', 'e5', 's1', 's2', 's3', 's4', 'g1']
+      const allExpanded = {}
+      allKeys.forEach(key => {
+        allExpanded[key] = true
+      })
+      setExpandedSections(allExpanded)
+    }
+  }))
 
   const toggleSection = (key) => {
     setExpandedSections(prev => ({
@@ -422,7 +434,11 @@ export default function ESRSDetailedChecklist({ csrdGaps }) {
       )}
     </div>
   )
-}
+})
+
+ESRSDetailedChecklist.displayName = 'ESRSDetailedChecklist'
+
+export default ESRSDetailedChecklist
 
 
 
