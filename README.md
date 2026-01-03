@@ -25,7 +25,7 @@ A production-ready B2B SaaS PoC designed to protect companies from EU sanctions 
    cd greenwash
    ```
 
-2. **Configure environment variables:**
+2. **Configure environment variables:** (create `.env` in root – it is ignored by Git)
    ```bash
    cp .env.example .env
    # Edit .env with your API keys
@@ -39,6 +39,8 @@ A production-ready B2B SaaS PoC designed to protect companies from EU sanctions 
 4. **Access the application:**
    - Frontend: http://localhost:5173
    - Backend API: http://localhost:5001
+
+5. **Generate printable audit** via the dashboard “Stampa dashboard” button (Cmd+P) after the scan completes; this is the canonical PDF export and automatically formats the entire report.
 
 ## 📂 Project Structure
 
@@ -128,6 +130,7 @@ Required environment variables:
 - API integrations may require adjustments based on actual API documentation
 - PDF extraction works with standard PDFs (text-based)
 - Gemini API responses are parsed as JSON - ensure proper error handling in production
+- Use the dashboard “Stampa dashboard” button (Cmd+P) to export the final audit; the custom `generateAuditPdf` flow was removed in favor of browser printing for consistency.
 
 ## 📄 License
 
