@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect } from 'react'
 import { CognitoUser, AuthenticationDetails } from 'amazon-cognito-identity-js'
-import { userPool } from '../config/cognito'
+import { userPool, COGNITO_CLIENT_ID } from '../config/cognito'
 import { jwtDecode } from 'jwt-decode'
 import { calculateSecretHash } from '../utils/cognitoHelper'
 
@@ -51,11 +51,12 @@ export function AuthProvider({ children }) {
       // Check if we need to calculate SECRET_HASH
       // If CLIENT_SECRET is defined in config, calculate and add it
       let secretHash = null
-      if (typeof window !== 'undefined' && window.COGNITO_CLIENT_SECRET) {
+      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
+      if (clientSecret) {
         secretHash = await calculateSecretHash(
           username,
-          '2vjhb0pd3vmduifdu9tb54hpup',
-          window.COGNITO_CLIENT_SECRET
+          COGNITO_CLIENT_ID,
+          clientSecret
         )
       }
 
@@ -97,11 +98,12 @@ export function AuthProvider({ children }) {
     try {
       // Check if we need to calculate SECRET_HASH
       let secretHash = null
-      if (typeof window !== 'undefined' && window.COGNITO_CLIENT_SECRET) {
+      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
+      if (clientSecret) {
         secretHash = await calculateSecretHash(
           email,
-          '2vjhb0pd3vmduifdu9tb54hpup',
-          window.COGNITO_CLIENT_SECRET
+          COGNITO_CLIENT_ID,
+          clientSecret
         )
       }
 
@@ -135,11 +137,12 @@ export function AuthProvider({ children }) {
     try {
       // Check if we need to calculate SECRET_HASH
       let secretHash = null
-      if (typeof window !== 'undefined' && window.COGNITO_CLIENT_SECRET) {
+      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
+      if (clientSecret) {
         secretHash = await calculateSecretHash(
           username,
-          '2vjhb0pd3vmduifdu9tb54hpup',
-          window.COGNITO_CLIENT_SECRET
+          COGNITO_CLIENT_ID,
+          clientSecret
         )
       }
 
@@ -176,6 +179,109 @@ export function AuthProvider({ children }) {
     setToken(null)
   }
 
+  const changePassword = (oldPassword, newPassword) => {
+    return new Promise((resolve, reject) => {
+      const cognitoUser = userPool.getCurrentUser()
+      if (!cognitoUser) {
+        reject(new Error('User not authenticated'))
+        return
+      }
+
+      cognitoUser.getSession((err, session) => {
+        if (err || !session.isValid()) {
+          reject(new Error('Invalid session'))
+          return
+        }
+
+        cognitoUser.changePassword(oldPassword, newPassword, (err, result) => {
+          if (err) {
+            reject(err)
+            return
+          }
+          resolve(result)
+        })
+      })
+    })
+  }
+
+  const deleteAccount = (password) => {
+    return new Promise((resolve, reject) => {
+      const cognitoUser = userPool.getCurrentUser()
+      if (!cognitoUser) {
+        reject(new Error('User not authenticated'))
+        return
+      }
+
+      cognitoUser.getSession((err, session) => {
+        if (err || !session.isValid()) {
+          reject(new Error('Invalid session'))
+          return
+        }
+
+        // First authenticate with current password
+        const authenticationDetails = new AuthenticationDetails({
+          Username: user.email,
+          Password: password
+        })
+
+        cognitoUser.authenticateUser(authenticationDetails, {
+          onSuccess: () => {
+            // After authentication, delete the user
+            cognitoUser.deleteUser((err, result) => {
+              if (err) {
+                reject(err)
+                return
+              }
+              // Clear local state
+              setUser(null)
+              setToken(null)
+              resolve(result)
+            })
+          },
+          onFailure: (err) => {
+            reject(err)
+          }
+        })
+      })
+    })
+  }
+
+  const forgotPassword = (username) => {
+    return new Promise((resolve, reject) => {
+      const cognitoUser = new CognitoUser({
+        Username: username,
+        Pool: userPool
+      })
+
+      cognitoUser.forgotPassword({
+        onSuccess: (result) => {
+          resolve(result)
+        },
+        onFailure: (err) => {
+          reject(err)
+        }
+      })
+    })
+  }
+
+  const confirmPassword = (username, code, newPassword) => {
+    return new Promise((resolve, reject) => {
+      const cognitoUser = new CognitoUser({
+        Username: username,
+        Pool: userPool
+      })
+
+      cognitoUser.confirmPassword(code, newPassword, {
+        onSuccess: () => {
+          resolve()
+        },
+        onFailure: (err) => {
+          reject(err)
+        }
+      })
+    })
+  }
+
   const getToken = () => {
     return token
   }
@@ -189,6 +295,10 @@ export function AuthProvider({ children }) {
         signUp,
         confirmSignUp,
         signOut,
+        changePassword,
+        deleteAccount,
+        forgotPassword,
+        confirmPassword,
         getToken,
         isAuthenticated: !!user
       }}

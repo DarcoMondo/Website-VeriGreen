@@ -7,6 +7,7 @@ import ESRSChecklist from '../components/ESRSChecklist'
 import ESRSDetailedChecklist from '../components/ESRSDetailedChecklist'
 import EvidenceLocker from '../components/EvidenceLocker'
 import FineEstimator from '../components/FineEstimator'
+import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 
 export default function DashboardPage() {
   const navigate = useNavigate()
@@ -61,11 +62,22 @@ export default function DashboardPage() {
               </p>
             </div>
             <button
-              onClick={() => window.print()}
+              onClick={async () => {
+                try {
+                  const companyName = auditData.companyName || companyInfo?.companyName || 'audit'
+                  const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
+                  await saveAuditAsPdf(filename, {
+                    includeRemediation: true,
+                    auditData: auditData
+                  })
+                } catch (error) {
+                  console.error('Error saving PDF:', error)
+                }
+              }}
               className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
             >
               <DownloadIcon className="w-4 h-4" />
-              Print audit
+              Save audit
             </button>
           </div>
           <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">

@@ -27,8 +27,32 @@ A production-ready B2B SaaS PoC designed to protect companies from EU sanctions 
 
 2. **Configure environment variables:** (create `.env` in root – it is ignored by Git)
    ```bash
-   cp .env.example .env
-   # Edit .env with your API keys
+   # Create .env file with the following variables:
+   ```
+   
+   Required variables:
+   ```env
+   # Google Generative AI API Key
+   GOOGLE_API_KEY=your_google_api_key_here
+   
+   # Carbon Interface API Key
+   CARBON_INTERFACE_API_KEY=your_carbon_interface_api_key_here
+   
+   # News API Key
+   NEWS_API_KEY=your_news_api_key_here
+   
+   # Flask Configuration
+   FLASK_ENV=production
+   FLASK_DEBUG=False
+   
+   # AWS Cognito Configuration (Backend)
+   COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
+   COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
+   COGNITO_REGION=eu-west-1
+   
+   # AWS Cognito Configuration (Frontend - must have VITE_ prefix)
+   VITE_COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
+   VITE_COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
    ```
 
 3. **Start services with Docker Compose:**

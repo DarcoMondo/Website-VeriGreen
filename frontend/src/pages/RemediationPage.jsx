@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { FileText, ArrowLeft, CheckCircle, Download as DownloadIcon } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import RemediationItem from '../components/RemediationItem'
+import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 
 export default function RemediationPage() {
   const navigate = useNavigate()
@@ -45,13 +46,6 @@ export default function RemediationPage() {
               <FileText className="w-6 h-6 text-emerald-600" />
               Correction List
             </h2>
-            <button
-              onClick={() => window.print()}
-              className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
-            >
-              <DownloadIcon className="w-4 h-4" />
-              Print audit
-            </button>
           </div>
 
           {auditData.remediationPlan && auditData.remediationPlan.length > 0 ? (

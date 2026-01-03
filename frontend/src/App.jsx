@@ -6,10 +6,12 @@ import DashboardPage from './pages/DashboardPage'
 import RemediationPage from './pages/RemediationPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
+import AccountPage from './pages/AccountPage'
+import AboutPage from './pages/AboutPage'
 import { AuditContext } from './context/AuditContext'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import Header from './components/Header'
+import Navbar from './components/Navbar'
 
 function App() {
   const [auditData, setAuditData] = useState(null)
@@ -21,7 +23,7 @@ function App() {
       <AuditContext.Provider value={{ auditData, setAuditData, companyInfo, setCompanyInfo, uploadData, setUploadData }}>
         <Router>
           <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
-            <Header />
+            <Navbar />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
@@ -54,6 +56,22 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <RemediationPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/account"
+                element={
+                  <ProtectedRoute>
+                    <AccountPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/about"
+                element={
+                  <ProtectedRoute>
+                    <AboutPage />
                   </ProtectedRoute>
                 }
               />

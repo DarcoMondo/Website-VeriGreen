@@ -4,10 +4,15 @@ import requests
 from functools import wraps
 from flask import request, jsonify
 from jwt import PyJWKClient
+from dotenv import load_dotenv
 
-# Cognito User Pool configuration
-COGNITO_USER_POOL_ID = 'eu-west-1_bc6TsE1QK'
-COGNITO_REGION = 'eu-west-1'
+# Load environment variables
+load_dotenv()
+
+# Cognito User Pool configuration from environment variables
+COGNITO_USER_POOL_ID = os.getenv('COGNITO_USER_POOL_ID', 'eu-west-1_bc6TsE1QK')
+COGNITO_CLIENT_ID = os.getenv('COGNITO_CLIENT_ID', '2vjhb0pd3vmduifdu9tb54hpup')
+COGNITO_REGION = os.getenv('COGNITO_REGION', 'eu-west-1')
 COGNITO_ISSUER = f'https://cognito-idp.{COGNITO_REGION}.amazonaws.com/{COGNITO_USER_POOL_ID}'
 
 # Initialize JWKS client
@@ -26,7 +31,7 @@ def verify_token(token):
             token,
             signing_key.key,
             algorithms=['RS256'],
-            audience='2vjhb0pd3vmduifdu9tb54hpup',  # Client ID
+            audience=COGNITO_CLIENT_ID,  # Client ID from environment
             issuer=COGNITO_ISSUER
         )
         
