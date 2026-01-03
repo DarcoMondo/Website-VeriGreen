@@ -64,7 +64,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold text-slate-900 mb-2">
-                {activeTab === 'dashboard' ? 'Compliance Audit Report' : 'Action Plan & Remediation'}
+                {activeTab === 'dashboard' ? 'Compliance Audit' : 'Action Plan & Remediation'}
               </h1>
               <p className="text-lg text-slate-600">
                 {activeTab === 'dashboard' 
