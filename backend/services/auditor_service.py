@@ -60,7 +60,9 @@ class AuditorService:
             response = requests.get(url, params=params, timeout=10)
             if response.status_code == 200:
                 data = response.json()
-                articles = data.get('articles', [])[:3]
+                articles = data.get('articles', [])
+                # Sort by publishedAt to ensure consistent ordering
+                articles = sorted(articles, key=lambda x: x.get('publishedAt', ''), reverse=True)[:3]
                 return articles
             return []
         except Exception:
@@ -375,8 +377,8 @@ This output is generated for informational and pre-audit screening purposes only
                 response = self.model.generate_content(
                     prompt,
                     generation_config={
-                        'temperature': 0.7,
-                        'top_p': 0.8,
+                        'temperature': 0.1,  # Lower temperature for more consistent results
+                        'top_p': 0.95,       # Higher top_p for more deterministic sampling
                         'top_k': 40,
                     }
                 )

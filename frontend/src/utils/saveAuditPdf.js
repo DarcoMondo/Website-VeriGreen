@@ -114,7 +114,7 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
     const html2pdf = html2pdfModule.default || html2pdfModule
 
     if (!html2pdf) {
-      throw new Error('html2pdf.js non è disponibile')
+      throw new Error('html2pdf.js is not available')
     }
 
     // Find the main content
@@ -262,7 +262,7 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
 
   } catch (error) {
     console.error('Error generating PDF:', error)
-    alert('Errore durante il salvataggio del PDF: ' + (error.message || error))
+    alert('Error saving PDF: ' + (error.message || error))
     
     // Restore navbar in case of error
     const navbar = document.querySelector('header')

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
 import ESRSChecklist from '../components/ESRSChecklist'
@@ -13,7 +13,7 @@ import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 export default function DashboardPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { auditData, companyInfo } = useAuditContext()
+  const { auditData, companyInfo, setAuditData, setUploadData, setCompanyInfo } = useAuditContext()
   const [riskLevel, setRiskLevel] = useState('medium')
   const [riskLocked, setRiskLocked] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -71,31 +71,47 @@ export default function DashboardPage() {
                 }
               </p>
             </div>
-            <button
-              onClick={async () => {
-                try {
-                  // Expand all accordions before generating PDF
-                  if (esrsChecklistRef.current) {
-                    esrsChecklistRef.current.expandAll()
-                    // Wait for React to update the DOM
-                    await new Promise(resolve => setTimeout(resolve, 300))
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  // Clear audit data and navigate to upload page
+                  setAuditData(null)
+                  setUploadData(null)
+                  setCompanyInfo(null)
+                  navigate('/')
+                }}
+                className="flex items-center gap-2 text-sm px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-medium transition-colors"
+                title="Upload a new document to generate a new report"
+              >
+                <RefreshCw className="w-4 h-4" />
+                New Report
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    // Expand all accordions before generating PDF
+                    if (esrsChecklistRef.current) {
+                      esrsChecklistRef.current.expandAll()
+                      // Wait for React to update the DOM
+                      await new Promise(resolve => setTimeout(resolve, 300))
+                    }
+                    
+                    const companyName = auditData.companyName || companyInfo?.companyName || 'audit'
+                    const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
+                    await saveAuditAsPdf(filename, {
+                      includeRemediation: true,
+                      auditData: auditData
+                    })
+                  } catch (error) {
+                    console.error('Error saving PDF:', error)
                   }
-                  
-                  const companyName = auditData.companyName || companyInfo?.companyName || 'audit'
-                  const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
-                  await saveAuditAsPdf(filename, {
-                    includeRemediation: true,
-                    auditData: auditData
-                  })
-                } catch (error) {
-                  console.error('Error saving PDF:', error)
-                }
-              }}
-              className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
-            >
-              <DownloadIcon className="w-4 h-4" />
-              Download full report
-            </button>
+                }}
+                className="btn-secondary flex items-center gap-2 text-sm px-4 py-2"
+              >
+                <DownloadIcon className="w-4 h-4" />
+                Download full report
+              </button>
+            </div>
           </div>
           
           {/* Tabs */}
