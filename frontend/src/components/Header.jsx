@@ -21,7 +21,7 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center gap-2 text-slate-900 hover:text-emerald-600 transition-colors">
             <Shield className="w-6 h-6 text-emerald-600" />
-            <span className="font-bold text-lg">AI Greenwashing Risk Scanner</span>
+            <span className="font-bold text-lg">Greenwash Claim Scanner</span>
           </Link>
           
           <div className="flex items-center gap-4">

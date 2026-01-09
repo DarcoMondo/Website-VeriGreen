@@ -102,7 +102,7 @@ export default function UploadPage() {
       <div className="w-full max-w-4xl">
         <div className="text-center mb-8">
           <h1 className="text-5xl font-bold text-slate-900 mb-3">
-            AI Greenwashing Risk Scanner
+            Greenwash Claim Scanner
           </h1>
           <p className="text-xl text-slate-600">
             CSRD & Green Claims Directive Compliance Shield

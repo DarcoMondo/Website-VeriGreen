@@ -1,8 +1,8 @@
-# AI Greenwashing Risk Scanner - Descrizione Completa del Sistema
+# Greenwash Claim Scanner - Descrizione Completa del Sistema
 
 ## 📋 Panoramica
 
-**AI Greenwashing Risk Scanner** è una piattaforma B2B SaaS che analizza automaticamente i Sustainability Report (PDF) delle aziende per verificare la compliance con le direttive europee CSRD (Corporate Sustainability Reporting Directive) e Green Claims Directive 2026, identificando potenziali rischi di greenwashing e gap di compliance.
+**Greenwash Claim Scanner** è una piattaforma B2B SaaS che analizza automaticamente i Sustainability Report (PDF) delle aziende per verificare la compliance con le direttive europee CSRD (Corporate Sustainability Reporting Directive) e Green Claims Directive 2026, identificando potenziali rischi di greenwashing e gap di compliance.
 
 ---
 

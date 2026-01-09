@@ -1,79 +1,130 @@
-# AI Greenwashing Risk Scanner
+# Greenwash Claim Scanner
 
-An AI-assisted CSRD & Greenwashing Risk Pre-Audit Tool - Early-warning and quality screening system for EU regulations (CSRD & Green Claims Directive 2026).
+## Introduction
 
-## 🏗️ Architecture
+Greenwash Claim Scanner is an AI-assisted pre-audit tool that helps companies navigate EU CSRD (Corporate Sustainability Reporting Directive) and Green Claims Directive 2026 compliance. It analyzes sustainability reports to identify potential compliance gaps, flag greenwashing risks, and provide preliminary remediation suggestions before publication.
 
-- **Backend**: Python 3.11 + Flask + Gemini 1.5 Flash
-- **Frontend**: React (Vite) + Tailwind CSS + Shadcn/UI
-- **Orchestration**: Docker Compose
+## Description
 
-## 🚀 Quick Start
+Greenwash Claim Scanner processes PDF sustainability reports using Google Gemini AI to check for mandatory ESRS disclosures, identify potential greenwashing signals, and cross-reference corporate claims against external data sources. The application provides an early-warning system that helps companies catch compliance issues before they become regulatory problems, saving time and reducing legal exposure.
+
+Key features:
+- Extract and analyze text from PDF sustainability reports
+- Check for presence of mandatory ESRS disclosures (E1-E5, S1-S4, G1)
+- Identify potential greenwashing risk signals (vague terms, unsubstantiated claims)
+- Cross-reference corporate claims against external data (news, Wikipedia, benchmarks)
+- Calculate theoretical regulatory exposure based on CSRD Article 51
+- Generate preliminary remediation suggestions with before/after text comparisons
+- Export comprehensive PDF reports with all findings
+
+## Technologies Used
+
+**Backend:**
+- Python Flask
+- Google Gemini 2.0 Flash (AI analysis)
+- PyPDF2 (PDF text extraction)
+- AWS Cognito (authentication)
+
+**Frontend:**
+- React with Vite
+- Tailwind CSS
+- Lucide React (icons)
+- html2pdf.js (PDF export)
+
+**External Services:**
+- Google Gemini API
+- NewsAPI
+- Wikipedia API (MediaWiki REST API)
+- Carbon Interface API
+
+**Infrastructure:**
+- Docker & Docker Compose
+
+## Getting Started
 
 ### Prerequisites
 
-- Docker & Docker Compose
-- API Keys:
-  - Google Generative AI (Gemini)
-  - Carbon Interface API
-  - NewsAPI
+- Docker and Docker Compose installed
+- Google Generative AI API key (for Gemini)
+- NewsAPI key
+- Carbon Interface API key
+- AWS Cognito User Pool ID and Client ID
 
-### Setup
+### Installation
 
-1. **Clone and navigate to the project:**
-   ```bash
-   cd greenwash
-   ```
+1. Clone the repository:
+```bash
+git clone https://github.com/DarcoMondo/Website-GreenwashingRiskScanner.git
+cd Website-GreenwashingRiskScanner-main
+```
 
-2. **Configure environment variables:** (create `.env` in root – it is ignored by Git)
-   ```bash
-   # Create .env file with the following variables:
-   ```
-   
-   Required variables:
-   ```env
-   # Google Generative AI API Key
-   GOOGLE_API_KEY=your_google_api_key_here
-   
-   # Carbon Interface API Key
-   CARBON_INTERFACE_API_KEY=your_carbon_interface_api_key_here
-   
-   # News API Key
-   NEWS_API_KEY=your_news_api_key_here
-   
-   # Flask Configuration
-   FLASK_ENV=production
-   FLASK_DEBUG=False
-   
-   # AWS Cognito Configuration (Backend)
-   COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
-   COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
-   COGNITO_REGION=eu-west-1
-   
-   # AWS Cognito Configuration (Frontend - must have VITE_ prefix)
-   VITE_COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
-   VITE_COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
-   ```
+2. Create a `.env` file in the root directory:
+```env
+# Google Generative AI API Key
+GOOGLE_API_KEY=your_google_api_key_here
 
-3. **Start services with Docker Compose:**
-   ```bash
-   docker-compose up --build
-   ```
+# Carbon Interface API Key
+CARBON_INTERFACE_API_KEY=your_carbon_interface_api_key_here
 
-4. **Access the application:**
-   - Frontend: http://localhost:5173
-   - Backend API: http://localhost:5001
+# News API Key
+NEWS_API_KEY=your_news_api_key_here
 
-5. **Generate printable audit** via the dashboard “Stampa dashboard” button (Cmd+P) after the scan completes; this is the canonical PDF export and automatically formats the entire report.
+# Flask Configuration
+FLASK_ENV=production
+FLASK_DEBUG=False
 
-## 📂 Project Structure
+# AWS Cognito Configuration (Backend)
+COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
+COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
+COGNITO_REGION=eu-west-1
+
+# AWS Cognito Configuration (Frontend - must have VITE_ prefix)
+VITE_COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
+VITE_COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
+```
+
+3. Start the application:
+```bash
+docker-compose up --build
+```
+
+4. Access the application:
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5001`
+
+### API Keys
+
+- **Google Gemini API**: Get your key from [Google AI Studio](https://makersuite.google.com/app/apikey)
+- **NewsAPI**: Get your key from [News API](https://newsapi.org/register)
+- **Carbon Interface API**: Get your key from [Carbon Interface](https://www.carboninterface.com/)
+- **AWS Cognito**: Set up a User Pool in [AWS Cognito Console](https://console.aws.amazon.com/cognito/)
+
+### Docker Commands
+
+```bash
+# Start services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+
+# Rebuild and restart
+docker-compose up --build
+```
+
+## Project Structure
 
 ```
-greenwash/
+Website-GreenwashingRiskScanner-main/
 ├── backend/
 │   ├── services/
-│   │   ├── auditor_service.py    # Core audit logic with Gemini
+│   │   ├── auditor_service.py    # Core analysis logic with Gemini
 │   │   └── pdf_extractor.py      # PDF text extraction
+│   ├── middleware/
+│   │   └── auth.py               # AWS Cognito JWT verification
 │   ├── app.py                     # Flask API endpoints
 │   ├── requirements.txt
 │   └── Dockerfile
@@ -88,14 +139,14 @@ greenwash/
 └── docker-compose.yml
 ```
 
-## 🔄 User Journey
+## User Journey
 
 ### Phase 1: Intake
 - Upload PDF sustainability report
 - Enter company details (name, industry, turnover)
 
 ### Phase 2: Scanning
-- AI-powered audit with progress indicators
+- AI-powered analysis with progress indicators
 - External data fetching (news, benchmarks, Wikipedia)
 
 ### Phase 3: Preliminary Assessment
@@ -108,7 +159,7 @@ greenwash/
 - AI-assisted suggestions for further review
 - Export preliminary assessment report
 
-## 🛠️ Development
+## Development
 
 ### Backend Development
 
@@ -128,36 +179,14 @@ npm install
 npm run dev
 ```
 
-## 🔐 Environment Variables
-
-Required environment variables:
-
-- `GOOGLE_API_KEY`: Google Generative AI API key for Gemini
-- `CARBON_INTERFACE_API_KEY`: Carbon Interface API key
-- `NEWS_API_KEY`: NewsAPI key
-
-## 📝 API Endpoints
-
-- `GET /health` - Health check
-- `POST /api/upload` - Upload PDF and run audit
-
-## 🎨 Design System
-
-- **Colors**: Slate & Emerald Green
-- **UI Framework**: Tailwind CSS
-- **Icons**: Lucide React
-- **Charts**: Recharts
-
-## ⚠️ Important Notes
+## Important Notes
 
 - **Disclaimer**: This analysis is generated for informational and pre-audit purposes only. It does not constitute legal advice, certification, or a determination of regulatory compliance. Final assessment must be performed by qualified professionals.
 - This is a PoC (Proof of Concept) - an AI-assisted early-warning and quality screening system
 - API integrations may require adjustments based on actual API documentation
 - PDF extraction works with standard PDFs (text-based)
 - Gemini API responses are parsed as JSON - ensure proper error handling in production
-- Use the dashboard "Stampa dashboard" button (Cmd+P) to export the final audit; the custom `generateAuditPdf` flow was removed in favor of browser printing for consistency.
 
-## 📄 License
+## License
 
 Proprietary - Internal Use Only
-

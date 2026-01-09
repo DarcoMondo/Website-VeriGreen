@@ -134,7 +134,7 @@ export default function SignupPage() {
             <Shield className="w-8 h-8 text-emerald-600" />
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-2">
-            AI Greenwashing Risk Scanner
+            Greenwash Claim Scanner
           </h1>
           <p className="text-lg text-slate-600">
             Create your account to get started

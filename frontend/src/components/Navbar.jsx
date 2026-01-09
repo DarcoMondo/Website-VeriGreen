@@ -34,7 +34,7 @@ export default function Navbar() {
             onClick={() => setIsMenuOpen(false)}
           >
             <Shield className="w-6 h-6 text-emerald-600" />
-            <span className="font-bold text-lg">AI Greenwashing Risk Scanner</span>
+            <span className="font-bold text-lg">Greenwash Claim Scanner</span>
           </Link>
           
           {/* Hamburger Button - Always Visible */}

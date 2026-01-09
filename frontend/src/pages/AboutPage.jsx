@@ -7,7 +7,7 @@ export default function AboutPage() {
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-slate-900 mb-2 flex items-center gap-3">
             <Shield className="w-10 h-10 text-emerald-600" />
-            About AI Greenwashing Risk Scanner
+            About Greenwash Claim Scanner
           </h1>
           <p className="text-lg text-slate-600">
             AI-assisted CSRD & Greenwashing Risk Pre-Audit Tool - Early-warning and quality screening system
@@ -22,7 +22,7 @@ export default function AboutPage() {
               Our Mission
             </h2>
             <p className="text-slate-700 leading-relaxed">
-              AI Greenwashing Risk Scanner is an AI-assisted CSRD & Greenwashing Risk Pre-Audit Tool 
+              Greenwash Claim Scanner is an AI-assisted CSRD & Greenwashing Risk Pre-Audit Tool 
               designed as an early-warning and quality screening system. It helps companies identify 
               potential areas for further review related to EU regulations, specifically the Corporate 
               Sustainability Reporting Directive (CSRD) and the Green Claims Directive 2026. Our 
