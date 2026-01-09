@@ -74,13 +74,13 @@ FLASK_ENV=production
 FLASK_DEBUG=False
 
 # AWS Cognito Configuration (Backend)
-COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
-COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
-COGNITO_REGION=eu-west-1
+COGNITO_USER_POOL_ID=your_congito_user_pool_id
+COGNITO_CLIENT_ID=your_congito_client_id
+COGNITO_REGION=eyour_congito_region
 
 # AWS Cognito Configuration (Frontend - must have VITE_ prefix)
-VITE_COGNITO_USER_POOL_ID=eu-west-1_bc6TsE1QK
-VITE_COGNITO_CLIENT_ID=2vjhb0pd3vmduifdu9tb54hpup
+VITE_COGNITO_USER_POOL_ID=your_congito_user_pool_id
+VITE_COGNITO_CLIENT_ID=your_congito_client_id
 ```
 
 3. Start the application:
