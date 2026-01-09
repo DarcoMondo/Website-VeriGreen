@@ -54,7 +54,7 @@ Key features:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/DarcoMondo/Website-GreenwashingRiskScanner.git
+git clone https://github.com/DarcoMondo/Website-GreenwashClaimScanner.git
 cd Website-GreenwashingRiskScanner-main
 ```
 
