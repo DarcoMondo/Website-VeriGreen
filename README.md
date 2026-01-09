@@ -55,7 +55,7 @@ Key features:
 1. Clone the repository:
 ```bash
 git clone https://github.com/DarcoMondo/Website-GreenwashClaimScanner.git
-cd Website-GreenwashingRiskScanner-main
+cd Website-Website-GreenwashClaimScanner-main
 ```
 
 2. Create a `.env` file in the root directory:
