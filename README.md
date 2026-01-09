@@ -21,9 +21,8 @@ Key features:
 
 **Backend:**
 - Python Flask
-- Google Gemini 2.0 Flash (AI analysis)
 - PyPDF2 (PDF text extraction)
-- AWS Cognito (authentication)
+
 
 **Frontend:**
 - React with Vite
@@ -32,6 +31,7 @@ Key features:
 - html2pdf.js (PDF export)
 
 **External Services:**
+- AWS Cognito (authentication)
 - Google Gemini API
 - NewsAPI
 - Wikipedia API (MediaWiki REST API)
