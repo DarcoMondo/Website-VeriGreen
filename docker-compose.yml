@@ -23,7 +23,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        - VITE_API_URL=http://api.greenwashscanner.hopto.org
+        - VITE_API_URL=https://api.greenwashscanner.hopto.org
     container_name: ecolabel-frontend
     ports:
       - "5173:5173"
