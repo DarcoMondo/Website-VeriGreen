@@ -31,7 +31,7 @@ services:
     env_file:
       - .env
     environment:
-      - VITE_API_URL=http://localhost:5001
+      - VITE_API_URL=http://api.greenwashscanner.hopto.org
     networks:
       - ecolabel-network
     depends_on:
@@ -41,4 +41,3 @@ services:
 networks:
   ecolabel-network:
     driver: bridge
-

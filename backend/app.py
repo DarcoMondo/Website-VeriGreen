@@ -26,7 +26,12 @@ if not env_loaded:
     load_dotenv()  # Fallback to default behavior
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_headers=["Content-Type", "Authorization"])
+CORS(app, origins=[
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://greenwashscanner.hopto.org",
+    "http://greenwashscanner.hopto.org",
+], allow_headers=["Content-Type", "Authorization"])
 
 UPLOAD_FOLDER = 'uploads'
 ALLOWED_EXTENSIONS = {'pdf'}
