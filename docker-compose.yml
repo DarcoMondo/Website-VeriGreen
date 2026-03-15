@@ -22,16 +22,11 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://api.greenwashscanner.hopto.org
     container_name: ecolabel-frontend
     ports:
       - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    env_file:
-      - .env
-    environment:
-      - VITE_API_URL=http://api.greenwashscanner.hopto.org
     networks:
       - ecolabel-network
     depends_on:
