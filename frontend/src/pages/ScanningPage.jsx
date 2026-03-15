@@ -49,7 +49,22 @@ export default function ScanningPage() {
           },
         })
 
+        console.log('ScanningPage: API response received:', {
+          hasData: !!response.data,
+          keys: response.data ? Object.keys(response.data) : [],
+          hasRegulatoryIndicator: !!response.data?.regulatoryExposureIndicator
+        })
+
         if (response.data) {
+          // Validate response has required structure
+          if (!response.data.regulatoryExposureIndicator) {
+            console.warn('ScanningPage: Response missing regulatoryExposureIndicator, adding default')
+            response.data.regulatoryExposureIndicator = {
+              confidenceIndicator: 0.5,
+              level: 'medium',
+              summary: 'Response validation - using defaults'
+            }
+          }
           setAuditData(response.data)
           navigate('/dashboard')
         } else {

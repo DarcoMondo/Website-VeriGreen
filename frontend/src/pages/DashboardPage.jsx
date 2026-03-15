@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
@@ -19,26 +19,63 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const esrsChecklistRef = useRef(null)
 
+  // Build safe data with defaults — BEFORE any hooks that use it
+  const safeAuditData = useMemo(() => {
+    if (!auditData) return null
+    return {
+      ...auditData,
+      regulatoryExposureIndicator: auditData.regulatoryExposureIndicator || {
+        confidenceIndicator: 0.5,
+        level: 'medium',
+        summary: 'Using default values'
+      },
+      greenwashing: auditData.greenwashing || {
+        greenwashingRiskSignalsDetected: false,
+        vagueTerms: [],
+        claims: []
+      },
+      csrdGaps: auditData.csrdGaps || {},
+      remediationPlan: auditData.remediationPlan || [],
+      evidenceLocker: auditData.evidenceLocker || {
+        newsArticles: [],
+        wikipedia: {},
+        carbonBenchmark: {}
+      }
+    }
+  }, [auditData])
+
+  // ALL hooks MUST be called before any return — React rule
   useEffect(() => {
     if (!auditData) {
       navigate('/')
       return
     }
-    
-    // Set risk level only once when auditData is first loaded
-    if (!riskLocked && auditData?.regulatoryExposureIndicator) {
-      setRiskLevel(auditData.regulatoryExposureIndicator.level || 'medium')
+
+    if (!riskLocked && safeAuditData?.regulatoryExposureIndicator) {
+      setRiskLevel(safeAuditData.regulatoryExposureIndicator.level || 'medium')
       setRiskLocked(true)
     }
-    
-    // Check if we're coming from /remediation route
+
     if (location.pathname === '/remediation' || location.state?.tab === 'remediation') {
       setActiveTab('remediation')
     }
-  }, [auditData, navigate, location, riskLocked])
+  }, [auditData, safeAuditData, navigate, location, riskLocked])
 
-  if (!auditData) {
-    return null
+  // Early returns AFTER all hooks
+  if (!auditData || !safeAuditData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-slate-600 mb-4">Loading audit data...</p>
+          <button
+            onClick={() => navigate('/')}
+            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+          >
+            Go to Upload Page
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const getRiskColor = (level) => {
@@ -66,7 +103,7 @@ export default function DashboardPage() {
               </h1>
               <p className="text-lg text-slate-600">
                 {activeTab === 'dashboard' 
-                  ? `Pre-Audit Risk Screening for ${auditData.companyName || companyInfo?.companyName}`
+                  ? `Pre-Audit Risk Screening for ${safeAuditData.companyName || companyInfo?.companyName || 'Company'}`
                   : 'AI-assisted suggestions for further review'
                 }
               </p>
@@ -74,7 +111,6 @@ export default function DashboardPage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => {
-                  // Clear audit data and navigate to upload page
                   setAuditData(null)
                   setUploadData(null)
                   setCompanyInfo(null)
@@ -89,18 +125,16 @@ export default function DashboardPage() {
               <button
                 onClick={async () => {
                   try {
-                    // Expand all accordions before generating PDF
                     if (esrsChecklistRef.current) {
                       esrsChecklistRef.current.expandAll()
-                      // Wait for React to update the DOM
                       await new Promise(resolve => setTimeout(resolve, 300))
                     }
                     
-                    const companyName = auditData.companyName || companyInfo?.companyName || 'audit'
+                    const companyName = safeAuditData.companyName || companyInfo?.companyName || 'audit'
                     const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
                     await saveAuditAsPdf(filename, {
                       includeRemediation: true,
-                      auditData: auditData
+                      auditData: safeAuditData
                     })
                   } catch (error) {
                     console.error('Error saving PDF:', error)
@@ -168,7 +202,7 @@ export default function DashboardPage() {
               {riskLevel.toUpperCase()} EXPOSURE
             </div>
           </div>
-          <SanctionRiskGauge riskData={auditData.regulatoryExposureIndicator} />
+          <SanctionRiskGauge riskData={safeAuditData.regulatoryExposureIndicator} />
         </div>
 
         {/* Main Panel Grid */}
@@ -176,31 +210,31 @@ export default function DashboardPage() {
           {/* Fine Estimator */}
           <div className="card">
             <FineEstimator
-              turnover={auditData.turnover || companyInfo?.turnover || 0}
-              riskData={auditData.regulatoryExposureIndicator}
+              turnover={safeAuditData.turnover || companyInfo?.turnover || 0}
+              riskData={safeAuditData.regulatoryExposureIndicator}
             />
           </div>
 
           {/* Greenwashing Risk Signals */}
           <div className="card">
             <h3 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-              {auditData.greenwashing?.greenwashingRiskSignalsDetected ? (
+              {safeAuditData.greenwashing?.greenwashingRiskSignalsDetected ? (
                 <AlertTriangle className="w-5 h-5 text-red-600" />
               ) : (
                 <CheckCircle className="w-5 h-5 text-emerald-600" />
               )}
               Potential Greenwashing Risk Signals
             </h3>
-            {auditData.greenwashing?.greenwashingRiskSignalsDetected ? (
+            {safeAuditData.greenwashing?.greenwashingRiskSignalsDetected ? (
               <div className="space-y-3">
                 <p className="text-red-700 font-medium">
                   ⚠️ Potential vague or unsubstantiated claims identified
                 </p>
-                {auditData.greenwashing.vagueTerms?.length > 0 && (
+                {safeAuditData.greenwashing.vagueTerms?.length > 0 && (
                   <div>
                     <p className="text-sm font-medium text-slate-700 mb-2">Problematic Terms:</p>
                     <div className="flex flex-wrap gap-2">
-                      {auditData.greenwashing.vagueTerms.map((term, idx) => (
+                      {safeAuditData.greenwashing.vagueTerms.map((term, idx) => (
                         <span
                           key={idx}
                           className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm"
@@ -211,11 +245,11 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 )}
-                {auditData.greenwashing.claims?.length > 0 && (
+                {safeAuditData.greenwashing.claims?.length > 0 && (
                   <div className="mt-4">
                     <p className="text-sm font-medium text-slate-700 mb-2">Specific Claims:</p>
                     <div className="space-y-2">
-                      {auditData.greenwashing.claims.slice(0, 3).map((claim, idx) => (
+                      {safeAuditData.greenwashing.claims.slice(0, 3).map((claim, idx) => (
                         <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                           <p className="text-sm text-slate-800 font-medium">{claim.claim}</p>
                           <p className="text-xs text-slate-600 mt-1">{claim.issue}</p>
@@ -252,7 +286,7 @@ export default function DashboardPage() {
           <p className="text-sm text-slate-600 mb-4">
             Detailed verification of all European Sustainability Reporting Standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
           </p>
-          <ESRSDetailedChecklist ref={esrsChecklistRef} csrdGaps={auditData.csrdGaps} />
+          <ESRSDetailedChecklist ref={esrsChecklistRef} csrdGaps={safeAuditData.csrdGaps} />
         </div>
 
           {/* Evidence Locker */}
@@ -264,7 +298,7 @@ export default function DashboardPage() {
             External data (news, Wikipedia, benchmarks) is provided as contextual information and 
             reputational or consistency signals. This does not constitute factual proof or legal evidence.
           </p>
-          <EvidenceLocker evidence={auditData.evidenceLocker} />
+          <EvidenceLocker evidence={safeAuditData.evidenceLocker} />
         </div>
           </>
         )}
@@ -281,9 +315,9 @@ export default function DashboardPage() {
                 </h2>
               </div>
 
-              {auditData.remediationPlan && auditData.remediationPlan.length > 0 ? (
+              {safeAuditData.remediationPlan && safeAuditData.remediationPlan.length > 0 ? (
                 <div className="space-y-4">
-                  {auditData.remediationPlan.map((item, index) => (
+                  {safeAuditData.remediationPlan.map((item, index) => (
                     <RemediationItem key={index} item={item} index={index + 1} />
                   ))}
                 </div>
@@ -330,4 +364,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

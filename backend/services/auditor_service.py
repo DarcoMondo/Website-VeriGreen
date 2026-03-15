@@ -1,8 +1,17 @@
 import os
 import google.generativeai as genai
 import requests
-from typing import Dict, List, Any
 import json
+import logging
+from typing import Dict, List, Any
+from datetime import datetime, timezone
+
+# 1. Configure Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 class AuditorService:
     def __init__(self):
@@ -11,31 +20,77 @@ class AuditorService:
         self.news_api_key = os.getenv('NEWS_API_KEY')
         
         self.model = None
-        if self.google_api_key:
+
+        if not self.google_api_key:
+            logger.error("GOOGLE_API_KEY is missing from environment variables.")
+            return
+
+        try:
+            genai.configure(api_key=self.google_api_key)
+            
+            # First, try to list available models
+            available_models = []
             try:
-                genai.configure(api_key=self.google_api_key)
-                # Try gemini-2.0-flash first, fallback to gemini-1.5-flash
+                for model in genai.list_models():
+                    if 'generateContent' in model.supported_generation_methods:
+                        model_name = model.name.replace('models/', '')
+                        available_models.append(model_name)
+                        logger.info(f"Found available model: {model_name}")
+            except Exception as e:
+                logger.warning(f"Could not list models: {e}. Trying default models...")
+            
+            # Models to try (in order of preference)
+            models_to_try = []
+            
+            # Add available models first if we found any
+            if available_models:
+                # Prefer models with "pro" or "flash" in name
+                pro_models = [m for m in available_models if 'pro' in m.lower()]
+                flash_models = [m for m in available_models if 'flash' in m.lower()]
+                other_models = [m for m in available_models if m not in pro_models + flash_models]
+                models_to_try = pro_models + flash_models + other_models
+            else:
+                # Fallback to common model names (try various formats)
+                models_to_try = [
+                    'gemini-pro',
+                    'models/gemini-pro', 
+                    'gemini-1.5-flash',
+                    'models/gemini-1.5-flash',
+                    'gemini-1.5-pro',
+                    'models/gemini-1.5-pro',
+                    'gemini-pro-vision',
+                    'models/gemini-pro-vision'
+                ]
+
+            logger.info(f"Trying models in order: {models_to_try[:5]}...")  # Log first 5 to avoid spam
+            
+            for model_name in models_to_try:
                 try:
-                    self.model = genai.GenerativeModel('gemini-2.0-flash-exp')
-                except Exception:
-                    try:
-                        self.model = genai.GenerativeModel('gemini-1.5-flash')
-                    except Exception as e2:
-                        raise e2
-            except Exception:
-                pass
+                    self.model = genai.GenerativeModel(model_name)
+                    # Verify model is actually usable by checking its attributes
+                    if hasattr(self.model, '_model_name') or hasattr(self.model, 'model_name'):
+                        logger.info(f"Successfully initialized: {model_name}")
+                        break
+                    else:
+                        logger.warning(f"Model {model_name} created but may not be valid")
+                        # Try to use it anyway
+                        break
+                except Exception as e:
+                    error_msg = str(e)[:200]
+                    logger.warning(f"Could not initialize {model_name}: {error_msg}")
+                    continue
+
+            if not self.model:
+                logger.error("Failed to initialize any Gemini model. Check API quota or network.")
+            else:
+                logger.info(f"Final model selected: {type(self.model)}")
+
+        except Exception as e:
+            logger.critical(f"Critical error during AI configuration: {e}", exc_info=True)
     
     def fetch_carbon_benchmark(self, industry: str) -> Dict[str, Any]:
-        """Fetch sector CO2 benchmarks from Carbon Interface API."""
         try:
-            # Carbon Interface API endpoint (example - adjust based on actual API)
-            url = "https://www.carboninterface.com/api/v1/estimates"
-            headers = {
-                "Authorization": f"Bearer {self.carbon_api_key}",
-                "Content-Type": "application/json"
-            }
-            # This is a placeholder - adjust based on actual Carbon Interface API
-            # For now, return industry-specific placeholder
+            # Placeholder for actual API logic
             benchmark = {
                 "sector_average": 2.5,
                 "unit": "tCO2e per €1M revenue",
@@ -44,468 +99,385 @@ class AuditorService:
             }
             return benchmark
         except Exception as e:
+            logger.error(f"Error fetching carbon benchmark: {e}")
             return {"sector_average": None, "error": str(e)}
     
     def fetch_news_articles(self, company_name: str) -> List[Dict[str, Any]]:
-        """Search for environmental fines/scandals via NewsAPI."""
+        if not self.news_api_key:
+            logger.warning("News API key missing. Skipping news fetch.")
+            return []
         try:
             url = "https://newsapi.org/v2/everything"
             params = {
-                "q": f"{company_name} environmental regulatory action OR concern OR issue",
+                "q": f"{company_name} environmental regulatory action",
                 "language": "en",
                 "sortBy": "relevancy",
                 "pageSize": 5,
                 "apiKey": self.news_api_key
             }
             response = requests.get(url, params=params, timeout=10)
-            if response.status_code == 200:
-                data = response.json()
-                articles = data.get('articles', [])
-                # Sort by publishedAt to ensure consistent ordering
-                articles = sorted(articles, key=lambda x: x.get('publishedAt', ''), reverse=True)[:3]
-                return articles
-            return []
-        except Exception:
+            response.raise_for_status() # This triggers an error for 4xx/5xx responses
+            
+            data = response.json()
+            articles = data.get('articles', [])
+            return sorted(articles, key=lambda x: x.get('publishedAt', ''), reverse=True)[:3]
+        except Exception as e:
+            logger.error(f"News API Error for {company_name}: {e}")
             return []
     
     def fetch_wikipedia_info(self, company_name: str) -> Dict[str, Any]:
-        """Fetch company information from MediaWiki API."""
         try:
             url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + company_name.replace(" ", "_")
             response = requests.get(url, timeout=10)
             if response.status_code == 200:
                 data = response.json()
-                summary = data.get('extract', '')
                 return {
-                    "summary": summary,
+                    "summary": data.get('extract', ''),
                     "url": data.get('content_urls', {}).get('desktop', {}).get('page', '')
                 }
             return {}
-        except Exception:
+        except Exception as e:
+            logger.error(f"Wikipedia API Error: {e}")
             return {}
     
     def analyze_with_gemini(self, company_name: str, industry: str, turnover: float, 
                            pdf_text: str, external_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Run preliminary assessment screening using Gemini 1.5 Flash."""
         
-        # Use more text if available - Gemini 2.0 Flash can handle up to 1M tokens
-        # Use first 100000 chars (approximately 25000 tokens) to ensure we get meaningful content
-        max_chars = 100000 if len(pdf_text) > 100000 else len(pdf_text)
-        text_to_analyze = pdf_text[:max_chars]
+        if not self.model:
+            logger.error("Cannot run analysis: Model not initialized.")
+            return self._get_fallback_analysis(company_name, turnover)
+
+        # Construct comprehensive prompt for analysis
+        news_summary = ""
+        if external_data.get('news_articles'):
+            news_summary = "\n\nRecent News Articles:\n"
+            for article in external_data['news_articles'][:3]:
+                news_summary += f"- {article.get('title', 'N/A')}: {article.get('description', 'N/A')[:200]}...\n"
         
-        prompt = f"""
-You are an AI-assisted pre-audit tool specializing in EU CSRD (Corporate Sustainability Reporting Directive) and Green Claims Directive 2026 risk screening.
+        wikipedia_summary = external_data.get('wikipedia', {}).get('summary', '')
+        
+        # Build prompt sections
+        pdf_section = pdf_text[:8000] if pdf_text else "No text extracted"
+        
+        wiki_section = ""
+        if wikipedia_summary:
+            wiki_section = f"\n\nWIKIPEDIA SUMMARY:\n{wikipedia_summary[:500]}"
+        
+        # Build prompt with proper escaping
+        prompt = f"""You are an expert CSRD (Corporate Sustainability Reporting Directive) auditor analyzing a sustainability report.
 
-IMPORTANT: Analyze the ACTUAL CONTENT of the sustainability report below. Do NOT use generic responses. Your analysis must be SPECIFIC to this company and this report. This is a preliminary assessment tool for early-warning purposes only, not a final compliance determination.
+Company: {company_name}
+Industry: {industry}
+Annual Turnover: €{turnover:,.0f}
 
-COMPANY CONTEXT:
-- Name: {company_name}
-- Industry: {industry}
-- Annual Turnover: €{turnover:,.0f}
+EXTRACTED PDF TEXT (first 8000 characters):
+{pdf_section}
+{wiki_section}
+{news_summary}
 
-SUSTAINABILITY REPORT CONTENT (Analyze this specific text):
-{text_to_analyze}
+Analyze this sustainability report and provide a comprehensive assessment. Consider:
+1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
+2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
+3. Regulatory exposure level based on gaps and issues found
+4. Specific remediation items needed — for EACH remediation item you MUST include:
+   - "issue": what the problem is
+   - "rationale": why it's a problem (cite the relevant ESRS standard)
+   - "currentText": quote the ACTUAL problematic text from the PDF (or describe what is missing)
+   - "suggestedText": provide a concrete, CSRD-compliant replacement or addition text
+   - "priority": "high", "medium", or "low"
+   - "esrsStandard": which ESRS standard applies (e.g. "ESRS E1", "ESRS S1")
 
-EXTERNAL DATA (CONTEXTUAL INFORMATION ONLY - NOT LEGAL EVIDENCE):
-- Sector CO2 Benchmark: {external_data.get('carbon_benchmark', {}).get('sector_average', 'N/A')} tCO2e per €1M revenue
-  NOTE: This benchmark is provided for contextual comparison only. It does not constitute a compliance standard or legal requirement.
-- Recent News Articles: {len(external_data.get('news_articles', []))} articles found
-  {chr(10).join([f"  * {article.get('title', 'No title')} - {article.get('url', 'No URL')}" for article in external_data.get('news_summary', [])])}
-  NOTE: News articles are provided as contextual signals for reputational or consistency checks. They are NOT factual proof or legal evidence.
-- Wikipedia Summary: {external_data.get('wikipedia', {}).get('summary', 'N/A')[:500]}
-- Wikipedia URL: {external_data.get('wikipedia', {}).get('url', 'N/A')}
-  NOTE: Wikipedia information is provided for contextual reference only. It should NOT be treated as authoritative or legally binding.
+You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
+- 0.0 to 0.3 = low risk (few or minor issues)
+- 0.4 to 0.6 = medium risk (moderate issues)
+- 0.7 to 1.0 = high risk (severe or many issues)
 
-CRITICAL INSTRUCTIONS:
-1. Read the sustainability report content CAREFULLY
-2. Look for SPECIFIC claims, numbers, and statements in the report
-3. Base your analysis on what is ACTUALLY written in the report, not generic assumptions
-4. If you find specific claims, quote them exactly
-5. If you find specific numbers (emissions, targets, etc.), use them in your analysis
-6. Make your findings SPECIFIC to {company_name} and this particular report
-7. Screen for presence/absence of disclosures against ESRS requirements (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
-   IMPORTANT: You are checking for the PRESENCE or ABSENCE of disclosures, NOT making compliance judgments. 
-   Report what is present or missing, not whether the company is compliant or non-compliant.
+Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
 
-ESRS DISCLOSURE REQUIREMENTS TO SCREEN (PRESENCE/ABSENCE ONLY):
-
-ESRS 1 (General Requirements):
-- General requirements for sustainability reporting
-- Reporting period clearly stated
-- Scope of consolidation defined
-
-ESRS 2 (General Disclosures):
-- Governance: Board oversight, sustainability committee, policies
-- Strategy: Business model, value chain, impact/risk/opportunity
-- Impact, Risk & Opportunity: Materiality assessment process
-- Metrics & Targets: KPIs, targets, progress tracking
-
-E1 (Climate Change):
-- Transition plan to climate neutrality
-- Adaptation plan for climate risks
-- Energy consumption (total and by source)
-- Renewable energy percentage
-- Scope 1, 2, 3 emissions with quantitative data, baselines, and targets
-
-E2 (Pollution):
-- Air emissions (GHG and other pollutants)
-- Water emissions and discharges
-- Waste generation and management
-
-E3 (Water & Marine Resources):
-- Water consumption and withdrawal
-- Water stress areas identification
-- Marine resource impact
-
-E4 (Biodiversity & Ecosystems):
-- Biodiversity impact assessment
-- Protected areas affected
-- Restoration activities
-
-E5 (Resource Use & Circular Economy):
-- Material use and consumption
-- Circular economy practices
-- Waste reduction initiatives
-
-S1 (Own Workforce):
-- Diversity & inclusion metrics
-- Working conditions
-- Training & development programs
-
-S2 (Workers in Value Chain):
-- Supply chain workers rights
-- Due diligence for workers
-
-S3 (Affected Communities):
-- Community impact assessment
-- Indigenous rights considerations
-
-S4 (Consumers & End-Users):
-- Product safety
-- Data privacy
-- Marketing practices disclosures
-
-G1 (Business Conduct):
-- Board oversight of sustainability
-- Sustainability committee
-- Policies and procedures
-- Due diligence process
-
-DOUBLE MATERIALITY:
-- Impact Materiality: Process documented, topics identified, assessment of company's impact on environment/society
-- Financial Materiality: Process documented, risks identified, assessment of sustainability risks on company finances
-- Both dimensions must be clearly addressed
-
-QUANTITATIVE DATA REQUIREMENTS:
-- Baselines for all key metrics
-- Targets (short, medium, long-term)
-- Trends (minimum 3 years historical data)
-- Methodologies for calculation clearly documented
-
-TASK: Perform a preliminary CSRD risk screening based on the ACTUAL CONTENT of the report above. Identify potential gaps and areas for further review against European Sustainability Reporting Standards (ESRS). 
-
-CRITICAL REMINDERS:
-- This is an AI-assisted pre-audit screening tool for informational purposes only
-- You are identifying PRESENCE or ABSENCE of disclosures, NOT making legal compliance determinations
-- External data (news, Wikipedia, benchmarks) is CONTEXTUAL ONLY and should NOT be treated as factual proof
-- No definitive legal conclusions should be made
-- All findings are PRELIMINARY and require professional review
-
-Return a JSON response with the following structure:
-
+Example structure:
 {{
-    "disclaimer": "This output is generated for informational and pre-audit screening purposes only and does not constitute legal advice, certification, or a determination of regulatory compliance. All findings are preliminary and require professional review by qualified experts.",
-    "csrdGaps": {{
-        "note": "The 'found' field indicates PRESENCE or ABSENCE of disclosures, NOT compliance status. This is a preliminary screening only.",
-        "scope1": {{"found": boolean, "details": "string", "quantitativeData": boolean, "baseline": boolean, "targets": boolean}},
-        "scope2": {{"found": boolean, "details": "string", "quantitativeData": boolean, "baseline": boolean, "targets": boolean}},
-        "scope3": {{"found": boolean, "details": "string", "quantitativeData": boolean, "baseline": boolean, "targets": boolean}},
-        "doubleMateriality": {{
-            "found": boolean,
-            "details": "string",
-            "impactMateriality": {{"found": boolean, "processDocumented": boolean, "topicsIdentified": []}},
-            "financialMateriality": {{"found": boolean, "processDocumented": boolean, "risksIdentified": []}},
-            "assessmentProcess": boolean
-        }},
-        "esrs1": {{
-            "found": boolean,
-            "generalRequirements": boolean,
-            "reportingPeriod": boolean,
-            "scopeOfConsolidation": boolean,
-            "missing": []
-        }},
-        "esrs2": {{
-            "found": boolean,
-            "governance": boolean,
-            "strategy": boolean,
-            "impactRiskOpportunity": boolean,
-            "metricsTargets": boolean,
-            "missing": []
-        }},
-        "e1_climate": {{
-            "found": boolean,
-            "transitionPlan": boolean,
-            "adaptationPlan": boolean,
-            "energyConsumption": boolean,
-            "renewableEnergy": boolean,
-            "missing": []
-        }},
-        "e2_pollution": {{
-            "found": boolean,
-            "airEmissions": boolean,
-            "waterEmissions": boolean,
-            "waste": boolean,
-            "missing": []
-        }},
-        "e3_water": {{
-            "found": boolean,
-            "waterConsumption": boolean,
-            "waterWithdrawal": boolean,
-            "waterStress": boolean,
-            "missing": []
-        }},
-        "e4_biodiversity": {{
-            "found": boolean,
-            "biodiversityImpact": boolean,
-            "protectedAreas": boolean,
-            "restoration": boolean,
-            "missing": []
-        }},
-        "e5_resources": {{
-            "found": boolean,
-            "materialUse": boolean,
-            "circularEconomy": boolean,
-            "wasteReduction": boolean,
-            "missing": []
-        }},
-        "s1_workforce": {{
-            "found": boolean,
-            "diversity": boolean,
-            "workingConditions": boolean,
-            "training": boolean,
-            "missing": []
-        }},
-        "s2_valuechain": {{
-            "found": boolean,
-            "supplyChain": boolean,
-            "workersRights": boolean,
-            "missing": []
-        }},
-        "s3_communities": {{
-            "found": boolean,
-            "communityImpact": boolean,
-            "indigenousRights": boolean,
-            "missing": []
-        }},
-        "s4_consumers": {{
-            "found": boolean,
-            "productSafety": boolean,
-            "dataPrivacy": boolean,
-            "marketing": boolean,
-            "missing": []
-        }},
-        "g1_governance": {{
-            "found": boolean,
-            "boardOversight": boolean,
-            "sustainabilityCommittee": boolean,
-            "policies": boolean,
-            "dueDiligence": boolean,
-            "missing": []
-        }},
-        "quantitativeData": {{
-            "baselines": boolean,
-            "targets": boolean,
-            "trends": boolean,
-            "methodologies": boolean,
-            "missing": []
-        }}
-    }},
-    "greenwashing": {{
-        "greenwashingRiskSignalsDetected": boolean,
-        "note": "This indicates potential risk signals identified in preliminary screening, NOT a definitive determination of greenwashing.",
-        "vagueTerms": ["list of vague terms found"],
-        "claims": [
-            {{
-                "claim": "exact claim text",
-                "issue": "why it may require further review",
-                "severity": "high|medium|low",
-                "note": "Severity is indicative of potential risk level, not a legal determination"
-            }}
-        ],
-        "lcaProof": {{"found": boolean, "details": "string"}}
-    }},
-    "regulatoryExposureIndicator": {{
-        "level": "high|medium|low",
-        "note": "This level is INDICATIVE only, based on preliminary risk signals. It does not predict actual regulatory enforcement or outcomes.",
-        "confidenceIndicator": 0.0-1.0,
-        "confidenceNote": "This represents MODEL CONFIDENCE in the assessment, NOT the probability of regulatory enforcement.",
-        "theoreticalMaximumExposure": {turnover * 0.05 if turnover > 0 else 0},
-        "exposureNote": "This is an ILLUSTRATIVE calculation showing theoretical maximum exposure under CSRD Article 51. It is NOT an expected or likely outcome, but rather a maximum possible scenario for pre-audit screening purposes only.",
-        "reasons": ["list of risk factors"]
-    }},
-    "evidenceLocker": [
-        {{
-            "corporateClaim": "exact claim from report",
-            "externalFact": "external contextual signal (not legal evidence)",
-            "source": "news|wikipedia|carbon_benchmark",
-            "sourceUrl": "URL to the source (if available)",
-            "verdict": "POTENTIAL_INCONSISTENCY|CONSISTENT_WITH|REQUIRES_FURTHER_REVIEW",
-            "note": "External data is provided as contextual signals for consistency checks only. It does not constitute factual proof or legal evidence."
-        }}
-    ],
-    "remediationPlan": [
-        {{
-            "issue": "description of potential issue",
-            "currentText": "current text that may require review",
-            "suggestedText": "suggested replacement for consideration",
-            "rationale": "why this change may reduce regulatory exposure risk"
-        }}
+  "regulatoryExposureIndicator": {{
+    "confidenceIndicator": 0.65,
+    "level": "medium",
+    "summary": "Brief explanation of risk level"
+  }},
+  "greenwashing": {{
+    "greenwashingRiskSignalsDetected": true,
+    "vagueTerms": ["sustainable", "eco-friendly"],
+    "claims": [
+      {{
+        "claim": "We are committed to sustainability",
+        "issue": "Vague statement without specific metrics",
+        "severity": "medium"
+      }}
     ]
+  }},
+  "csrdGaps": {{
+    "esrs1": {{"compliant": false, "issues": ["Missing materiality assessment"]}},
+    "esrs2": {{"compliant": true, "issues": []}},
+    "e1": {{"compliant": false, "issues": ["Incomplete climate risk disclosure"]}},
+    "e2": {{"compliant": true, "issues": []}},
+    "e3": {{"compliant": true, "issues": []}},
+    "e4": {{"compliant": true, "issues": []}},
+    "e5": {{"compliant": true, "issues": []}},
+    "s1": {{"compliant": true, "issues": []}},
+    "s2": {{"compliant": true, "issues": []}},
+    "s3": {{"compliant": true, "issues": []}},
+    "s4": {{"compliant": true, "issues": []}},
+    "g1": {{"compliant": true, "issues": []}}
+  }},
+  "remediationPlan": [
+    {{
+      "issue": "Missing materiality assessment",
+      "rationale": "ESRS 1 requires a comprehensive double materiality assessment. The report does not include one.",
+      "currentText": "We are committed to sustainable development across our operations.",
+      "suggestedText": "We have conducted a double materiality assessment identifying climate change, water use, and workforce safety as material topics. Our assessment methodology follows ESRS 1 guidelines, considering both impact materiality and financial materiality.",
+      "priority": "high",
+      "esrsStandard": "ESRS 1"
+    }}
+  ],
+  "evidenceLocker": {{
+    "newsArticles": [],
+    "wikipedia": {{}},
+    "carbonBenchmark": {{}}
+  }}
 }}
 
-Return ONLY valid JSON, no markdown formatting.
-
-DISCLAIMER (to be included in your response understanding):
-This output is generated for informational and pre-audit screening purposes only and does not constitute legal advice, certification, or a determination of regulatory compliance. All findings are preliminary and require professional review by qualified experts.
-"""
+Remember: Calculate confidenceIndicator dynamically based on the actual content you analyze. Different PDFs should produce different scores."""
         
+        response_text = ""
         try:
-            if not self.model:
-                raise ValueError("Gemini model not initialized. Check GOOGLE_API_KEY environment variable.")
+            logger.info("Sending request to Gemini API...")
+            response = self.model.generate_content(prompt)
             
-            try:
-                response = self.model.generate_content(
-                    prompt,
-                    generation_config={
-                        'temperature': 0.1,  # Lower temperature for more consistent results
-                        'top_p': 0.95,       # Higher top_p for more deterministic sampling
-                        'top_k': 40,
-                    }
-                )
-            except Exception:
-                # Fallback without generation_config
-                response = self.model.generate_content(prompt)
+            if not response:
+                logger.error("Gemini API returned empty response")
+                return self._get_fallback_analysis(company_name, turnover)
             
-            # Extract JSON from response
-            response_text = response.text.strip()
+            # Handle different response formats
+            if hasattr(response, 'text'):
+                response_text = response.text.strip()
+            elif hasattr(response, 'candidates') and len(response.candidates) > 0:
+                candidate = response.candidates[0]
+                if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
+                    response_text = ''.join([part.text for part in candidate.content.parts if hasattr(part, 'text')]).strip()
+                elif hasattr(candidate, 'text'):
+                    response_text = candidate.text.strip()
+            else:
+                logger.error(f"Unexpected response format from Gemini: {type(response)}")
+                return self._get_fallback_analysis(company_name, turnover)
             
-            # Remove markdown code blocks if present
-            if response_text.startswith("```json"):
-                response_text = response_text[7:]
-            if response_text.startswith("```"):
-                response_text = response_text[3:]
-            if response_text.endswith("```"):
-                response_text = response_text[:-3]
+            if not response_text:
+                logger.error("Gemini API returned empty text")
+                return self._get_fallback_analysis(company_name, turnover)
             
-            result = json.loads(response_text.strip())
+            logger.info(f"Received response from Gemini (length: {len(response_text)})")
+            
+            # Clean JSON formatting from LLM response
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                parts = response_text.split("```")
+                if len(parts) > 1:
+                    response_text = parts[1].split("```")[0] if len(parts) > 2 else parts[1]
+            
+            # Remove any leading/trailing whitespace and parse
+            response_text = response_text.strip()
+            
+            # Try to find JSON object if it's embedded in text
+            if '{' in response_text and '}' in response_text:
+                start_idx = response_text.find('{')
+                end_idx = response_text.rfind('}') + 1
+                if end_idx > start_idx:
+                    response_text = response_text[start_idx:end_idx]
+            
+            result = json.loads(response_text)
+            
+            # Validate and ensure confidenceIndicator is a number
+            if 'regulatoryExposureIndicator' in result:
+                if 'confidenceIndicator' not in result['regulatoryExposureIndicator']:
+                    # Calculate from level if missing
+                    level = result['regulatoryExposureIndicator'].get('level', 'medium')
+                    if level == 'high':
+                        result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.75
+                    elif level == 'low':
+                        result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.25
+                    else:
+                        result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.5
+                else:
+                    # Ensure it's between 0 and 1
+                    try:
+                        ci = float(result['regulatoryExposureIndicator']['confidenceIndicator'])
+                        result['regulatoryExposureIndicator']['confidenceIndicator'] = max(0.0, min(1.0, ci))
+                    except (ValueError, TypeError):
+                        level = result['regulatoryExposureIndicator'].get('level', 'medium')
+                        if level == 'high':
+                            result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.75
+                        elif level == 'low':
+                            result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.25
+                        else:
+                            result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.5
+            
+            # Add external data to evidenceLocker
+            if 'evidenceLocker' not in result:
+                result['evidenceLocker'] = {}
+            
+            result['evidenceLocker'] = {
+                "newsArticles": external_data.get('news_articles', []),
+                "wikipedia": external_data.get('wikipedia', {}),
+                "carbonBenchmark": external_data.get('carbon_benchmark', {})
+            }
+            
+            logger.info(f"Analysis completed. Confidence: {result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A')}")
             return result
-        except Exception:
-            # Return fallback structure
+            
+        except json.JSONDecodeError as je:
+            logger.error(f"Gemini returned invalid JSON: {je}")
+            logger.error(f"Response text (first 500 chars): {response_text[:500] if response_text else 'No response text'}...")
             return self._get_fallback_analysis(company_name, turnover)
-    
+        except AttributeError as ae:
+            logger.error(f"Gemini response missing expected attributes: {ae}")
+            return self._get_fallback_analysis(company_name, turnover)
+        except Exception as e:
+            logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
+            logger.error(f"Response text (first 200 chars): {response_text[:200] if response_text else 'No response text'}...")
+            return self._get_fallback_analysis(company_name, turnover)
+
     def _get_fallback_analysis(self, company_name: str, turnover: float) -> Dict[str, Any]:
-        """Fallback analysis if Gemini fails."""
+        # Fallback structure when analysis fails
         return {
-            "csrdGaps": {
-                "scope1": {"found": False, "details": "Unable to verify"},
-                "scope2": {"found": False, "details": "Unable to verify"},
-                "scope3": {"found": False, "details": "Unable to verify"},
-                "doubleMateriality": {"found": False, "details": "Unable to verify"},
-                "esrsDisclosures": {"found": False, "missing": ["Analysis unavailable"]}
+            "regulatoryExposureIndicator": {
+                "confidenceIndicator": 0.5,
+                "level": "medium",
+                "summary": "Analysis failed - using default values. Check logs for errors."
             },
             "greenwashing": {
                 "greenwashingRiskSignalsDetected": False,
                 "vagueTerms": [],
-                "claims": [],
-                "lcaProof": {"found": False, "details": "Unable to verify"}
+                "claims": []
             },
-            "regulatoryExposureIndicator": {
-                "level": "medium",
-                "confidenceIndicator": 0.5,
-                "theoreticalMaximumExposure": turnover * 0.05 if turnover > 0 else 0,
-                "reasons": ["Analysis incomplete - manual review required"]
-            },
-            "evidenceLocker": [],
-            "remediationPlan": []
+            "csrdGaps": {},
+            "remediationPlan": [],
+            "evidenceLocker": {},
+            "error": "Analysis failed, check logs."
         }
-    
-    def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str) -> Dict[str, Any]:
-        """Main preliminary assessment orchestration method."""
-        
-        # Step 1: Fetch external data
-        carbon_benchmark = self.fetch_carbon_benchmark(industry)
-        news_articles = self.fetch_news_articles(company_name)
-        wikipedia_info = self.fetch_wikipedia_info(company_name)
-        
-        # Prepare external data with links for Gemini
-        news_summary = []
-        for article in news_articles:
-            news_summary.append({
-                "title": article.get('title', ''),
-                "url": article.get('url', ''),
-                "description": article.get('description', '')[:200]
-            })
-        
-        external_data = {
-            "carbon_benchmark": carbon_benchmark,
-            "news_articles": news_articles,
-            "wikipedia": wikipedia_info,
-            "news_summary": news_summary  # For prompt
-        }
-        
-        # Step 2: Run Gemini analysis
-        analysis = self.analyze_with_gemini(
-            company_name=company_name,
-            industry=industry,
-            turnover=turnover,
-            pdf_text=pdf_text,
-            external_data=external_data
-        )
-        
-        # Step 3: Enhance evidence locker with actual URLs from external data
-        enhanced_evidence = []
-        for evidence_item in analysis.get("evidenceLocker", []):
-            source = evidence_item.get("source", "").lower()
-            source_url = evidence_item.get("sourceUrl", "")
-            
-            # If Gemini didn't provide URL, try to match from external data
-            if not source_url or source_url == "N/A":
-                if "news" in source and news_articles:
-                    # Try to match by title or use first article
-                    for article in news_articles:
-                        if article.get('url'):
-                            source_url = article.get('url')
-                            break
-                elif "wikipedia" in source and wikipedia_info.get("url"):
-                    source_url = wikipedia_info.get("url")
-                elif "carbon" in source:
-                    source_url = "https://www.carboninterface.com"
-            
-            enhanced_evidence.append({
-                **evidence_item,
-                "sourceUrl": source_url
-            })
-        
-        # Step 4: Compile final result
-        from datetime import datetime
-        result = {
-            "companyName": company_name,
-            "industry": industry,
-            "turnover": turnover,
-            "assessmentTimestamp": datetime.utcnow().isoformat(),
-            "disclaimer": "This output is generated for informational and pre-audit screening purposes only and does not constitute legal advice, certification, or a determination of regulatory compliance. All findings are preliminary and require professional review by qualified experts.",
-            "csrdGaps": analysis.get("csrdGaps", {}),
-            "greenwashing": analysis.get("greenwashing", {}),
-            "regulatoryExposureIndicator": analysis.get("regulatoryExposureIndicator", {}),
-            "evidenceLocker": enhanced_evidence,
-            "remediationPlan": analysis.get("remediationPlan", []),
-            "externalData": {
-                "newsCount": len(news_articles),
-                "carbonBenchmark": carbon_benchmark,
-                "wikipediaAvailable": bool(wikipedia_info.get("summary")),
-                "wikipediaUrl": wikipedia_info.get("url", ""),
-                "note": "External data (news, Wikipedia, benchmarks) is provided as contextual information and reputational or consistency signals only. It does not constitute factual proof or legal evidence."
-            }
-        }
-        return result
 
+    def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str) -> Dict[str, Any]:
+        try:
+            logger.info(f"Starting audit for {company_name} in {industry}...")
+            
+            if not pdf_text or len(pdf_text.strip()) < 50:
+                logger.error("PDF text is too short or empty")
+                return {
+                    "companyName": company_name,
+                    "industry": industry,
+                    "turnover": turnover,
+                    "error": "PDF text extraction failed or document is too short",
+                    **self._get_fallback_analysis(company_name, turnover)
+                }
+            
+            # Collect external data
+            logger.info("Fetching external data...")
+            try:
+                external_data = {
+                    "news_articles": self.fetch_news_articles(company_name),
+                    "wikipedia": self.fetch_wikipedia_info(company_name),
+                    "carbon_benchmark": self.fetch_carbon_benchmark(industry)
+                }
+                logger.info("External data collected successfully")
+            except Exception as e:
+                logger.warning(f"Error fetching external data: {e}. Continuing with empty data.")
+                external_data = {
+                    "news_articles": [],
+                    "wikipedia": {},
+                    "carbon_benchmark": {}
+                }
+            
+            # Run AI analysis
+            if not self.model:
+                logger.error("Model not initialized. Cannot run analysis.")
+                analysis_result = self._get_fallback_analysis(company_name, turnover)
+            else:
+                logger.info(f"Running AI analysis with Gemini (model: {self.model._model_name if hasattr(self.model, '_model_name') else 'unknown'})...")
+                try:
+                    analysis_result = self.analyze_with_gemini(
+                        company_name=company_name,
+                        industry=industry,
+                        turnover=turnover,
+                        pdf_text=pdf_text,
+                        external_data=external_data
+                    )
+                except Exception as e:
+                    logger.error(f"Error in AI analysis: {e}", exc_info=True)
+                    analysis_result = self._get_fallback_analysis(company_name, turnover)
+            
+            # Combine results
+            audit_result = {
+                "companyName": company_name,
+                "industry": industry,
+                "turnover": turnover,
+                "auditDate": datetime.now(timezone.utc).isoformat(),
+                **analysis_result
+            }
+            
+            # Ensure all required fields exist with defaults
+            if 'regulatoryExposureIndicator' not in audit_result:
+                logger.warning("regulatoryExposureIndicator missing, adding default")
+                audit_result['regulatoryExposureIndicator'] = {
+                    "confidenceIndicator": 0.5,
+                    "level": "medium",
+                    "summary": "Analysis completed with default values"
+                }
+            
+            # Ensure greenwashing field exists
+            if 'greenwashing' not in audit_result:
+                logger.warning("greenwashing missing, adding default")
+                audit_result['greenwashing'] = {
+                    "greenwashingRiskSignalsDetected": False,
+                    "vagueTerms": [],
+                    "claims": []
+                }
+            
+            # Ensure csrdGaps field exists
+            if 'csrdGaps' not in audit_result:
+                logger.warning("csrdGaps missing, adding default")
+                audit_result['csrdGaps'] = {}
+            
+            # Ensure remediationPlan field exists
+            if 'remediationPlan' not in audit_result:
+                logger.warning("remediationPlan missing, adding default")
+                audit_result['remediationPlan'] = []
+            
+            # Ensure evidenceLocker field exists
+            if 'evidenceLocker' not in audit_result:
+                logger.warning("evidenceLocker missing, adding default")
+                audit_result['evidenceLocker'] = {
+                    "newsArticles": [],
+                    "wikipedia": {},
+                    "carbonBenchmark": {}
+                }
+            
+            # Validate confidenceIndicator is a number
+            if 'regulatoryExposureIndicator' in audit_result:
+                ci = audit_result['regulatoryExposureIndicator'].get('confidenceIndicator')
+                if not isinstance(ci, (int, float)):
+                    logger.warning(f"confidenceIndicator is not a number: {ci}, setting to 0.5")
+                    audit_result['regulatoryExposureIndicator']['confidenceIndicator'] = 0.5
+                else:
+                    # Ensure it's between 0 and 1
+                    audit_result['regulatoryExposureIndicator']['confidenceIndicator'] = max(0.0, min(1.0, float(ci)))
+            
+            logger.info(f"Audit completed for {company_name}. Risk level: {audit_result.get('regulatoryExposureIndicator', {}).get('level', 'unknown')}, Confidence: {audit_result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A')}")
+            logger.info(f"Audit result keys: {list(audit_result.keys())}")
+            return audit_result
+            
+        except Exception as e:
+            logger.error(f"Critical error in run_audit: {e}", exc_info=True)
+            return {
+                "companyName": company_name,
+                "industry": industry,
+                "turnover": turnover,
+                "auditDate": datetime.now(timezone.utc).isoformat(),
+                "error": f"Critical error during audit: {str(e)}",
+                **self._get_fallback_analysis(company_name, turnover)
+            }
