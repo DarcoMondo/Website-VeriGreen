@@ -1,8 +1,10 @@
+import logging
 from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
+
+logger = logging.getLogger(__name__)
 
 db = SQLAlchemy()
-migrate = Migrate()
+
 
 def init_db(app):
     """Initialize the database with the Flask app."""
@@ -19,8 +21,14 @@ def init_db(app):
     }
 
     db.init_app(app)
-    migrate.init_app(app, db)
 
     with app.app_context():
         from models import Audit  # noqa: F401
-        db.create_all()
+        try:
+            db.create_all()
+            logger.info("Database tables created/verified successfully")
+        except Exception as e:
+            # Multiple gunicorn workers may race to create tables simultaneously.
+            # If the table already exists, this is safe to ignore.
+            logger.warning(f"db.create_all() warning (safe to ignore if tables exist): {e}")
+            db.session.rollback()

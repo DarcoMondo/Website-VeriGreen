@@ -17,4 +17,4 @@ RUN mkdir -p /app/uploads && chmod 755 /app/uploads
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "--timeout", "300", "--limit-request-line", "8190", "--limit-request-field_size", "8190", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "600", "--preload", "--limit-request-line", "8190", "--limit-request-field_size", "8190", "app:app"]
