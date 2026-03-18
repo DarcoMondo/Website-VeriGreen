@@ -9,7 +9,7 @@ RUN npm install
 COPY . .
 
 # Vite inlines env vars at build time, so we need them here
-ARG VITE_API_URL=https://api.greenwashscanner.hopto.org
+ARG VITE_API_URL=https://api.verigreen.ddns.net
 ENV VITE_API_URL=$VITE_API_URL
 
 RUN npm run build

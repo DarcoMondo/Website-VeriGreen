@@ -27,8 +27,8 @@ app = Flask(__name__)
 CORS(app, origins=[
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "https://greenwashscanner.hopto.org",
-    "http://greenwashscanner.hopto.org",
+    "https://verigreen.ddns.net",
+    "http://verigreen.ddns.net",
 ], allow_headers=["Content-Type", "Authorization"])
 
 UPLOAD_FOLDER = 'uploads'

@@ -1,14 +1,14 @@
 # ===========================================
 # VeriGreen — Nginx Configuration
 # ===========================================
-# Copy to /etc/nginx/sites-available/ and symlink to sites-enabled/
-# Then run: sudo certbot --nginx -d greenwashscanner.hopto.org -d api.greenwashscanner.hopto.org
+# Copy to /etc/nginx/sites-available/verigreen and symlink to sites-enabled/
+# Then run: sudo certbot --nginx -d verigreen.ddns.net -d api.verigreen.ddns.net
 # Certbot will automatically add HTTPS blocks.
 
-# --- Frontend: greenwashscanner.hopto.org ---
+# --- Frontend: verigreen.ddns.net ---
 server {
     listen 80;
-    server_name greenwashscanner.hopto.org;
+    server_name verigreen.ddns.net;
 
     client_max_body_size 100M;
 
@@ -35,10 +35,10 @@ server {
     }
 }
 
-# --- Backend API: api.greenwashscanner.hopto.org ---
+# --- Backend API: api.verigreen.ddns.net ---
 server {
     listen 80;
-    server_name api.greenwashscanner.hopto.org;
+    server_name api.verigreen.ddns.net;
 
     client_max_body_size 100M;
 

@@ -44,7 +44,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        - VITE_API_URL=https://api.greenwashscanner.hopto.org
+        - VITE_API_URL=https://api.verigreen.ddns.net
     container_name: verigreen-frontend
     ports:
       - "5173:5173"
