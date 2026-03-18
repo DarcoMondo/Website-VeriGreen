@@ -45,6 +45,8 @@ services:
       dockerfile: Dockerfile
       args:
         - VITE_API_URL=https://api.verigreen.ddns.net
+        - VITE_COGNITO_USER_POOL_ID=${VITE_COGNITO_USER_POOL_ID}
+        - VITE_COGNITO_CLIENT_ID=${VITE_COGNITO_CLIENT_ID}
     container_name: verigreen-frontend
     ports:
       - "5173:5173"

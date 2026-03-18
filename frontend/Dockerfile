@@ -8,9 +8,14 @@ RUN npm install
 
 COPY . .
 
-# Vite inlines env vars at build time, so we need them here
+# Vite inlines VITE_* env vars at build time, so we pass them as build args
 ARG VITE_API_URL=https://api.verigreen.ddns.net
+ARG VITE_COGNITO_USER_POOL_ID
+ARG VITE_COGNITO_CLIENT_ID
+
 ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_COGNITO_USER_POOL_ID=$VITE_COGNITO_USER_POOL_ID
+ENV VITE_COGNITO_CLIENT_ID=$VITE_COGNITO_CLIENT_ID
 
 RUN npm run build
 
