@@ -6,7 +6,6 @@ import logging
 from typing import Dict, List, Any
 from datetime import datetime, timezone
 
-# 1. Configure Logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s'
@@ -31,6 +30,9 @@ PREFERRED_MODEL_KEYWORDS = [
     'gemini-pro',
 ]
 
+# Models to exclude (not suitable for text generation)
+EXCLUDED_KEYWORDS = ['tts', 'image', 'vision', 'embedding', 'aqa']
+
 
 class AuditorService:
     def __init__(self):
@@ -49,7 +51,7 @@ class AuditorService:
             genai.configure(api_key=self.google_api_key)
 
             # Discover available models that support generateContent
-            available_models: list[str] = []
+            available_models: list = []
             try:
                 for m in genai.list_models():
                     if 'generateContent' in m.supported_generation_methods:
@@ -59,23 +61,21 @@ class AuditorService:
                 logger.warning(f"Could not list models: {e}")
 
             if available_models:
-                logger.info(f"Available generateContent models: {available_models}")
+                logger.info(f"Available generateContent models ({len(available_models)}): {available_models[:10]}")
             else:
                 logger.warning("No models discovered via list_models, using fallback list")
 
             # Build ordered list: preferred keywords matched against available, then fallbacks
-            ordered: list[str] = []
+            ordered: list = []
             if available_models:
                 for keyword in PREFERRED_MODEL_KEYWORDS:
                     for am in available_models:
                         if keyword in am and am not in ordered:
-                            # Exclude TTS or image-only models
-                            if 'tts' in am.lower() or 'image' in am.lower():
+                            if any(ex in am.lower() for ex in EXCLUDED_KEYWORDS):
                                 continue
                             ordered.append(am)
-                # Add remaining available models not yet in the list
                 for am in available_models:
-                    if am not in ordered and 'tts' not in am.lower() and 'image' not in am.lower():
+                    if am not in ordered and not any(ex in am.lower() for ex in EXCLUDED_KEYWORDS):
                         ordered.append(am)
             else:
                 ordered = [
@@ -84,7 +84,7 @@ class AuditorService:
                     'gemini-pro',
                 ]
 
-            logger.info(f"Will try models in order: {ordered[:8]}")
+            logger.info(f"Will try models in order: {ordered[:5]}")
 
             for model_name in ordered:
                 try:
@@ -174,7 +174,6 @@ class AuditorService:
         if wiki_text:
             wiki_section = f"\n\nWIKIPEDIA SUMMARY:\n{wiki_text[:500]}"
 
-        # Truncate PDF text to a reasonable size for the prompt
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
         prompt = f"""You are an expert CSRD (Corporate Sustainability Reporting Directive) auditor analysing a sustainability report.
@@ -262,17 +261,17 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
         try:
             logger.info(f"Sending request to Gemini ({self._model_name_used})…")
 
-            # Generation config – set a generous timeout via request_options
-            gen_config = genai.types.GenerationConfig(
-                temperature=0.2,
-                max_output_tokens=8192,
-            )
+            # Build generation config safely
+            gen_kwargs = {}
+            try:
+                gen_kwargs['generation_config'] = {
+                    'temperature': 0.2,
+                    'max_output_tokens': 8192,
+                }
+            except Exception:
+                pass
 
-            response = self.model.generate_content(
-                prompt,
-                generation_config=gen_config,
-                request_options={"timeout": 300},  # 5 min max for the API call
-            )
+            response = self.model.generate_content(prompt, **gen_kwargs)
 
             if not response:
                 logger.error("Gemini API returned empty response")
@@ -295,6 +294,9 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
 
             if not response_text:
                 logger.error("Gemini returned empty text")
+                # Check for safety blocking
+                if hasattr(response, 'prompt_feedback'):
+                    logger.error(f"Prompt feedback: {response.prompt_feedback}")
                 return self._get_fallback_analysis(company_name, turnover)
 
             logger.info(f"Received Gemini response ({len(response_text)} chars)")
@@ -360,7 +362,7 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
             "regulatoryExposureIndicator": {
                 "confidenceIndicator": 0.5,
                 "level": "medium",
-                "summary": "Analysis failed – using default values. Check logs for errors.",
+                "summary": "Analysis could not be completed – using default values. Check backend logs.",
             },
             "greenwashing": {
                 "greenwashingRiskSignalsDetected": False,
