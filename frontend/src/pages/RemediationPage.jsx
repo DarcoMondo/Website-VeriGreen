@@ -11,7 +11,7 @@ export default function RemediationPage() {
 
   useEffect(() => {
     if (!auditData) {
-      navigate('/')
+      navigate('/upload')
     }
   }, [auditData, navigate])
 

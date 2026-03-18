@@ -1,0 +1,28 @@
+# ===========================================
+# Local Development Overrides
+# ===========================================
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# This file overrides production settings for local development:
+#  - Flask runs in debug mode with live reload
+#  - Frontend builds with localhost API URL
+#  - Backend source code is mounted for hot-reload
+#  - PostgreSQL port is exposed to host
+
+services:
+  db:
+    ports:
+      - "5432:5432"
+
+  backend:
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+    volumes:
+      - ./backend:/app
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build:
+      args:
+        - VITE_API_URL=http://localhost:5001

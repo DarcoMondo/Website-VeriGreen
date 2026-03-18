@@ -1,8 +1,31 @@
-import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Upload, FileText, Building2, Briefcase, Euro } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
-import axios from 'axios'
+import api from '../utils/axiosConfig'
+
+const INDUSTRIES = [
+  'Automotive',
+  'Agriculture & Food',
+  'Banking & Finance',
+  'Chemicals',
+  'Construction & Real Estate',
+  'Consumer Goods',
+  'Energy & Utilities',
+  'Fashion & Textiles',
+  'Healthcare & Pharma',
+  'Insurance',
+  'Manufacturing',
+  'Mining & Metals',
+  'Oil & Gas',
+  'Retail & E-commerce',
+  'Technology & Software',
+  'Telecommunications',
+  'Transportation & Logistics',
+  'Travel & Hospitality',
+  'Waste Management',
+  'Other',
+]
 
 export default function UploadPage() {
   const navigate = useNavigate()
@@ -13,7 +36,15 @@ export default function UploadPage() {
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState('')
+  const [recentAudits, setRecentAudits] = useState([])
+  const [loadingRecent, setLoadingRecent] = useState(true)
   const fileInputRef = useRef(null)
+
+  useEffect(() => {
+    api.get('/api/audits').then(res => {
+      setRecentAudits((res.data.audits || []).slice(0, 3))
+    }).catch(() => {}).finally(() => setLoadingRecent(false))
+  }, [])
 
   const handleDrag = (e) => {
     e.preventDefault()
@@ -32,8 +63,8 @@ export default function UploadPage() {
     
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const droppedFile = e.dataTransfer.files[0]
-      const maxSize = 100 * 1024 * 1024 // 100MB
-      
+      const maxSize = 100 * 1024 * 1024
+
       if (droppedFile.type !== 'application/pdf') {
         setError('Please upload a PDF file only')
         setFile(null)
@@ -54,7 +85,7 @@ export default function UploadPage() {
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0]
-      const maxSize = 100 * 1024 * 1024 // 100MB
+      const maxSize = 100 * 1024 * 1024
       
       if (selectedFile.type !== 'application/pdf') {
         setError('Please upload a PDF file only')
@@ -97,157 +128,303 @@ export default function UploadPage() {
     }
   }
 
+  const isFormComplete = companyName && industry && file
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl font-bold text-slate-900 mb-3">
-            Greenwash Claim Scanner
-          </h1>
-          <p className="text-xl text-slate-600">
-            CSRD & Green Claims Directive Compliance Shield
-          </p>
+    <div className="min-h-screen p-4 sm:p-6 lg:p-8 page-enter">
+      <div className="max-w-6xl mx-auto">
+        {/* Welcome Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 bg-emerald-100 rounded-xl">
+              <Shield className="w-7 h-7 text-emerald-600" />
+            </div>
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+                New Compliance Audit
+              </h1>
+              <p className="text-slate-500 mt-0.5">
+                Upload a sustainability report to run an AI-powered pre-audit screening
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="card">
-          <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-emerald-600" />
-            Compliance Cockpit
-          </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Form — 2/3 width */}
+          <div className="lg:col-span-2">
+            <div className="card">
+              <h2 className="text-xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-emerald-600" />
+                Audit Configuration
+              </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Company Name *
-                </label>
-                <div className="relative">
-                  <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    className="input-field pl-10"
-                    placeholder="Enter company name"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Industry *
-                </label>
-                <div className="relative">
-                  <Briefcase className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={industry}
-                    onChange={(e) => setIndustry(e.target.value)}
-                    className="input-field pl-10"
-                    placeholder="e.g., Manufacturing, Retail"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Annual Turnover (€)
-                </label>
-                <div className="relative">
-                  <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type="number"
-                    value={turnover}
-                    onChange={(e) => setTurnover(e.target.value)}
-                    className="input-field pl-10"
-                    placeholder="0"
-                    min="0"
-                    step="1000"
-                  />
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Used to estimate potential fines (up to 5% of turnover per CSRD Article 51)
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Sustainability Report (PDF) *
-              </label>
-              <div
-                onDragEnter={handleDrag}
-                onDragLeave={handleDrag}
-                onDragOver={handleDrag}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors ${
-                  dragActive
-                    ? 'border-emerald-500 bg-emerald-50'
-                    : file
-                    ? 'border-emerald-400 bg-emerald-50/50'
-                    : 'border-slate-300 hover:border-emerald-400'
-                }`}
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-                {file ? (
-                  <div className="space-y-2">
-                    <FileText className="w-12 h-12 text-emerald-600 mx-auto" />
-                    <p className="text-slate-700 font-medium">{file.name}</p>
-                    <p className="text-sm text-slate-500">
-                      {(file.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setFile(null)
-                        if (fileInputRef.current) fileInputRef.current.value = ''
-                      }}
-                      className="text-sm text-red-600 hover:text-red-700"
-                    >
-                      Remove file
-                    </button>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {/* Company Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Company Name <span className="text-red-400">*</span>
+                    </label>
+                    <div className="relative">
+                      <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        className="input-field pl-10"
+                        placeholder="e.g. Acme Corp"
+                        required
+                      />
+                    </div>
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    <Upload className="w-12 h-12 text-slate-400 mx-auto" />
-                    <p className="text-slate-700 font-medium">
-                      Drag and drop your PDF here, or click to browse
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      Maximum file size: 100MB
-                    </p>
+
+                  {/* Industry Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      Industry <span className="text-red-400">*</span>
+                    </label>
+                    <div className="relative">
+                      <Briefcase className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
+                      <select
+                        value={industry}
+                        onChange={(e) => setIndustry(e.target.value)}
+                        className="input-field pl-10 appearance-none cursor-pointer"
+                        required
+                      >
+                        <option value="" disabled>Select industry</option>
+                        {INDUSTRIES.map(ind => (
+                          <option key={ind} value={ind}>{ind}</option>
+                        ))}
+                      </select>
+                      <ChevronRight className="absolute right-3 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-slate-400 pointer-events-none" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Turnover */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                    Annual Turnover (€)
+                  </label>
+                  <div className="relative">
+                    <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
+                    <input
+                      type="number"
+                      value={turnover}
+                      onChange={(e) => setTurnover(e.target.value)}
+                      className="input-field pl-10"
+                      placeholder="0"
+                      min="0"
+                      step="1000"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3" />
+                    Used to estimate potential fines (up to 5% of turnover per CSRD Article 51)
+                  </p>
+                </div>
+
+                {/* File Upload */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                    Sustainability Report (PDF) <span className="text-red-400">*</span>
+                  </label>
+                  <div
+                    onDragEnter={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDragOver={handleDrag}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 ${
+                      dragActive
+                        ? 'border-emerald-500 bg-emerald-50 scale-[1.01]'
+                        : file
+                        ? 'border-emerald-400 bg-emerald-50/50'
+                        : 'border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/30'
+                    }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                    {file ? (
+                      <div className="space-y-2">
+                        <div className="inline-flex items-center justify-center w-14 h-14 bg-emerald-100 rounded-xl">
+                          <FileText className="w-7 h-7 text-emerald-600" />
+                        </div>
+                        <p className="text-slate-800 font-semibold">{file.name}</p>
+                        <p className="text-sm text-slate-500">
+                          {(file.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setFile(null)
+                            if (fileInputRef.current) fileInputRef.current.value = ''
+                          }}
+                          className="text-sm text-red-600 hover:text-red-700 font-medium hover:underline"
+                        >
+                          Remove file
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="inline-flex items-center justify-center w-14 h-14 bg-slate-100 rounded-xl">
+                          <Upload className="w-7 h-7 text-slate-400" />
+                        </div>
+                        <p className="text-slate-700 font-medium">
+                          Drag and drop your PDF here, or <span className="text-emerald-600">browse</span>
+                        </p>
+                        <p className="text-sm text-slate-500">
+                          PDF only · Max 100MB
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    {error}
                   </div>
                 )}
-              </div>
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={!isFormComplete}
+                  className={`w-full text-lg py-3.5 flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 ${
+                    isFormComplete
+                      ? 'btn-primary'
+                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  }`}
+                >
+                  <Shield className="w-5 h-5" />
+                  Start Compliance Audit
+                </button>
+
+                {/* Form progress indicator */}
+                <div className="flex items-center justify-center gap-3 text-xs text-slate-400 pt-1">
+                  <span className={`flex items-center gap-1 ${companyName ? 'text-emerald-600' : ''}`}>
+                    {companyName ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-3.5 h-3.5 rounded-full border border-slate-300 inline-block" />}
+                    Company
+                  </span>
+                  <span className="text-slate-300">→</span>
+                  <span className={`flex items-center gap-1 ${industry ? 'text-emerald-600' : ''}`}>
+                    {industry ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-3.5 h-3.5 rounded-full border border-slate-300 inline-block" />}
+                    Industry
+                  </span>
+                  <span className="text-slate-300">→</span>
+                  <span className={`flex items-center gap-1 ${file ? 'text-emerald-600' : ''}`}>
+                    {file ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-3.5 h-3.5 rounded-full border border-slate-300 inline-block" />}
+                    PDF
+                  </span>
+                  <span className="text-slate-300">→</span>
+                  <span className="text-slate-400">Audit</span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {/* Sidebar — 1/3 width */}
+          <div className="space-y-5">
+            {/* What happens next */}
+            <div className="card">
+              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">What happens next</h3>
+              <ol className="space-y-4">
+                {[
+                  { step: '1', title: 'PDF Extraction', desc: 'We extract text and tables from your report' },
+                  { step: '2', title: 'AI Analysis', desc: 'Gemini AI checks CSRD & Green Claims compliance' },
+                  { step: '3', title: 'Risk Scoring', desc: 'Regulatory exposure indicator calculated' },
+                  { step: '4', title: 'Remediation Plan', desc: 'Get actionable fixes with text suggestions' },
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="flex-shrink-0 w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs font-bold">
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">{item.title}</p>
+                      <p className="text-xs text-slate-500">{item.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                {error}
+            {/* Recent Audits */}
+            <div className="card">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Recent Audits</h3>
+                <Link to="/history" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1">
+                  <History className="w-3 h-3" />
+                  View all
+                </Link>
               </div>
-            )}
-
-            <button
-              type="submit"
-              className="w-full btn-primary text-lg py-3 flex items-center justify-center gap-2"
-            >
-              <Upload className="w-5 h-5" />
-              Start Compliance Audit
-            </button>
-          </form>
+              {loadingRecent ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="p-3 rounded-lg border border-slate-100">
+                      <div className="skeleton h-4 w-28 mb-2" />
+                      <div className="skeleton h-3 w-20" />
+                    </div>
+                  ))}
+                </div>
+              ) : recentAudits.length > 0 ? (
+                <div className="space-y-2">
+                  {recentAudits.map((audit) => {
+                    const score = audit.confidenceScore !== null ? Math.round((1 - audit.confidenceScore) * 100) : null
+                    const riskColors = {
+                      low: 'border-l-emerald-500',
+                      medium: 'border-l-amber-500',
+                      high: 'border-l-red-500',
+                    }
+                    return (
+                      <Link
+                        key={audit.id}
+                        to="/history"
+                        className={`block p-3 rounded-lg border border-slate-100 border-l-[3px] ${riskColors[audit.riskLevel] || 'border-l-slate-300'} hover:bg-slate-50 transition-colors group`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <p className="font-semibold text-slate-800 text-sm truncate">{audit.companyName}</p>
+                          {score !== null && (
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                              score >= 70 ? 'bg-emerald-50 text-emerald-700'
+                                : score >= 40 ? 'bg-amber-50 text-amber-700'
+                                : 'bg-red-50 text-red-700'
+                            }`}>
+                              {score}/100
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                          <span>{audit.industry}</span>
+                          <span>·</span>
+                          <span className="flex items-center gap-0.5">
+                            <Clock className="w-3 h-3" />
+                            {new Date(audit.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-slate-400">
+                  <FileText className="w-10 h-10 mx-auto mb-2 opacity-40" />
+                  <p className="text-sm">No audits yet.</p>
+                  <p className="text-xs">Upload your first report above!</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   )
 }
-

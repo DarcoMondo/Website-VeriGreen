@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { LogIn, Mail, Lock, Shield, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { signIn, forgotPassword, confirmPassword } = useAuth()
+  const { signIn, forgotPassword, confirmPassword, isAuthenticated, loading: authLoading } = useAuth()
+
+  // If already logged in, redirect to upload
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      navigate('/upload', { replace: true })
+    }
+  }, [isAuthenticated, authLoading, navigate])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +40,7 @@ export default function LoginPage() {
 
     try {
       await signIn(email, password)
-      navigate('/')
+      navigate('/upload')
     } catch (err) {
       setError(err.message || 'Failed to sign in. Please check your credentials.')
     } finally {
@@ -112,7 +119,7 @@ export default function LoginPage() {
             <Shield className="w-8 h-8 text-emerald-600" />
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-2">
-            Greenwash Claim Scanner
+            VeriGreen
           </h1>
           <p className="text-lg text-slate-600">
             Sign in to access the Compliance Shield

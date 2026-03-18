@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export default function SignupPage() {
   const navigate = useNavigate()
-  const { signUp, confirmSignUp } = useAuth()
+  const { signUp, confirmSignUp, isAuthenticated, loading: authLoading } = useAuth()
+
+  // If already logged in, redirect to upload
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      navigate('/upload', { replace: true })
+    }
+  }, [isAuthenticated, authLoading, navigate])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -134,7 +141,7 @@ export default function SignupPage() {
             <Shield className="w-8 h-8 text-emerald-600" />
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-2">
-            Greenwash Claim Scanner
+            VeriGreen
           </h1>
           <p className="text-lg text-slate-600">
             Create your account to get started

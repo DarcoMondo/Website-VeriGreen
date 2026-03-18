@@ -6,24 +6,22 @@ from dotenv import load_dotenv
 from services.auditor_service import AuditorService
 from services.pdf_extractor import PDFExtractor
 from middleware.auth import require_auth
+from database import db, init_db
 
 # Load environment variables from .env file in project root
-# Try multiple paths to find .env file
 env_paths = [
-    os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'),  # Project root
-    os.path.join(os.path.dirname(__file__), '.env'),  # Backend directory
-    '.env'  # Current directory
+    os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'),
+    os.path.join(os.path.dirname(__file__), '.env'),
+    '.env'
 ]
-
 env_loaded = False
 for env_path in env_paths:
     if os.path.exists(env_path):
         load_dotenv(env_path)
         env_loaded = True
         break
-
 if not env_loaded:
-    load_dotenv()  # Fallback to default behavior
+    load_dotenv()
 
 app = Flask(__name__)
 CORS(app, origins=[
@@ -36,90 +34,237 @@ CORS(app, origins=[
 UPLOAD_FOLDER = 'uploads'
 ALLOWED_EXTENSIONS = {'pdf'}
 
-# Get absolute path for upload folder
 UPLOAD_FOLDER_ABS = os.path.abspath(UPLOAD_FOLDER)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER_ABS
-app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max file size
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB
 
-# Create upload directory if it doesn't exist
+# Database configuration
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+    'DATABASE_URL', 'sqlite:///verigreen.db'
+)
+
 os.makedirs(UPLOAD_FOLDER_ABS, exist_ok=True)
+
+# Initialize database
+init_db(app)
+
+# Import models AFTER db init
+from models import Audit
+
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+# ============================================================
+# HEALTH
+# ============================================================
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "healthy"}), 200
 
+
+# ============================================================
+# UPLOAD & AUDIT (now saves to DB)
+# ============================================================
 @app.route('/api/upload', methods=['POST'])
 @require_auth
 def upload_file():
     try:
         if 'file' not in request.files:
             return jsonify({"error": "No file provided"}), 400
-        
+
         file = request.files['file']
         company_name = request.form.get('companyName', '')
         industry = request.form.get('industry', '')
         turnover = request.form.get('turnover', '0')
-        
+
         if file.filename == '':
             return jsonify({"error": "No file selected"}), 400
-        
+
         if not allowed_file(file.filename):
             return jsonify({"error": "Only PDF files are allowed"}), 400
-        
-        # Check file size from Content-Length header if available
+
         content_length = request.content_length
-        max_size = 100 * 1024 * 1024  # 100MB
+        max_size = 100 * 1024 * 1024
         if content_length and content_length > max_size:
             return jsonify({"error": f"File size ({content_length / 1024 / 1024:.2f}MB) exceeds maximum allowed size (100MB)"}), 413
-        
+
         if not company_name or not industry:
             return jsonify({"error": "Company name and industry are required"}), 400
-        
+
         filename = secure_filename(file.filename)
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        
-        # Ensure directory exists before saving
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-        
         file.save(filepath)
-        
-        # Extract text from PDF
+
+        # Extract text from PDF (now also returns page count)
         pdf_extractor = PDFExtractor()
-        extracted_text = pdf_extractor.extract_text(filepath)
-        
+        extracted_text, page_count = pdf_extractor.extract_text(filepath)
+
         if not extracted_text:
             return jsonify({"error": "Could not extract text from PDF"}), 400
-        
-        # Initialize auditor service
+
+        # Run AI audit
         auditor = AuditorService()
-        
-        # Run audit
         audit_result = auditor.run_audit(
             company_name=company_name,
             industry=industry,
             turnover=float(turnover) if turnover else 0,
             pdf_text=extracted_text
         )
-        
+
         # Clean up uploaded file
         if os.path.exists(filepath):
             try:
                 os.remove(filepath)
             except Exception:
                 pass
-        
+
+        # Extract score and risk level from results
+        confidence_score = audit_result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 0.5)
+        risk_level = audit_result.get('regulatoryExposureIndicator', {}).get('level', 'medium')
+
+        # Save to database
+        audit = Audit(
+            user_sub=request.user['sub'],
+            user_email=request.user.get('email', ''),
+            company_name=company_name,
+            industry=industry,
+            turnover=float(turnover) if turnover else 0,
+            file_name=file.filename,
+            file_pages=page_count,
+            confidence_score=confidence_score,
+            risk_level=risk_level,
+            results=audit_result,
+        )
+        db.session.add(audit)
+        db.session.commit()
+
+        # Return results with audit ID for frontend reference
+        audit_result['auditId'] = audit.id
+        audit_result['auditUuid'] = audit.uuid
         return jsonify(audit_result), 200
-        
+
     except Exception as e:
+        db.session.rollback()
         error_msg = str(e)
-        # Handle specific Werkzeug exceptions
         if '413' in error_msg or 'Request Entity Too Large' in error_msg:
             return jsonify({"error": "File too large. Maximum size is 100MB."}), 413
         return jsonify({"error": error_msg}), 500
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
 
+# ============================================================
+# AUDIT HISTORY
+# ============================================================
+@app.route('/api/audits', methods=['GET'])
+@require_auth
+def list_audits():
+    """List all audits for the current user, most recent first."""
+    try:
+        audits = Audit.query.filter_by(
+            user_sub=request.user['sub']
+        ).order_by(Audit.created_at.desc()).all()
+
+        return jsonify({
+            "audits": [a.to_summary() for a in audits],
+            "total": len(audits)
+        }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/audits/<int:audit_id>', methods=['GET'])
+@require_auth
+def get_audit(audit_id):
+    """Get a specific audit by ID (must belong to current user)."""
+    try:
+        audit = Audit.query.filter_by(
+            id=audit_id,
+            user_sub=request.user['sub']
+        ).first()
+
+        if not audit:
+            return jsonify({"error": "Audit not found"}), 404
+
+        return jsonify(audit.to_dict()), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/api/audits/<int:audit_id>', methods=['DELETE'])
+@require_auth
+def delete_audit(audit_id):
+    """Delete an audit (must belong to current user)."""
+    try:
+        audit = Audit.query.filter_by(
+            id=audit_id,
+            user_sub=request.user['sub']
+        ).first()
+
+        if not audit:
+            return jsonify({"error": "Audit not found"}), 404
+
+        db.session.delete(audit)
+        db.session.commit()
+        return jsonify({"message": "Audit deleted"}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
+
+
+# ============================================================
+# STATS
+# ============================================================
+@app.route('/api/stats', methods=['GET'])
+@require_auth
+def user_stats():
+    """Get aggregated stats for the current user."""
+    try:
+        audits = Audit.query.filter_by(
+            user_sub=request.user['sub']
+        ).order_by(Audit.created_at.desc()).all()
+
+        if not audits:
+            return jsonify({
+                "totalAudits": 0,
+                "averageScore": None,
+                "lastAuditDate": None,
+                "riskDistribution": {"low": 0, "medium": 0, "high": 0},
+                "scoreTrend": [],
+            }), 200
+
+        scores = [a.confidence_score for a in audits if a.confidence_score is not None]
+        avg_score = sum(scores) / len(scores) if scores else None
+
+        risk_dist = {"low": 0, "medium": 0, "high": 0}
+        for a in audits:
+            level = a.risk_level or 'medium'
+            if level in risk_dist:
+                risk_dist[level] += 1
+
+        # Score trend (last 20 audits, oldest first for chart)
+        trend_audits = list(reversed(audits[:20]))
+        score_trend = [
+            {
+                "date": a.created_at.isoformat() if a.created_at else None,
+                "score": round((1 - a.confidence_score) * 100) if a.confidence_score is not None else None,
+                "company": a.company_name,
+                "riskLevel": a.risk_level,
+            }
+            for a in trend_audits
+        ]
+
+        return jsonify({
+            "totalAudits": len(audits),
+            "averageScore": round((1 - avg_score) * 100) if avg_score is not None else None,
+            "lastAuditDate": audits[0].created_at.isoformat() if audits else None,
+            "riskDistribution": risk_dist,
+            "scoreTrend": score_trend,
+        }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=os.getenv('FLASK_DEBUG', 'False').lower() == 'true')

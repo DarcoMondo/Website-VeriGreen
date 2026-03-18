@@ -1,9 +1,27 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: verigreen-db
+    environment:
+      - POSTGRES_DB=verigreen
+      - POSTGRES_USER=scanner
+      - POSTGRES_PASSWORD=scanner_secret_2026
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - verigreen-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scanner -d verigreen"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ecolabel-backend
+    container_name: verigreen-backend
     ports:
       - "5001:5000"
     env_file:
@@ -11,11 +29,14 @@ services:
     environment:
       - FLASK_ENV=production
       - FLASK_DEBUG=False
+      - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
     volumes:
-      - ./backend:/app
-      - ./backend/uploads:/app/uploads
+      - uploads:/app/uploads
     networks:
-      - ecolabel-network
+      - verigreen-network
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -24,15 +45,19 @@ services:
       dockerfile: Dockerfile
       args:
         - VITE_API_URL=https://api.greenwashscanner.hopto.org
-    container_name: ecolabel-frontend
+    container_name: verigreen-frontend
     ports:
       - "5173:5173"
     networks:
-      - ecolabel-network
+      - verigreen-network
     depends_on:
       - backend
     restart: unless-stopped
 
+volumes:
+  pgdata:
+  uploads:
+
 networks:
-  ecolabel-network:
+  verigreen-network:
     driver: bridge

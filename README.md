@@ -1,12 +1,12 @@
-# Greenwash Claim Scanner
+# VeriGreen
 
 ## Introduction
 
-Greenwash Claim Scanner is an AI-assisted pre-audit tool that helps companies navigate EU CSRD (Corporate Sustainability Reporting Directive) and Green Claims Directive 2026 compliance. It analyzes sustainability reports to identify potential compliance gaps, flag greenwashing risks, and provide preliminary remediation suggestions before publication.
+VeriGreen is an AI-assisted pre-audit tool that helps companies navigate EU CSRD (Corporate Sustainability Reporting Directive) and Green Claims Directive 2026 compliance. It analyzes sustainability reports to identify potential compliance gaps, flag greenwashing risks, and provide preliminary remediation suggestions before publication.
 
 ## Description
 
-Greenwash Claim Scanner processes PDF sustainability reports using Google Gemini AI to check for mandatory ESRS disclosures, identify potential greenwashing signals, and cross-reference corporate claims against external data sources. The application provides an early-warning system that helps companies catch compliance issues before they become regulatory problems, saving time and reducing legal exposure.
+VeriGreen processes PDF sustainability reports using Google Gemini AI to check for mandatory ESRS disclosures, identify potential greenwashing signals, and cross-reference corporate claims against external data sources. The application provides an early-warning system that helps companies catch compliance issues before they become regulatory problems, saving time and reducing legal exposure.
 
 Key features:
 - Extract and analyze text from PDF sustainability reports

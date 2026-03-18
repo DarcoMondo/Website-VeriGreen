@@ -1,0 +1,62 @@
+import uuid
+from datetime import datetime, timezone
+from database import db
+
+
+class Audit(db.Model):
+    __tablename__ = 'audits'
+
+    id = db.Column(db.Integer, primary_key=True)
+    uuid = db.Column(db.String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4()))
+    user_sub = db.Column(db.String(255), nullable=False, index=True)
+    user_email = db.Column(db.String(255))
+    company_name = db.Column(db.String(255), nullable=False)
+    industry = db.Column(db.String(255), nullable=False)
+    turnover = db.Column(db.Float, default=0)
+    file_name = db.Column(db.String(255))
+    file_pages = db.Column(db.Integer)
+    confidence_score = db.Column(db.Float)
+    risk_level = db.Column(db.String(20))
+    results = db.Column(db.JSON, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
+                           onupdate=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self, include_results=True):
+        """Convert audit to dictionary for JSON serialization."""
+        data = {
+            'id': self.id,
+            'uuid': self.uuid,
+            'companyName': self.company_name,
+            'industry': self.industry,
+            'turnover': self.turnover,
+            'fileName': self.file_name,
+            'filePages': self.file_pages,
+            'confidenceScore': self.confidence_score,
+            'riskLevel': self.risk_level,
+            'createdAt': self.created_at.isoformat() if self.created_at else None,
+            'updatedAt': self.updated_at.isoformat() if self.updated_at else None,
+        }
+        if include_results:
+            data['results'] = self.results
+        return data
+
+    def to_summary(self):
+        """Light version for listing (no full results)."""
+        return {
+            'id': self.id,
+            'uuid': self.uuid,
+            'companyName': self.company_name,
+            'industry': self.industry,
+            'turnover': self.turnover,
+            'fileName': self.file_name,
+            'filePages': self.file_pages,
+            'confidenceScore': self.confidence_score,
+            'riskLevel': self.risk_level,
+            'createdAt': self.created_at.isoformat() if self.created_at else None,
+            'remediationCount': len(self.results.get('remediationPlan', [])) if self.results else 0,
+            'greenwashingDetected': self.results.get('greenwashing', {}).get('greenwashingRiskSignalsDetected', False) if self.results else False,
+        }
+
+    def __repr__(self):
+        return f'<Audit {self.id}: {self.company_name} ({self.risk_level})>'

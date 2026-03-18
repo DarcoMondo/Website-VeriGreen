@@ -1,9 +1,27 @@
+# ===========================================
+# VeriGreen — Nginx Configuration
+# ===========================================
+# Copy to /etc/nginx/sites-available/ and symlink to sites-enabled/
+# Then run: sudo certbot --nginx -d greenwashscanner.hopto.org -d api.greenwashscanner.hopto.org
+# Certbot will automatically add HTTPS blocks.
+
 # --- Frontend: greenwashscanner.hopto.org ---
 server {
     listen 80;
     server_name greenwashscanner.hopto.org;
 
     client_max_body_size 100M;
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Gzip compression
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
+    gzip_min_length 256;
+    gzip_vary on;
 
     location / {
         proxy_pass http://127.0.0.1:5173;
@@ -12,6 +30,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
     }
 }
 
@@ -21,6 +41,17 @@ server {
     server_name api.greenwashscanner.hopto.org;
 
     client_max_body_size 100M;
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Gzip compression
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript;
+    gzip_min_length 256;
+    gzip_vary on;
 
     location / {
         proxy_pass http://127.0.0.1:5001;
