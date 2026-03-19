@@ -140,6 +140,7 @@ export default function LandingContactForm() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="input-field pl-10 min-h-[140px] resize-y"
+              placeholder="message"
               rows={5}
               required
             />
