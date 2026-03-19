@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../utils/axiosConfig'
 import { ArrowRight, Mail, MessageSquare, Shield, User } from 'lucide-react'
@@ -146,9 +145,6 @@ export default function LandingContactForm() {
               required
             />
           </div>
-          <p className="text-xs text-slate-500 mt-1.5">
-            Tip: if you want an upgrade, mention the plan you&apos;re targeting.
-          </p>
         </div>
 
         {error && (
@@ -176,12 +172,6 @@ export default function LandingContactForm() {
           )}
         </button>
 
-        <p className="text-xs text-slate-500 text-center">
-          Prefer a dedicated page?{' '}
-          <Link to="/contact" className="text-emerald-600 hover:text-emerald-700 font-medium">
-            Open Contact Page
-          </Link>
-        </p>
       </form>
     </div>
   )

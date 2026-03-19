@@ -981,9 +981,6 @@ export default function LandingPage() {
             <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
               Send us your request
             </h2>
-            <p className="text-lg text-slate-600 leading-relaxed">
-              We&apos;ll log your message and get back to you as soon as possible.
-            </p>
           </div>
 
           <LandingContactForm />
