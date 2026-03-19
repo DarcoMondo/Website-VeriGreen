@@ -150,10 +150,10 @@ export default function LandingPage() {
   }
 
   const navLinks = [
+    { label: 'CSRD & Green Claims', id: 'regulation' },
     { label: 'Features', id: 'features' },
     { label: 'How it works', id: 'how-it-works' },
     { label: 'Pricing', id: 'pricing' },
-    { label: 'CSRD & Green Claims', id: 'regulation' },
   ]
 
   // Primary CTA destination based on auth state
