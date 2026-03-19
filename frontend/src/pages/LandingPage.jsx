@@ -717,7 +717,7 @@ export default function LandingPage() {
                   to="/contact?plan=Free"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                 >
-                  Contact us
+                  Get started
                 </Link>
               </div>
             </AnimatedSection>
@@ -760,7 +760,7 @@ export default function LandingPage() {
                   to="/contact?plan=Pro"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Contact us
+                  Start Pro
                 </Link>
               </div>
             </AnimatedSection>
@@ -802,7 +802,7 @@ export default function LandingPage() {
                   to="/contact?plan=Business"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors"
                 >
-                  Contact us
+                  Start Business
                 </Link>
               </div>
             </AnimatedSection>
@@ -844,7 +844,7 @@ export default function LandingPage() {
                   to="/contact?plan=Enterprise"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors"
                 >
-                  Contact us
+                  Start Enterprise
                 </Link>
               </div>
             </AnimatedSection>
