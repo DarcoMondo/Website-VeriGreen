@@ -9,6 +9,7 @@ import {
   CreditCard, Headphones, Building, Sparkles
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import heroVerigreen from '../hero-verigreen.jpeg'
 
 // Intersection Observer hook for scroll animations
 function useInView(options = {}) {
@@ -50,7 +51,6 @@ function AnimatedSection({ children, className = '', delay = 0 }) {
 
 const UNSPLASH = {
   hero: 'https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?w=1920&q=80',
-  dashboard: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&q=80',
   forest: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
   sustainability: 'https://images.unsplash.com/photo-1473773508845-188df298d2d1?w=800&q=80',
   compliance: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80',
@@ -419,7 +419,7 @@ export default function LandingPage() {
                 <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-2xl blur-2xl" />
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2 shadow-2xl">
                   <img
-                    src={UNSPLASH.dashboard}
+                    src={heroVerigreen}
                     alt="Compliance analytics dashboard"
                     className="rounded-xl w-full h-auto"
                   />
