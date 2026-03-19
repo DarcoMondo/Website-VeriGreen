@@ -662,6 +662,24 @@ export default function LandingPage() {
               )
             })}
           </div>
+
+          <div className="mt-12 text-center">
+            <h3 className="text-2xl font-extrabold text-slate-900">
+              Ready to get your audit?
+            </h3>
+            <p className="text-slate-600 mt-2 max-w-2xl mx-auto">
+              Upload your PDF and receive compliance insights with a clear remediation plan.
+            </p>
+            <div className="mt-6 flex items-center justify-center">
+              <Link
+                to={primaryCta}
+                className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-400/40"
+              >
+                {primaryCtaLabel}
+                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -853,6 +871,119 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ========== TRUST & FAQ ========== */}
+      <section id="trust" className="py-24 sm:py-32 bg-gradient-to-b from-white to-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
+              <Shield className="w-4 h-4" />
+              Trust & clarity
+            </span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
+              Everything you need to move forward
+            </h2>
+            <p className="text-xl text-slate-600 leading-relaxed">
+              Clear limits, evidence-backed outputs, and a simple upgrade path.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6">
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-emerald-50 rounded-xl">
+                  <Cpu className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-lg">Fast audit output</h3>
+                  <p className="text-sm text-slate-600 mt-2">
+                    Upload your report and get instant compliance insights: score, risk level, gaps, and remediation guidance.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-emerald-50 rounded-xl">
+                  <Eye className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-lg">Evidence locker</h3>
+                  <p className="text-sm text-slate-600 mt-2">
+                    Claims are cross-referenced so you can verify what stands and what needs stronger support.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-emerald-50 rounded-xl">
+                  <FileText className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-lg">PDFs are cleaned up</h3>
+                  <p className="text-sm text-slate-600 mt-2">
+                    After analysis, the uploaded file is removed from the server. Your audit results remain linked to your account.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-emerald-50 rounded-xl">
+                  <Headphones className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-lg">Upgrade when you need it</h3>
+                  <p className="text-sm text-slate-600 mt-2">
+                    Daily limits depend on your plan. When you hit them, you&apos;ll be prompted to contact us for an upgrade.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 grid md:grid-cols-2 gap-6">
+            {[
+              {
+                q: 'Which file types are supported?',
+                a: 'Only PDF files, up to 100MB per upload.',
+                icon: FileSearch,
+              },
+              {
+                q: 'Do I need a credit card to try?',
+                a: 'No credit card needed. Start with Free and upload your first report.',
+                icon: CreditCard,
+              },
+              {
+                q: 'What triggers the limit popup?',
+                a: 'When daily document/scan limits are reached, the upload returns LIMIT_EXCEEDED and you&apos;ll get an upgrade CTA.',
+                icon: AlertTriangle,
+              },
+              {
+                q: 'What do I receive after the audit?',
+                a: 'A compliance overview with scoring, detected gaps, and a prioritized remediation plan you can use in your report.',
+                icon: Sparkles,
+              },
+            ].map((item, i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-emerald-50 rounded-xl">
+                    <item.icon className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900">{item.q}</h3>
+                    <p className="text-sm text-slate-600 mt-2">{item.a}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ========== WHY SECTION ========== */}
       <section className="py-24 sm:py-32 bg-gradient-to-b from-white to-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -872,14 +1003,13 @@ export default function LandingPage() {
               <div className="space-y-8">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full">
                   <Shield className="w-4 h-4" />
-                  Why VeriGreen
+                  What you get
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  Built for the New Era of
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> EU Compliance</span>
+                  Actionable compliance insights
                 </h2>
                 <p className="text-lg text-slate-600 leading-relaxed">
-                  The CSRD requires companies to provide detailed, auditable sustainability disclosures under the European Sustainability Reporting Standards (ESRS). Our platform automates the compliance review process so you can focus on improving your sustainability performance.
+                  VeriGreen doesn&apos;t just flag issues. It generates a remediation plan with clear mapping to ESRS, plus evidence to support your claims.
                 </p>
                 <div className="space-y-4">
                   {[
