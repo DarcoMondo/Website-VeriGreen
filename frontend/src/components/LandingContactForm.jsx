@@ -4,15 +4,12 @@ import { useAuth } from '../hooks/useAuth'
 import api from '../utils/axiosConfig'
 import { ArrowRight, Mail, MessageSquare, Shield, User } from 'lucide-react'
 
-const PLAN_OPTIONS = ['Free', 'Pro', 'Business', 'Enterprise']
-
 export default function LandingContactForm() {
   const { user, isAuthenticated } = useAuth()
 
   const defaultEmail = useMemo(() => (isAuthenticated ? user?.email || '' : ''), [isAuthenticated, user?.email])
   const [name, setName] = useState('')
   const [email, setEmail] = useState(defaultEmail)
-  const [plan, setPlan] = useState('Free')
   const [message, setMessage] = useState('')
 
   const [loading, setLoading] = useState(false)
@@ -42,7 +39,7 @@ export default function LandingContactForm() {
         name: safeName,
         email: safeEmail,
         message: safeMessage,
-        plan,
+        plan: 'Landing request',
         // Optional: include identity when the user is logged in
         userSub: isAuthenticated ? user?.sub : undefined,
         userEmail: isAuthenticated ? user?.email : undefined,
@@ -78,14 +75,22 @@ export default function LandingContactForm() {
   }
 
   return (
-    <div className="card max-w-2xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-emerald-100 rounded-xl">
-          <Shield className="w-6 h-6 text-emerald-600" />
+    <div className="card max-w-3xl mx-auto bg-gradient-to-br from-emerald-50/60 via-white to-white">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-emerald-100 rounded-xl">
+            <Shield className="w-6 h-6 text-emerald-600" />
+          </div>
+          <div className="text-left">
+            <h3 className="text-2xl font-bold text-slate-900">Contact VeriGreen</h3>
+            <p className="text-sm text-slate-500">
+              Tell us what you need. We&apos;ll get back to you soon.
+            </p>
+          </div>
         </div>
-        <div className="text-left">
-          <h3 className="text-2xl font-bold text-slate-900">Contact us</h3>
-          <p className="text-sm text-slate-500">Send your request and we will reply soon.</p>
+        <div className="flex items-center gap-2 text-xs text-slate-500">
+          <Mail className="w-4 h-4 text-emerald-600" />
+          <span>Response time: usually within 24–48 hours.</span>
         </div>
       </div>
 
@@ -128,23 +133,6 @@ export default function LandingContactForm() {
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1.5">
-            Plan of interest
-          </label>
-          <select
-            value={plan}
-            onChange={(e) => setPlan(e.target.value)}
-            className="input-field"
-          >
-            {PLAN_OPTIONS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
             Message
           </label>
           <div className="relative">
@@ -152,12 +140,15 @@ export default function LandingContactForm() {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="input-field pl-10 min-h-[120px] resize-y"
-              placeholder="Describe your needs or request an upgrade..."
-              rows={4}
+              className="input-field pl-10 min-h-[140px] resize-y"
+              placeholder="Describe your needs (e.g. upgrade request to Pro/Business/Enterprise, timelines, number of documents, etc.)"
+              rows={5}
               required
             />
           </div>
+          <p className="text-xs text-slate-500 mt-1.5">
+            Tip: if you want an upgrade, mention the plan you&apos;re targeting.
+          </p>
         </div>
 
         {error && (

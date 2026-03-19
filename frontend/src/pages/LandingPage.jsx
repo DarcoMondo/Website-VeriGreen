@@ -982,7 +982,7 @@ export default function LandingPage() {
               Send us your request
             </h2>
             <p className="text-lg text-slate-600 leading-relaxed">
-              We&apos;ll log your message and get back to you as soon as possible. Plan selection is saved with your request.
+              We&apos;ll log your message and get back to you as soon as possible.
             </p>
           </div>
 
