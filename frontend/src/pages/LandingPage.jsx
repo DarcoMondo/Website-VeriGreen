@@ -151,14 +151,14 @@ export default function LandingPage() {
 
   const navLinks = [
     { label: 'Features', id: 'features' },
-    { label: 'How It Works', id: 'how-it-works' },
-    { label: 'Pricing', id: 'pricing' },
-    { label: 'Regulation', id: 'regulation' },
+    { label: 'How it works', id: 'how-it-works' },
+    { label: 'Plans', id: 'pricing' },
+    { label: 'CSRD & Green Claims', id: 'regulation' },
   ]
 
   // Primary CTA destination based on auth state
   const primaryCta = isAuthenticated ? '/upload' : '/signup'
-  const primaryCtaLabel = isAuthenticated ? 'New Audit' : 'Get Started'
+  const primaryCtaLabel = isAuthenticated ? 'Upload report' : 'Get started'
 
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
@@ -204,41 +204,29 @@ export default function LandingPage() {
                 {isAuthenticated ? (
                   <>
                     <Link
-                      to="/history"
-                      className={`text-sm font-semibold px-5 py-2.5 rounded-lg transition-all duration-300 ${
-                        isScrolled
-                          ? 'text-slate-700 hover:text-emerald-600 hover:bg-emerald-50'
-                          : 'text-white hover:bg-white/10'
-                      }`}
-                    >
-                      History
-                    </Link>
-                    <Link
                       to="/upload"
                       className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
                     >
-                      New Audit
+                      {primaryCtaLabel}
                     </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      className={`text-sm font-semibold px-5 py-2.5 rounded-lg transition-all duration-300 ${
+                    <button
+                      onClick={handleSignOut}
+                      className={`text-sm font-semibold px-4 py-2.5 rounded-lg transition-all duration-300 ${
                         isScrolled
-                          ? 'text-slate-700 hover:text-emerald-600 hover:bg-emerald-50'
-                          : 'text-white hover:bg-white/10'
+                          ? 'text-red-600 hover:text-red-700 hover:bg-red-50'
+                          : 'text-white/90 hover:text-white hover:bg-white/10'
                       }`}
                     >
-                      Sign In
-                    </Link>
-                    <Link
-                      to="/signup"
-                      className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
-                    >
-                      Get Started
-                    </Link>
+                      Logout
+                    </button>
                   </>
+                ) : (
+                  <Link
+                    to="/signup"
+                    className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
+                  >
+                    {primaryCtaLabel}
+                  </Link>
                 )}
               </div>
             </div>
@@ -271,26 +259,28 @@ export default function LandingPage() {
               <hr className="border-slate-200" />
               {isAuthenticated ? (
                 <>
-                  <Link to="/upload" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg">
-                    New Audit
+                  <Link
+                    to="/upload"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
+                  >
+                    {primaryCtaLabel}
                   </Link>
-                  <Link to="/history" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-2.5 text-slate-700 font-semibold hover:text-emerald-600">
-                    Dashboard
-                  </Link>
-                  <Link to="/account" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-2.5 text-slate-700 font-semibold hover:text-emerald-600">
-                    Account
-                  </Link>
-                  <button onClick={handleSignOut} className="block w-full text-center py-2.5 text-red-600 font-semibold hover:text-red-700">
+                  <button
+                    onClick={handleSignOut}
+                    className="block w-full text-center py-2.5 text-red-600 font-semibold hover:text-red-700"
+                  >
                     Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-2.5 text-slate-700 font-semibold hover:text-emerald-600">
-                    Sign In
-                  </Link>
-                  <Link to="/signup" onClick={() => setMobileMenuOpen(false)} className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg">
-                    Get Started
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
+                  >
+                    {primaryCtaLabel}
                   </Link>
                 </>
               )}
