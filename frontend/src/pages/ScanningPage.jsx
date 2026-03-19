@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, Loader2, Shield, Database, Newspaper, Calculator, Lightbulb } from 'lucide-react'
+import { useNavigate, Link } from 'react-router-dom'
+import { CheckCircle2, Loader2, Shield, Database, Newspaper, Calculator, Lightbulb, AlertTriangle } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
 
@@ -78,7 +78,12 @@ export default function ScanningPage() {
           setError('Audit completed but no data received')
         }
       } catch (err) {
-        setError(err.response?.data?.error || 'Failed to complete audit. Please try again.')
+        const data = err.response?.data
+        if (err.response?.status === 402 && data?.code === 'LIMIT_EXCEEDED') {
+          setError('LIMIT_EXCEEDED')
+          return
+        }
+        setError(data?.error || 'Failed to complete audit. Please try again.')
       }
     }
 
@@ -176,15 +181,45 @@ export default function ScanningPage() {
 
           {/* Error */}
           {error && (
-            <div className="mt-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
-              <p className="font-semibold mb-1">Analysis failed</p>
-              <p>{error}</p>
-              <button
-                onClick={() => navigate('/upload')}
-                className="mt-3 btn-primary text-sm py-2"
-              >
-                Back to Upload
-              </button>
+            <div className="mt-6 rounded-xl text-sm overflow-hidden">
+              {error === 'LIMIT_EXCEEDED' ? (
+                <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-4">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold mb-1">Limite giornaliero raggiunto</p>
+                      <p className="text-amber-800 mb-4">
+                        Hai usato tutte le scansioni disponibili oggi per il tuo piano. Contattaci per passare a un piano superiore.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Link
+                          to="/contact?plan=Pro"
+                          className="inline-flex items-center gap-1.5 btn-primary text-sm py-2"
+                        >
+                          Contattaci per upgrade
+                        </Link>
+                        <button
+                          onClick={() => navigate('/upload')}
+                          className="inline-flex items-center gap-1.5 btn-secondary text-sm py-2"
+                        >
+                          Torna a Upload
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3">
+                  <p className="font-semibold mb-1">Analysis failed</p>
+                  <p>{error}</p>
+                  <button
+                    onClick={() => navigate('/upload')}
+                    className="mt-3 btn-primary text-sm py-2"
+                  >
+                    Back to Upload
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

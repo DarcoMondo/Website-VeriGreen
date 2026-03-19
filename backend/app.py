@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
@@ -49,11 +50,30 @@ os.makedirs(UPLOAD_FOLDER_ABS, exist_ok=True)
 init_db(app)
 
 # Import models AFTER db init
-from models import Audit
+from models import Audit, User
 
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def get_or_create_user(user_sub):
+    """Get user by sub, or create with default limits (Free: 3 docs, 3 scans/day)."""
+    user = User.query.get(user_sub)
+    if not user:
+        user = User(user_sub=user_sub, document_limit=3, scans_limit=3)
+        db.session.add(user)
+        db.session.commit()
+    return user
+
+
+def count_audits_today(user_sub):
+    """Count audits created today (UTC) for this user."""
+    start_of_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    return Audit.query.filter(
+        Audit.user_sub == user_sub,
+        Audit.created_at >= start_of_day
+    ).count()
 
 
 # ============================================================
@@ -65,12 +85,114 @@ def health():
 
 
 # ============================================================
+# CONTACT FORM (sends email)
+# ============================================================
+CONTACT_EMAIL_TO = os.getenv('CONTACT_EMAIL_TO', 'marco.dondo97@gmail.com')
+
+
+def send_contact_email(name, email, message, plan):
+    """Send contact form submission via SMTP. Returns (success, error_message)."""
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+
+    smtp_host = os.getenv('SMTP_HOST')
+    smtp_port = int(os.getenv('SMTP_PORT', '587'))
+    smtp_user = os.getenv('SMTP_USER')
+    smtp_password = os.getenv('SMTP_PASSWORD')
+
+    if not smtp_host or not smtp_user or not smtp_password:
+        # Log for dev when SMTP not configured
+        print(f"[Contact] Plan: {plan} | From: {name} <{email}> | Message: {message[:100]}...")
+        return True, None
+
+    subject = f"VeriGreen Contatto - Piano: {plan}"
+    body = f"""Nuova richiesta dal form di contatto VeriGreen.
+
+Piano selezionato: {plan}
+Nome: {name}
+Email: {email}
+
+Messaggio:
+{message}
+"""
+    msg = MIMEMultipart()
+    msg['Subject'] = subject
+    msg['From'] = smtp_user
+    msg['To'] = CONTACT_EMAIL_TO
+    msg.attach(MIMEText(body, 'plain', 'utf-8'))
+
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_password)
+            server.sendmail(smtp_user, CONTACT_EMAIL_TO, msg.as_string())
+        return True, None
+    except Exception as e:
+        return False, str(e)
+
+
+@app.route('/api/contact', methods=['POST'])
+def contact():
+    """Accept contact form and send email to CONTACT_EMAIL_TO."""
+    try:
+        data = request.get_json() or {}
+        name = (data.get('name') or '').strip()
+        email = (data.get('email') or '').strip()
+        message = (data.get('message') or '').strip()
+        plan = (data.get('plan') or 'Non specificato').strip()
+
+        if not name or not email:
+            return jsonify({"error": "Nome e email sono obbligatori"}), 400
+
+        success, err = send_contact_email(name, email, message, plan)
+        if not success:
+            return jsonify({"error": f"Invio email fallito: {err}"}), 500
+
+        return jsonify({"message": "Messaggio inviato con successo"}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ============================================================
+# USER LIMITS (document/scans per day)
+# ============================================================
+@app.route('/api/user/limits', methods=['GET'])
+@require_auth
+def user_limits():
+    """Return current user's document/scans limits and usage for today."""
+    try:
+        user = get_or_create_user(request.user['sub'])
+        used_today = count_audits_today(request.user['sub'])
+        return jsonify({
+            'documentLimit': user.document_limit,
+            'scansLimit': user.scans_limit,
+            'documentsUsedToday': used_today,
+            'scansUsedToday': used_today,
+        }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ============================================================
 # UPLOAD & AUDIT (now saves to DB)
 # ============================================================
 @app.route('/api/upload', methods=['POST'])
 @require_auth
 def upload_file():
     try:
+        # Enforce daily limits (documents + scans per day)
+        user = get_or_create_user(request.user['sub'])
+        used_today = count_audits_today(request.user['sub'])
+        if used_today >= user.document_limit or used_today >= user.scans_limit:
+            return jsonify({
+                "error": "Hai raggiunto il limite giornaliero del tuo piano. Contattaci per passare a un piano superiore.",
+                "code": "LIMIT_EXCEEDED",
+                "documentLimit": user.document_limit,
+                "scansLimit": user.scans_limit,
+                "usedToday": used_today,
+            }), 402
+
         if 'file' not in request.files:
             return jsonify({"error": "No file provided"}), 400
 

@@ -3,6 +3,24 @@ from datetime import datetime, timezone
 from database import db
 
 
+class User(db.Model):
+    """User limits (document_limit, scans_limit). Created on first use; default Free tier."""
+    __tablename__ = 'users'
+
+    user_sub = db.Column(db.String(255), primary_key=True)
+    document_limit = db.Column(db.Integer, nullable=False, default=3)
+    scans_limit = db.Column(db.Integer, nullable=False, default=3)
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
+                          onupdate=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return {
+            'documentLimit': self.document_limit,
+            'scansLimit': self.scans_limit,
+        }
+
+
 class Audit(db.Model):
     __tablename__ = 'audits'
 

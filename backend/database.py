@@ -23,7 +23,7 @@ def init_db(app):
     db.init_app(app)
 
     with app.app_context():
-        from models import Audit  # noqa: F401
+        from models import Audit, User  # noqa: F401
         try:
             db.create_all()
             logger.info("Database tables created/verified successfully")

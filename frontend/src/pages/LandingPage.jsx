@@ -5,7 +5,8 @@ import {
   FileSearch, Wrench, BarChart3, AlertTriangle,
   ArrowRight, Zap, Globe, TrendingUp,
   Menu, X, Leaf, Scale, FileText, Eye,
-  ChevronDown, BookOpen, Building2, LogOut, User
+  ChevronDown, BookOpen, Building2, LogOut, User,
+  CreditCard, Headphones, Building, Sparkles
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
@@ -150,6 +151,7 @@ export default function LandingPage() {
   const navLinks = [
     { label: 'Features', id: 'features' },
     { label: 'How It Works', id: 'how-it-works' },
+    { label: 'Pricing', id: 'pricing' },
     { label: 'Regulation', id: 'regulation' },
   ]
 
@@ -662,6 +664,194 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ========== PRICING ========== */}
+      <section id="pricing" className="py-24 sm:py-32 bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AnimatedSection>
+            <div className="max-w-3xl mx-auto text-center mb-16">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
+                <CreditCard className="w-4 h-4" />
+                Piani
+              </span>
+              <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
+                Scegli il piano
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> adatto a te</span>
+              </h2>
+              <p className="text-xl text-slate-600 leading-relaxed">
+                Dai primi passi nella compliance fino all&apos;uso enterprise. Limiti modificabili su richiesta.
+              </p>
+            </div>
+          </AnimatedSection>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4">
+            {/* Free */}
+            <AnimatedSection delay={0}>
+              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-slate-200 p-6 lg:p-6 hover:border-emerald-200 hover:shadow-xl transition-all duration-300">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-slate-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">Free</h3>
+                </div>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">€0</p>
+                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <ul className="space-y-3 mb-6 flex-1">
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    3 documenti / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    3 scansioni / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Report ESRS e Green Claims
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Export PDF
+                  </li>
+                </ul>
+                <Link
+                  to="/contact?plan=Free"
+                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                >
+                  Contattaci
+                </Link>
+              </div>
+            </AnimatedSection>
+
+            {/* Pro */}
+            <AnimatedSection delay={100}>
+              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-emerald-200 p-6 lg:p-6 shadow-lg hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
+                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">Popolare</div>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <Zap className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">Pro</h3>
+                </div>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">Su richiesta</p>
+                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <ul className="space-y-3 mb-6 flex-1">
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    50 documenti / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    50 scansioni / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Tutto del piano Free
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Priorità nell&apos;elaborazione
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Storico audit esteso
+                  </li>
+                </ul>
+                <Link
+                  to="/contact?plan=Pro"
+                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
+                >
+                  Contattaci
+                </Link>
+              </div>
+            </AnimatedSection>
+
+            {/* Business */}
+            <AnimatedSection delay={200}>
+              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-slate-200 p-6 lg:p-6 hover:border-emerald-200 hover:shadow-xl transition-all duration-300">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
+                    <Building className="w-5 h-5 text-violet-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">Business</h3>
+                </div>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">Su richiesta</p>
+                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <ul className="space-y-3 mb-6 flex-1">
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    200 documenti / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    200 scansioni / giorno
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Tutto del piano Pro
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Supporto tecnico dedicato
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    Onboarding personalizzato
+                  </li>
+                </ul>
+                <Link
+                  to="/contact?plan=Business"
+                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors"
+                >
+                  Contattaci
+                </Link>
+              </div>
+            </AnimatedSection>
+
+            {/* Enterprise */}
+            <AnimatedSection delay={300}>
+              <div className="relative h-full flex flex-col bg-slate-900 rounded-2xl border-2 border-slate-700 p-6 lg:p-6 text-white hover:border-emerald-500/50 hover:shadow-2xl transition-all duration-300">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                    <Shield className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">Enterprise</h3>
+                </div>
+                <p className="text-3xl font-extrabold text-white mb-1">Prezzo custom</p>
+                <p className="text-sm text-slate-400 mb-6">su misura</p>
+                <ul className="space-y-3 mb-6 flex-1">
+                  <li className="flex items-center gap-2 text-sm text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    Documenti illimitati
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    Scansioni illimitate
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    Tutto del piano Business
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    Account manager dedicato
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    SLA e integrazioni custom
+                  </li>
+                </ul>
+                <Link
+                  to="/contact?plan=Enterprise"
+                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors"
+                >
+                  Contattaci
+                </Link>
+              </div>
+            </AnimatedSection>
+          </div>
+        </div>
+      </section>
+
       {/* ========== WHY SECTION ========== */}
       <section className="py-24 sm:py-32 bg-gradient-to-b from-white to-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -819,6 +1009,11 @@ export default function LandingPage() {
                   </button>
                 </li>
                 <li>
+                  <button onClick={() => scrollToSection('pricing')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
+                    Pricing
+                  </button>
+                </li>
+                <li>
                   <button onClick={() => scrollToSection('regulation')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
                     Regulation
                   </button>
@@ -848,11 +1043,16 @@ export default function LandingPage() {
                         Sign In
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/signup" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        Create Account
-                      </Link>
-                    </li>
+<li>
+                  <Link to="/signup" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
+                    Create Account
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
+                    Contattaci
+                  </Link>
+                </li>
                   </>
                 )}
               </ul>

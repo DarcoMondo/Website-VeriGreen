@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
 
@@ -38,12 +38,20 @@ export default function UploadPage() {
   const [error, setError] = useState('')
   const [recentAudits, setRecentAudits] = useState([])
   const [loadingRecent, setLoadingRecent] = useState(true)
+  const [limits, setLimits] = useState(null)
+  const [showLimitModal, setShowLimitModal] = useState(false)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
     api.get('/api/audits').then(res => {
       setRecentAudits((res.data.audits || []).slice(0, 3))
     }).catch(() => {}).finally(() => setLoadingRecent(false))
+  }, [])
+
+  useEffect(() => {
+    api.get('/api/user/limits').then(res => {
+      setLimits(res.data)
+    }).catch(() => {})
   }, [])
 
   const handleDrag = (e) => {
@@ -113,6 +121,11 @@ export default function UploadPage() {
       return
     }
 
+    if (limits && (limits.documentsUsedToday >= limits.documentLimit || limits.scansUsedToday >= limits.scansLimit)) {
+      setShowLimitModal(true)
+      return
+    }
+
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -146,6 +159,12 @@ export default function UploadPage() {
               <p className="text-slate-500 mt-0.5">
                 Upload a sustainability report to run an AI-powered pre-audit screening
               </p>
+              {limits && (
+                <p className="text-sm text-slate-500 mt-2 flex items-center gap-1.5">
+                  <span className="font-medium text-slate-700">Oggi:</span>
+                  {limits.documentsUsedToday}/{limits.documentLimit} documenti · {limits.scansUsedToday}/{limits.scansLimit} scansioni
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -424,6 +443,53 @@ export default function UploadPage() {
             </div>
           </div>
         </div>
+
+        {/* Limit exceeded modal */}
+        {showLimitModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-amber-100 rounded-xl">
+                    <AlertTriangle className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">Limite giornaliero raggiunto</h3>
+                    <p className="text-sm text-slate-500 mt-0.5">
+                      Hai usato tutte le {limits?.documentLimit ?? 3} scansioni disponibili oggi per il tuo piano.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLimitModal(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  aria-label="Chiudi"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-slate-600 text-sm mb-6">
+                Contattaci per passare a un piano superiore (Pro, Business o Enterprise) e ottenere più documenti e scansioni al giorno.
+              </p>
+              <div className="flex gap-3">
+                <Link
+                  to="/contact?plan=Pro"
+                  className="flex-1 text-center py-3 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
+                >
+                  Contattaci per upgrade
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowLimitModal(false)}
+                  className="px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+                >
+                  Chiudi
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

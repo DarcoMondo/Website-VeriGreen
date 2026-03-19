@@ -81,6 +81,13 @@ COGNITO_REGION=eyour_congito_region_here
 # AWS Cognito Configuration (Frontend - must have VITE_ prefix)
 VITE_COGNITO_USER_POOL_ID=your_congito_user_pool_id_here
 VITE_COGNITO_CLIENT_ID=your_congito_client_id_here
+
+# Contact form (email sent to this address; optional SMTP for production)
+CONTACT_EMAIL_TO=marco.dondo97@gmail.com
+# SMTP_HOST=...
+# SMTP_PORT=587
+# SMTP_USER=...
+# SMTP_PASSWORD=...
 ```
 
 3. Start the application:
