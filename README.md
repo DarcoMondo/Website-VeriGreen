@@ -82,9 +82,9 @@ COGNITO_REGION=eyour_congito_region_here
 VITE_COGNITO_USER_POOL_ID=your_congito_user_pool_id_here
 VITE_COGNITO_CLIENT_ID=your_congito_client_id_here
 
-# Contact form: each submission is appended as one JSON line to a persistent log file
-# Log file path inside container (use volume contact_logs so it persists on the server)
-# CONTACT_LOG_DIR=/app/logs  (default; file: contact_requests.log)
+# Contact form: each submission is appended as one JSON line to a log file on the server
+# Default: /var/log/verigreen-contact.log (bind-mounted from host in docker-compose)
+# Override: CONTACT_LOG_FILE=/path/to/file.log
 ```
 
 3. Start the application:

@@ -732,7 +732,7 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Pro</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">On request</p>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">€20</p>
                 <p className="text-sm text-slate-500 mb-6">/month</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-600">
@@ -774,7 +774,7 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Business</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">On request</p>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">€50</p>
                 <p className="text-sm text-slate-500 mb-6">/month</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-600">

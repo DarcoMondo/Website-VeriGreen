@@ -85,20 +85,17 @@ def health():
 
 
 # ============================================================
-# CONTACT FORM (persistent log file on server)
+# CONTACT FORM (persistent log file on server: /var/log/verigreen-contact.log)
 # ============================================================
-CONTACT_LOG_DIR = os.getenv('CONTACT_LOG_DIR', '/app/logs')
-CONTACT_LOG_FILE = os.path.join(CONTACT_LOG_DIR, 'contact_requests.log')
-
-
-def _ensure_log_dir():
-    os.makedirs(CONTACT_LOG_DIR, exist_ok=True)
+CONTACT_LOG_FILE = os.getenv('CONTACT_LOG_FILE', '/var/log/verigreen-contact.log')
 
 
 def append_contact_log(name, email, message, plan):
     """Append one line per contact to a persistent log file. Returns (success, error_message)."""
     import json
-    _ensure_log_dir()
+    log_dir = os.path.dirname(CONTACT_LOG_FILE)
+    if log_dir:
+        os.makedirs(log_dir, exist_ok=True)
     record = {
         'ts': datetime.now(timezone.utc).isoformat(),
         'plan': plan,

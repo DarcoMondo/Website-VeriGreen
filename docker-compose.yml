@@ -32,7 +32,7 @@ services:
       - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
     volumes:
       - uploads:/app/uploads
-      - contact_logs:/app/logs
+      - /var/log:/var/log
     networks:
       - verigreen-network
     depends_on:
@@ -60,7 +60,6 @@ services:
 volumes:
   pgdata:
   uploads:
-  contact_logs:
 
 networks:
   verigreen-network:
