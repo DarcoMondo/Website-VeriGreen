@@ -85,48 +85,31 @@ def health():
 
 
 # ============================================================
-# CONTACT FORM (sends email)
+# CONTACT FORM (persistent log file on server)
 # ============================================================
-CONTACT_EMAIL_TO = os.getenv('CONTACT_EMAIL_TO', 'marco.dondo97@gmail.com')
+CONTACT_LOG_DIR = os.getenv('CONTACT_LOG_DIR', '/app/logs')
+CONTACT_LOG_FILE = os.path.join(CONTACT_LOG_DIR, 'contact_requests.log')
 
 
-def send_contact_email(name, email, message, plan):
-    """Send contact form submission via SMTP. Returns (success, error_message)."""
-    import smtplib
-    from email.mime.text import MIMEText
-    from email.mime.multipart import MIMEMultipart
+def _ensure_log_dir():
+    os.makedirs(CONTACT_LOG_DIR, exist_ok=True)
 
-    smtp_host = os.getenv('SMTP_HOST')
-    smtp_port = int(os.getenv('SMTP_PORT', '587'))
-    smtp_user = os.getenv('SMTP_USER')
-    smtp_password = os.getenv('SMTP_PASSWORD')
 
-    if not smtp_host or not smtp_user or not smtp_password:
-        # Log for dev when SMTP not configured
-        print(f"[Contact] Plan: {plan} | From: {name} <{email}> | Message: {message[:100]}...")
-        return True, None
-
-    subject = f"VeriGreen Contatto - Piano: {plan}"
-    body = f"""Nuova richiesta dal form di contatto VeriGreen.
-
-Piano selezionato: {plan}
-Nome: {name}
-Email: {email}
-
-Messaggio:
-{message}
-"""
-    msg = MIMEMultipart()
-    msg['Subject'] = subject
-    msg['From'] = smtp_user
-    msg['To'] = CONTACT_EMAIL_TO
-    msg.attach(MIMEText(body, 'plain', 'utf-8'))
-
+def append_contact_log(name, email, message, plan):
+    """Append one line per contact to a persistent log file. Returns (success, error_message)."""
+    import json
+    _ensure_log_dir()
+    record = {
+        'ts': datetime.now(timezone.utc).isoformat(),
+        'plan': plan,
+        'name': name,
+        'email': email,
+        'message': message,
+    }
+    line = json.dumps(record, ensure_ascii=False) + '\n'
     try:
-        with smtplib.SMTP(smtp_host, smtp_port) as server:
-            server.starttls()
-            server.login(smtp_user, smtp_password)
-            server.sendmail(smtp_user, CONTACT_EMAIL_TO, msg.as_string())
+        with open(CONTACT_LOG_FILE, 'a', encoding='utf-8') as f:
+            f.write(line)
         return True, None
     except Exception as e:
         return False, str(e)
@@ -134,22 +117,22 @@ Messaggio:
 
 @app.route('/api/contact', methods=['POST'])
 def contact():
-    """Accept contact form and send email to CONTACT_EMAIL_TO."""
+    """Accept contact form and append one log line to persistent file."""
     try:
         data = request.get_json() or {}
         name = (data.get('name') or '').strip()
         email = (data.get('email') or '').strip()
         message = (data.get('message') or '').strip()
-        plan = (data.get('plan') or 'Non specificato').strip()
+        plan = (data.get('plan') or 'Not specified').strip()
 
         if not name or not email:
-            return jsonify({"error": "Nome e email sono obbligatori"}), 400
+            return jsonify({"error": "Name and email are required"}), 400
 
-        success, err = send_contact_email(name, email, message, plan)
+        success, err = append_contact_log(name, email, message, plan)
         if not success:
-            return jsonify({"error": f"Invio email fallito: {err}"}), 500
+            return jsonify({"error": f"Failed to write log: {err}"}), 500
 
-        return jsonify({"message": "Messaggio inviato con successo"}), 200
+        return jsonify({"message": "Message sent successfully"}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -186,7 +169,7 @@ def upload_file():
         used_today = count_audits_today(request.user['sub'])
         if used_today >= user.document_limit or used_today >= user.scans_limit:
             return jsonify({
-                "error": "Hai raggiunto il limite giornaliero del tuo piano. Contattaci per passare a un piano superiore.",
+                "error": "You have reached your plan's daily limit. Contact us to upgrade.",
                 "code": "LIMIT_EXCEEDED",
                 "documentLimit": user.document_limit,
                 "scansLimit": user.scans_limit,

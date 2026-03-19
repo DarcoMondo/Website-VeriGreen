@@ -671,14 +671,14 @@ export default function LandingPage() {
             <div className="max-w-3xl mx-auto text-center mb-16">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
                 <CreditCard className="w-4 h-4" />
-                Piani
+                Plans
               </span>
               <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                Scegli il piano
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> adatto a te</span>
+                Choose the plan
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> that fits you</span>
               </h2>
               <p className="text-xl text-slate-600 leading-relaxed">
-                Dai primi passi nella compliance fino all&apos;uso enterprise. Limiti modificabili su richiesta.
+                From first steps in compliance to enterprise use. Limits adjustable on request.
               </p>
             </div>
           </AnimatedSection>
@@ -694,30 +694,30 @@ export default function LandingPage() {
                   <h3 className="text-lg font-bold text-slate-900">Free</h3>
                 </div>
                 <p className="text-3xl font-extrabold text-slate-900 mb-1">€0</p>
-                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <p className="text-sm text-slate-500 mb-6">/month</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    3 documenti / giorno
+                    3 documents / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    3 scansioni / giorno
+                    3 scans / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Report ESRS e Green Claims
+                    ESRS & Green Claims report
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Export PDF
+                    PDF export
                   </li>
                 </ul>
                 <Link
                   to="/contact?plan=Free"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                 >
-                  Contattaci
+                  Contact us
                 </Link>
               </div>
             </AnimatedSection>
@@ -725,42 +725,42 @@ export default function LandingPage() {
             {/* Pro */}
             <AnimatedSection delay={100}>
               <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-emerald-200 p-6 lg:p-6 shadow-lg hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
-                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">Popolare</div>
+                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">Popular</div>
                 <div className="flex items-center gap-2 mb-4">
                   <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
                     <Zap className="w-5 h-5 text-emerald-600" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Pro</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">Su richiesta</p>
-                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">On request</p>
+                <p className="text-sm text-slate-500 mb-6">/month</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    50 documenti / giorno
+                    50 documents / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    50 scansioni / giorno
+                    50 scans / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Tutto del piano Free
+                    Everything in Free
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Priorità nell&apos;elaborazione
+                    Priority processing
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Storico audit esteso
+                    Extended audit history
                   </li>
                 </ul>
                 <Link
                   to="/contact?plan=Pro"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Contattaci
+                  Contact us
                 </Link>
               </div>
             </AnimatedSection>
@@ -774,35 +774,35 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Business</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">Su richiesta</p>
-                <p className="text-sm text-slate-500 mb-6">/mese</p>
+                <p className="text-3xl font-extrabold text-slate-900 mb-1">On request</p>
+                <p className="text-sm text-slate-500 mb-6">/month</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    200 documenti / giorno
+                    200 documents / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    200 scansioni / giorno
+                    200 scans / day
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Tutto del piano Pro
+                    Everything in Pro
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Supporto tecnico dedicato
+                    Dedicated technical support
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Onboarding personalizzato
+                    Custom onboarding
                   </li>
                 </ul>
                 <Link
                   to="/contact?plan=Business"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors"
                 >
-                  Contattaci
+                  Contact us
                 </Link>
               </div>
             </AnimatedSection>
@@ -816,35 +816,35 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-lg font-bold text-white">Enterprise</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-white mb-1">Prezzo custom</p>
-                <p className="text-sm text-slate-400 mb-6">su misura</p>
+                <p className="text-3xl font-extrabold text-white mb-1">Custom pricing</p>
+                <p className="text-sm text-slate-400 mb-6">tailored</p>
                 <ul className="space-y-3 mb-6 flex-1">
                   <li className="flex items-center gap-2 text-sm text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Documenti illimitati
+                    Unlimited documents
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Scansioni illimitate
+                    Unlimited scans
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Tutto del piano Business
+                    Everything in Business
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Account manager dedicato
+                    Dedicated account manager
                   </li>
                   <li className="flex items-center gap-2 text-sm text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    SLA e integrazioni custom
+                    SLA & custom integrations
                   </li>
                 </ul>
                 <Link
                   to="/contact?plan=Enterprise"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors"
                 >
-                  Contattaci
+                  Contact us
                 </Link>
               </div>
             </AnimatedSection>
@@ -1050,7 +1050,7 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <Link to="/contact" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Contattaci
+                    Contact us
                   </Link>
                 </li>
                   </>

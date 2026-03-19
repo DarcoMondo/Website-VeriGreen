@@ -161,8 +161,8 @@ export default function UploadPage() {
               </p>
               {limits && (
                 <p className="text-sm text-slate-500 mt-2 flex items-center gap-1.5">
-                  <span className="font-medium text-slate-700">Oggi:</span>
-                  {limits.documentsUsedToday}/{limits.documentLimit} documenti · {limits.scansUsedToday}/{limits.scansLimit} scansioni
+                  <span className="font-medium text-slate-700">Today:</span>
+                  {limits.documentsUsedToday}/{limits.documentLimit} documents · {limits.scansUsedToday}/{limits.scansLimit} scans
                 </p>
               )}
             </div>
@@ -454,9 +454,9 @@ export default function UploadPage() {
                     <AlertTriangle className="w-6 h-6 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">Limite giornaliero raggiunto</h3>
+                    <h3 className="text-lg font-bold text-slate-900">Daily limit reached</h3>
                     <p className="text-sm text-slate-500 mt-0.5">
-                      Hai usato tutte le {limits?.documentLimit ?? 3} scansioni disponibili oggi per il tuo piano.
+                      You&apos;ve used all {limits?.documentLimit ?? 3} scans available today for your plan.
                     </p>
                   </div>
                 </div>
@@ -464,27 +464,27 @@ export default function UploadPage() {
                   type="button"
                   onClick={() => setShowLimitModal(false)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-                  aria-label="Chiudi"
+                  aria-label="Close"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <p className="text-slate-600 text-sm mb-6">
-                Contattaci per passare a un piano superiore (Pro, Business o Enterprise) e ottenere più documenti e scansioni al giorno.
+                Contact us to upgrade to a higher plan (Pro, Business or Enterprise) for more documents and scans per day.
               </p>
               <div className="flex gap-3">
                 <Link
                   to="/contact?plan=Pro"
                   className="flex-1 text-center py-3 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Contattaci per upgrade
+                  Contact us to upgrade
                 </Link>
                 <button
                   type="button"
                   onClick={() => setShowLimitModal(false)}
                   className="px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
-                  Chiudi
+                  Close
                 </button>
               </div>
             </div>

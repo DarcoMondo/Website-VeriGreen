@@ -40,7 +40,7 @@ export default function ContactPage() {
       })
       setSuccess(true)
     } catch (err) {
-      setError(err.response?.data?.error || 'Invio fallito. Riprova più tardi.')
+      setError(err.response?.data?.error || 'Failed to send. Please try again later.')
     } finally {
       setLoading(false)
     }
@@ -53,16 +53,16 @@ export default function ContactPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-2xl mb-6">
             <Send className="w-8 h-8 text-emerald-600" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Messaggio inviato</h1>
+          <h1 className="text-2xl font-bold text-slate-900 mb-2">Message sent</h1>
           <p className="text-slate-600 mb-8">
-            Ti risponderemo al più presto all&apos;indirizzo indicato.
+            We&apos;ll get back to you at the email address you provided.
           </p>
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
-            Torna alla home
+            Back to home
           </Link>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function ContactPage() {
           className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-600 mb-8 font-medium transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Torna alla home
+          Back to home
         </Link>
 
         <div className="card">
@@ -86,9 +86,9 @@ export default function ContactPage() {
               <Shield className="w-6 h-6 text-emerald-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">Contattaci</h1>
+              <h1 className="text-2xl font-bold text-slate-900">Contact us</h1>
               <p className="text-sm text-slate-500">
-                Richiedi un piano o maggiori informazioni
+                Request a plan or get more information
               </p>
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function ContactPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Nome <span className="text-red-500">*</span>
+                Name <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -105,7 +105,7 @@ export default function ContactPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="input-field pl-10"
-                  placeholder="Il tuo nome"
+                  placeholder="Your name"
                   required
                 />
               </div>
@@ -122,7 +122,7 @@ export default function ContactPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="input-field pl-10"
-                  placeholder="tua@email.com"
+                  placeholder="you@example.com"
                   required
                 />
               </div>
@@ -130,7 +130,7 @@ export default function ContactPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Piano di interesse
+                Plan of interest
               </label>
               <select
                 value={plan}
@@ -145,7 +145,7 @@ export default function ContactPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Messaggio
+                Message
               </label>
               <div className="relative">
                 <MessageSquare className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
@@ -153,7 +153,7 @@ export default function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   className="input-field pl-10 min-h-[120px] resize-y"
-                  placeholder="Descrivi la tua esigenza o la richiesta di upgrade..."
+                  placeholder="Describe your needs or upgrade request..."
                   rows={4}
                 />
               </div>
@@ -173,12 +173,12 @@ export default function ContactPage() {
               {loading ? (
                 <>
                   <span className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
-                  Invio in corso...
+                  Sending...
                 </>
               ) : (
                 <>
                   <Send className="w-5 h-5" />
-                  Invia messaggio
+                  Send message
                 </>
               )}
             </button>

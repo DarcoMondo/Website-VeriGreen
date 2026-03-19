@@ -187,22 +187,22 @@ export default function ScanningPage() {
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold mb-1">Limite giornaliero raggiunto</p>
+                      <p className="font-semibold mb-1">Daily limit reached</p>
                       <p className="text-amber-800 mb-4">
-                        Hai usato tutte le scansioni disponibili oggi per il tuo piano. Contattaci per passare a un piano superiore.
+                        You&apos;ve used all scans available today for your plan. Contact us to upgrade.
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <Link
                           to="/contact?plan=Pro"
                           className="inline-flex items-center gap-1.5 btn-primary text-sm py-2"
                         >
-                          Contattaci per upgrade
+                          Contact us to upgrade
                         </Link>
                         <button
                           onClick={() => navigate('/upload')}
                           className="inline-flex items-center gap-1.5 btn-secondary text-sm py-2"
                         >
-                          Torna a Upload
+                          Back to Upload
                         </button>
                       </div>
                     </div>
