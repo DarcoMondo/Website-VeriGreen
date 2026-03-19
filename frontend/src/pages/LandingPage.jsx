@@ -414,7 +414,7 @@ export default function LandingPage() {
             </div>
 
             {/* Hero Image / Dashboard Preview */}
-            <div className="hidden lg:block landing-fade-in-delay-2">
+            <div className="landing-fade-in-delay-2 mt-10 lg:mt-0">
               <div className="relative">
                 {/* Glow effect */}
                 <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-2xl blur-2xl" />
