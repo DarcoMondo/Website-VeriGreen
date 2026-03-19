@@ -152,7 +152,7 @@ export default function LandingPage() {
   const navLinks = [
     { label: 'Features', id: 'features' },
     { label: 'How it works', id: 'how-it-works' },
-    { label: 'Plans', id: 'pricing' },
+    { label: 'Pricing', id: 'pricing' },
     { label: 'CSRD & Green Claims', id: 'regulation' },
   ]
 
