@@ -54,8 +54,8 @@ Key features:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/DarcoMondo/Website-GreenwashClaimScanner.git
-cd Website-Website-GreenwashClaimScanner-main
+git clone https://github.com/DarcoMondo/Website-VeriGreen.git
+cd Website-VeriGreen
 ```
 
 2. Create a `.env` file in the root directory:
@@ -118,7 +118,7 @@ docker-compose up --build
 ## Project Structure
 
 ```
-Website-GreenwashingRiskScanner-main/
+Website-VeriGreen/
 ├── backend/
 │   ├── services/
 │   │   ├── auditor_service.py    # Core analysis logic with Gemini
