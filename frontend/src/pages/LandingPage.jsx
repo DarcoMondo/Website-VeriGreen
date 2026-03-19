@@ -714,7 +714,7 @@ export default function LandingPage() {
                   </li>
                 </ul>
                 <Link
-                  to="/contact?plan=Free"
+                  to={isAuthenticated ? '/upload' : '/signup'}
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                 >
                   Get started
@@ -1062,9 +1062,6 @@ export default function LandingPage() {
           <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-sm text-slate-500">
               © {new Date().getFullYear()} VeriGreen. All rights reserved.
-            </p>
-            <p className="text-sm text-slate-500">
-              Built with React, Flask & AI
             </p>
           </div>
         </div>
