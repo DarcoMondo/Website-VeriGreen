@@ -90,7 +90,7 @@ def health():
 CONTACT_LOG_FILE = os.getenv('CONTACT_LOG_FILE', '/var/log/verigreen-contact.log')
 
 
-def append_contact_log(name, email, message, plan):
+def append_contact_log(name, email, message, plan, user_sub=None, user_email=None):
     """Append one line per contact to a persistent log file. Returns (success, error_message)."""
     import json
     log_dir = os.path.dirname(CONTACT_LOG_FILE)
@@ -102,6 +102,8 @@ def append_contact_log(name, email, message, plan):
         'name': name,
         'email': email,
         'message': message,
+        'userSub': user_sub,
+        'userEmail': user_email,
     }
     line = json.dumps(record, ensure_ascii=False) + '\n'
     try:
@@ -121,11 +123,13 @@ def contact():
         email = (data.get('email') or '').strip()
         message = (data.get('message') or '').strip()
         plan = (data.get('plan') or 'Not specified').strip()
+        user_sub = (data.get('userSub') or None)
+        user_email = (data.get('userEmail') or None)
 
         if not name or not email:
             return jsonify({"error": "Name and email are required"}), 400
 
-        success, err = append_contact_log(name, email, message, plan)
+        success, err = append_contact_log(name, email, message, plan, user_sub=user_sub, user_email=user_email)
         if not success:
             return jsonify({"error": f"Failed to write log: {err}"}), 500
 

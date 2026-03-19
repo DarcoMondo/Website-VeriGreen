@@ -3,13 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   Shield, ChevronRight, Upload, Cpu, CheckCircle2,
   FileSearch, Wrench, BarChart3, AlertTriangle,
-  ArrowRight, Zap, Globe, TrendingUp,
+  ArrowRight, Zap, Globe, TrendingUp, Mail,
   Menu, X, Leaf, Scale, FileText, Eye,
   ChevronDown, BookOpen, Building2, LogOut, User,
   CreditCard, Headphones, Building, Sparkles
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import heroVerigreen from '../hero-verigreen.jpeg'
+import LandingContactForm from '../components/LandingContactForm'
 
 // Intersection Observer hook for scroll animations
 function useInView(options = {}) {
@@ -966,6 +967,26 @@ export default function LandingPage() {
               )}
             </div>
           </AnimatedSection>
+        </div>
+      </section>
+
+      {/* ========== CONTACT FORM ========== */}
+      <section className="py-20 sm:py-28 bg-gradient-to-b from-white to-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-10">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
+              <Mail className="w-4 h-4" />
+              Contact
+            </span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
+              Send us your request
+            </h2>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              We&apos;ll log your message and get back to you as soon as possible. Plan selection is saved with your request.
+            </p>
+          </div>
+
+          <LandingContactForm />
         </div>
       </section>
 
