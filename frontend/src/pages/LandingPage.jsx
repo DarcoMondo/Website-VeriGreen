@@ -9,7 +9,6 @@ import {
   CreditCard, Headphones, Building, Sparkles
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import LandingDashboardPreview from '../components/LandingDashboardPreview'
 
 // Intersection Observer hook for scroll animations
 function useInView(options = {}) {
@@ -419,7 +418,11 @@ export default function LandingPage() {
                 {/* Glow effect */}
                 <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-2xl blur-2xl" />
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2 shadow-2xl">
-                  <LandingDashboardPreview />
+                  <img
+                    src={UNSPLASH.dashboard}
+                    alt="Compliance analytics dashboard"
+                    className="rounded-xl w-full h-auto"
+                  />
                   {/* Floating badge */}
                   <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 landing-float" style={{ animationDuration: '4s' }}>
                     <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
