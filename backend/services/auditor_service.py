@@ -13,12 +13,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt (more = better quotes)
-MAX_PDF_TEXT_FOR_PROMPT = 20_000
+# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
+MAX_PDF_TEXT_FOR_PROMPT = 14_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 # gemini-2.5-flash-lite deprecato (404)
 PREFERRED_MODEL_KEYWORDS = [
+    'gemini-2.0-flash',
     'gemini-2.5-flash',
     'gemini-flash-latest',
     'gemini-flash-lite-latest',
@@ -130,7 +131,7 @@ class AuditorService:
                 "pageSize": 5,
                 "apiKey": self.news_api_key,
             }
-            response = requests.get(url, params=params, timeout=10)
+            response = requests.get(url, params=params, timeout=6)
             response.raise_for_status()
             articles = response.json().get('articles', [])
             return sorted(articles, key=lambda x: x.get('publishedAt', ''), reverse=True)[:3]
@@ -141,7 +142,7 @@ class AuditorService:
     def fetch_wikipedia_info(self, company_name: str) -> Dict[str, Any]:
         try:
             url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + company_name.replace(" ", "_")
-            response = requests.get(url, timeout=10)
+            response = requests.get(url, timeout=6)
             if response.status_code == 200:
                 data = response.json()
                 return {
@@ -174,14 +175,14 @@ class AuditorService:
         # ----- Build prompt -----
         news_summary = ""
         if external_data.get('news_articles'):
-            news_summary = "\n\nRecent News Articles:\n"
+            news_summary = "\n\nRecent News:\n"
             for article in external_data['news_articles'][:3]:
-                news_summary += f"- {article.get('title', 'N/A')}: {article.get('description', 'N/A')[:200]}\n"
+                news_summary += f"- {article.get('title', 'N/A')}: {article.get('description', 'N/A')[:120]}\n"
 
         wiki_section = ""
         wiki_text = external_data.get('wikipedia', {}).get('summary', '')
         if wiki_text:
-            wiki_section = f"\n\nWIKIPEDIA SUMMARY:\n{wiki_text[:500]}"
+            wiki_section = f"\n\nWIKI:\n{wiki_text[:350]}"
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
@@ -223,7 +224,7 @@ Return ONLY valid JSON:
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.15,
-                    'max_output_tokens': 8192,
+                    'max_output_tokens': 4096,
                 }
             except Exception:
                 pass
@@ -453,7 +454,7 @@ Return ONLY valid JSON:
                         executor.submit(self.fetch_wikipedia_info, company_name): "wikipedia",
                         executor.submit(self.fetch_carbon_benchmark, industry): "carbon_benchmark",
                     }
-                    for future in as_completed(futures, timeout=12):
+                    for future in as_completed(futures, timeout=8):
                         key = futures[future]
                         try:
                             val = future.result()
