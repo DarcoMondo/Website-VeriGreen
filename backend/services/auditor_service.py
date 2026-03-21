@@ -13,8 +13,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
-MAX_PDF_TEXT_FOR_PROMPT = 12_000
+# Maximum characters of PDF text to include in the Gemini prompt (more = better quotes)
+MAX_PDF_TEXT_FOR_PROMPT = 20_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 # gemini-2.5-flash-lite deprecato (404)
@@ -185,88 +185,40 @@ class AuditorService:
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
-        prompt = f"""You are an expert CSRD (Corporate Sustainability Reporting Directive) auditor analysing a sustainability report.
+        prompt = f"""PURPOSE: This tool helps companies rewrite their sustainability reports to comply with EU Green Claims Directive and CSRD. For each remediation item, the user MUST see: (1) the EXACT problematic text from their document, (2) how it should be rewritten correctly.
 
 Company: {company_name}
 Industry: {industry}
 Annual Turnover: €{turnover:,.0f}
 
-EXTRACTED PDF TEXT:
+=== DOCUMENT TEXT (search here for text to quote) ===
 {pdf_section}
 {wiki_section}
 {news_summary}
+=== END DOCUMENT ===
 
-remediationPlan rules:
-- currentText: if you find vague/unsubstantiated text in the PDF, COPY-PASTE it verbatim. If the issue is a missing disclosure, write a brief description of what is missing.
-- suggestedText: the corrected text or what to add. Always provide actionable suggestions.
-- Produce at least 4 remediation items. Prefer real quotes when available.
+TASK: Scan the DOCUMENT TEXT above. Find vague claims, unsubstantiated statements, greenwashing language ("sustainable", "eco-friendly", "committed to", "we aim to", etc.). For EACH problematic passage:
+- currentText: COPY THE EXACT SENTENCE OR PARAGRAPH from the document. Character-for-character. This is what the company wrote wrong.
+- suggestedText: REWRITE it correctly — specific metrics, evidence, ESRS-compliant language. This is what they should write instead.
 
-Analyse this sustainability report and provide:
-1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
-2. Greenwashing risk signals
-3. Regulatory exposure level
-4. Remediation plan: for EACH item include issue, rationale, currentText (VERBATIM quote from PDF), suggestedText (corrected version), priority, esrsStandard.
-   You MUST produce at least 4 remediation items. Each currentText must be a real quote from the document.
+EXAMPLE: If the document says "We are committed to sustainable growth across our operations"
+  currentText: "We are committed to sustainable growth across our operations"
+  suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020 baseline (12,450 tCO2e). 65% of our energy comes from renewable sources. See Annex 3."
 
-You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
-- 0.0 to 0.3 = low risk (few or minor issues)
-- 0.4 to 0.6 = medium risk (moderate issues)
-- 0.7 to 1.0 = high risk (severe or many issues)
+Produce 4-6 remediation items. Each currentText MUST be a literal copy from the document. No paraphrasing. No "—" or "N/A".
 
 {lang_instruction}
 
-Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
-
-Required JSON structure:
+Return ONLY valid JSON. Structure:
 {{
-  "regulatoryExposureIndicator": {{
-    "confidenceIndicator": 0.65,
-    "level": "medium",
-    "summary": "Brief explanation of risk level"
-  }},
-  "greenwashing": {{
-    "greenwashingRiskSignalsDetected": true,
-    "vagueTerms": ["sustainable", "eco-friendly"],
-    "claims": [
-      {{
-        "claim": "We are committed to sustainability",
-        "issue": "Vague statement without specific metrics",
-        "severity": "medium"
-      }}
-    ]
-  }},
-  "csrdGaps": {{
-    "esrs1": {{"compliant": false, "issues": ["Missing materiality assessment"]}},
-    "esrs2": {{"compliant": true, "issues": []}},
-    "e1": {{"compliant": false, "issues": ["Incomplete climate risk disclosure"]}},
-    "e2": {{"compliant": true, "issues": []}},
-    "e3": {{"compliant": true, "issues": []}},
-    "e4": {{"compliant": true, "issues": []}},
-    "e5": {{"compliant": true, "issues": []}},
-    "s1": {{"compliant": true, "issues": []}},
-    "s2": {{"compliant": true, "issues": []}},
-    "s3": {{"compliant": true, "issues": []}},
-    "s4": {{"compliant": true, "issues": []}},
-    "g1": {{"compliant": true, "issues": []}}
-  }},
+  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "..."}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": []}},
+  "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{}}, "e1": {{}}, "e2": {{}}, "e3": {{}}, "e4": {{}}, "e5": {{}}, "s1": {{}}, "s2": {{}}, "s3": {{}}, "s4": {{}}, "g1": {{}}}},
   "remediationPlan": [
-    {{
-      "issue": "Vague sustainability claim",
-      "rationale": "ESRS 2 requires specific, substantiated statements.",
-      "currentText": "[COPY EXACT SENTENCE FROM PDF ABOVE — e.g. if PDF says 'We are committed to sustainable development' then use exactly that]",
-      "suggestedText": "[Corrected version with specific metrics and references]",
-      "priority": "high",
-      "esrsStandard": "ESRS 2"
-    }}
+    {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2"}}
   ],
-  "evidenceLocker": {{
-    "newsArticles": [],
-    "wikipedia": {{}},
-    "carbonBenchmark": {{}}
-  }}
-}}
-
-currentText = quote from PDF when possible. suggestedText = correction or addition."""
+  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
+}}"""
 
         response_text = ""
         try:
@@ -276,7 +228,7 @@ currentText = quote from PDF when possible. suggestedText = correction or additi
             gen_kwargs = {}
             try:
                 gen_kwargs['generation_config'] = {
-                    'temperature': 0.2,
+                    'temperature': 0.1,
                     'max_output_tokens': 8192,
                 }
             except Exception:
@@ -385,25 +337,20 @@ currentText = quote from PDF when possible. suggestedText = correction or additi
         is_it = language == 'it'
         rp = result.get('remediationPlan') or []
 
-        if len(rp) < 3:
-            defaults = [
+        # Fallback solo se ZERO item — Gemini non ha estratto. Suggerimenti generici utili.
+        if len(rp) == 0:
+            result['remediationPlan'] = [
+                {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni di sostenibilità vaghe",
+                 "rationale": "Green Claims Directive requires substantiated claims.",
+                 "currentText": "Cerca nel report frasi come 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati a supporto." if is_it else "Search the report for phrases like 'committed to', 'sustainable', 'eco-friendly' without supporting data.",
+                 "suggestedText": "Sostituisci con metriche specifiche: es. 'Abbiamo ridotto le emissioni Scope 1 del X% vs baseline Y. Fonte: Appendice Z.'" if is_it else "Replace with specific metrics: e.g. 'We reduced Scope 1 emissions by X% vs Y baseline. Source: Appendix Z.'",
+                 "priority": "high", "esrsStandard": "ESRS 2"},
                 {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3",
-                 "rationale": "ESRS E1 requires full value chain emissions.",
-                 "currentText": "Scope 3 disclosure missing or incomplete" if not is_it else "Disclosure su emissioni Scope 3 assente o incompleta",
-                 "suggestedText": "Add Scope 3 emissions with methodology and categories (purchased goods, business travel, etc.).",
+                 "rationale": "ESRS E1 requires value chain emissions.",
+                 "currentText": "Verifica se il report include emissioni Scope 3 (catena del valore)." if is_it else "Check if the report includes Scope 3 emissions (value chain).",
+                 "suggestedText": "Aggiungi emissioni Scope 3 per categoria (acquisti, viaggi, ecc.) con metodologia." if is_it else "Add Scope 3 emissions by category (purchases, travel, etc.) with methodology.",
                  "priority": "high", "esrsStandard": "ESRS E1"},
-                {"issue": "Double materiality" if not is_it else "Doppia materialità",
-                 "rationale": "ESRS 1 requires double materiality assessment.",
-                 "currentText": "Materiality assessment missing or incomplete" if not is_it else "Valutazione di materialità doppia assente o incompleta",
-                 "suggestedText": "Conduct and disclose impact and financial materiality assessments.",
-                 "priority": "high", "esrsStandard": "ESRS 1"},
-                {"issue": "Water / Biodiversity" if not is_it else "Acqua e biodiversità",
-                 "rationale": "ESRS E3-E4 require water and biodiversity disclosure.",
-                 "currentText": "Water and biodiversity disclosures missing" if not is_it else "Disclosure su acqua e biodiversità assenti",
-                 "suggestedText": "Add water withdrawal, consumption, and biodiversity impact metrics.",
-                 "priority": "medium", "esrsStandard": "ESRS E3/E4"},
             ]
-            result['remediationPlan'] = rp + defaults[:3 - len(rp)]
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
