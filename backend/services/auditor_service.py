@@ -311,7 +311,16 @@ Required JSON structure:
                 if end_idx > start_idx:
                     response_text = response_text[start_idx:end_idx]
 
-            result = json.loads(response_text)
+            try:
+                result = json.loads(response_text)
+            except json.JSONDecodeError:
+                try:
+                    import json_repair
+                    result = json_repair.loads(response_text)
+                    logger.info("Repaired malformed JSON from Gemini")
+                except Exception as repair_err:
+                    logger.error(f"JSON repair failed: {repair_err}")
+                    raise
 
             # Validate confidenceIndicator
             if 'regulatoryExposureIndicator' in result:
