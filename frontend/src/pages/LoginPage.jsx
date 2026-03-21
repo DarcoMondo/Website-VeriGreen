@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LogIn, Mail, Lock, Shield, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import LanguageSwitcher from '../components/LanguageSwitcher'
+import LandingNav from '../components/LandingNav'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -102,10 +102,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-      <div className="absolute top-4 right-4">
-        <LanguageSwitcher variant="compact" />
-      </div>
+    <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
+      <LandingNav solid />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">

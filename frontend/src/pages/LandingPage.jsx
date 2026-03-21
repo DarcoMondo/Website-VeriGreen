@@ -4,14 +4,14 @@ import {
   Shield, ChevronRight, Upload, Cpu, CheckCircle2,
   FileSearch, Wrench, BarChart3, AlertTriangle,
   ArrowRight, Zap, ChevronDown, BookOpen, FileText,
-  Scale, Menu, X, Leaf, CreditCard, Sparkles,
+  Scale, Leaf, CreditCard, Sparkles,
   Building, Headphones, Eye
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import LandingContactForm from '../components/LandingContactForm'
 import SeoHead from '../components/SeoHead'
-import LanguageSwitcher from '../components/LanguageSwitcher'
+import LandingNav from '../components/LandingNav'
 
 function useInView(options = {}) {
   const ref = useRef(null)
@@ -70,7 +70,7 @@ const STAT_KEYS = [
 ]
 
 export default function LandingPage() {
-  const { isAuthenticated, user, signOut } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [showStickyCta, setShowStickyCta] = useState(false)
@@ -86,21 +86,11 @@ export default function LandingPage() {
 
   const scrollToSection = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    setMobileMenuOpen(false)
   }
 
   const { t } = useTranslation()
   const primaryCta = isAuthenticated ? '/upload' : '/signup'
   const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
-
-  const navLinks = [
-    { labelKey: 'nav.csrdGreenClaims', id: 'regulation' },
-    { labelKey: 'nav.features', id: 'features' },
-    { labelKey: 'nav.howItWorks', id: 'how-it-works' },
-    { labelKey: 'nav.pricing', id: 'pricing' },
-    { labelKey: 'nav.faq', id: 'faq' },
-    { labelKey: 'nav.contact', id: 'contact' },
-  ]
 
   const baseUrl = import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net'
   const jsonLd = {
@@ -135,73 +125,7 @@ export default function LandingPage() {
         )}
 
         {/* ========== NAV ========== */}
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-slate-100' : 'bg-transparent'
-        }`}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16 lg:h-18">
-              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2 group">
-                <div className={`p-2 rounded-xl transition-colors ${isScrolled ? 'bg-emerald-100' : 'bg-white/20 backdrop-blur-sm'}`}>
-                  <Shield className={`w-5 h-5 ${isScrolled ? 'text-emerald-600' : 'text-white'}`} />
-                </div>
-                <span className={`font-bold text-lg ${isScrolled ? 'text-slate-900' : 'text-white'}`}>
-                  Veri<span className="text-emerald-500">Green</span>
-                </span>
-              </button>
-
-              <div className="hidden lg:flex items-center gap-6">
-                {navLinks.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`text-sm font-medium hover:text-emerald-500 transition-colors ${isScrolled ? 'text-slate-600' : 'text-white/90'}`}
-                  >
-                    {t(item.labelKey)}
-                  </button>
-                ))}
-                <LanguageSwitcher variant="compact" light={!isScrolled} />
-                <Link
-                  to={primaryCta}
-                  className="ml-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm rounded-lg transition-colors shadow-lg shadow-emerald-500/20"
-                >
-                  {primaryCtaLabel}
-                </Link>
-                {isAuthenticated && (
-                  <button onClick={signOut} className={`text-sm font-medium ${isScrolled ? 'text-slate-500 hover:text-red-600' : 'text-white/80 hover:text-white'}`}>
-                    {t('common.logout')}
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 lg:hidden">
-                <LanguageSwitcher variant="compact" light={!isScrolled} />
-                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className={`p-2 rounded-lg ${isScrolled ? 'text-slate-700' : 'text-white'}`}>
-                  {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {mobileMenuOpen && (
-            <div className="lg:hidden bg-white border-t border-slate-100 shadow-xl">
-              <div className="px-4 py-5 space-y-1">
-                {navLinks.map((item) => (
-                  <button key={item.id} onClick={() => scrollToSection(item.id)} className="block w-full text-left py-3 text-slate-700 font-medium hover:text-emerald-600 border-b border-slate-100 last:border-0">
-                    {t(item.labelKey)}
-                  </button>
-                ))}
-                <Link to={primaryCta} onClick={() => setMobileMenuOpen(false)} className="block w-full mt-4 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-center rounded-xl">
-                  {primaryCtaLabel}
-                </Link>
-                {isAuthenticated && (
-                  <button onClick={() => { signOut(); setMobileMenuOpen(false); }} className="block w-full py-3 text-red-600 font-medium">
-                    {t('common.logout')}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </nav>
+        <LandingNav solid={isScrolled} onMobileMenuChange={setMobileMenuOpen} />
 
         {/* ========== HERO ========== */}
         <section className="relative min-h-[90vh] flex items-center overflow-hidden">
@@ -258,7 +182,7 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <button onClick={() => scrollToSection('stats')} className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 hover:text-white transition-colors">
+          <button onClick={() => scrollToSection('stats')} className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 text-white/50 hover:text-white transition-colors">
             <ChevronDown className="w-8 h-8 animate-bounce" />
           </button>
         </section>
