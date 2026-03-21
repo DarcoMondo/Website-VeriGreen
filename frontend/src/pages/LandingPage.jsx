@@ -8,9 +8,12 @@ import {
   ChevronDown, BookOpen, Building2, LogOut, User,
   CreditCard, Headphones, Building, Sparkles
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import heroVerigreen from '../hero-verigreen.jpeg'
 import LandingContactForm from '../components/LandingContactForm'
+import SeoHead from '../components/SeoHead'
+import LanguageSwitcher from '../components/LanguageSwitcher'
 
 // Intersection Observer hook for scroll animations
 function useInView(options = {}) {
@@ -149,19 +152,46 @@ export default function LandingPage() {
     setMobileMenuOpen(false)
   }
 
+  const { t } = useTranslation()
   const navLinks = [
-    { label: 'CSRD & Green Claims', id: 'regulation' },
-    { label: 'Features', id: 'features' },
-    { label: 'How it works', id: 'how-it-works' },
-    { label: 'Pricing', id: 'pricing' },
+    { labelKey: 'nav.csrdGreenClaims', id: 'regulation' },
+    { labelKey: 'nav.features', id: 'features' },
+    { labelKey: 'nav.howItWorks', id: 'how-it-works' },
+    { labelKey: 'nav.pricing', id: 'pricing' },
   ]
 
   // Primary CTA destination based on auth state
   const primaryCta = isAuthenticated ? '/upload' : '/signup'
-  const primaryCtaLabel = isAuthenticated ? 'Upload report' : 'Get started'
+  const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
+
+  const baseUrl = import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net'
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'VeriGreen',
+        url: baseUrl,
+        description: 'AI-powered CSRD and Green Claims Directive compliance auditing.',
+        logo: `${baseUrl}/og-image.jpg`,
+      },
+      {
+        '@type': 'WebApplication',
+        name: 'VeriGreen',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: baseUrl,
+        description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans — all in one upload.',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        featureList: 'CSRD compliance audit, greenwashing detection, ESRS gap analysis, remediation plans',
+      },
+    ],
+  }
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
+    <>
+      <SeoHead path="/" jsonLd={jsonLd} />
+      <main className="min-h-screen bg-white overflow-x-hidden">
 
       {/* ========== NAVIGATION ========== */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -197,9 +227,10 @@ export default function LandingPage() {
                     isScrolled ? 'text-slate-600' : 'text-white/80'
                   }`}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </button>
               ))}
+              <LanguageSwitcher variant="compact" className={isScrolled ? 'text-slate-600' : 'text-white/80'} />
               <div className="flex items-center gap-3 ml-4">
                 {isAuthenticated ? (
                   <>
@@ -207,7 +238,7 @@ export default function LandingPage() {
                       to="/upload"
                       className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
                     >
-                      {primaryCtaLabel}
+                      {t('common.uploadReport')}
                     </Link>
                     <button
                       onClick={handleSignOut}
@@ -217,7 +248,7 @@ export default function LandingPage() {
                           : 'text-white/90 hover:text-white hover:bg-white/10'
                       }`}
                     >
-                      Logout
+                      {t('common.logout')}
                     </button>
                   </>
                 ) : (
@@ -225,7 +256,7 @@ export default function LandingPage() {
                     to="/signup"
                     className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
                   >
-                    {primaryCtaLabel}
+                    {t('common.getStarted')}
                   </Link>
                 )}
               </div>
@@ -253,9 +284,12 @@ export default function LandingPage() {
                   onClick={() => scrollToSection(item.id)}
                   className="block w-full text-left text-slate-700 font-medium py-2 hover:text-emerald-600"
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </button>
               ))}
+              <div className="py-2">
+                <LanguageSwitcher variant="compact" className="w-full justify-start" />
+              </div>
               <hr className="border-slate-200" />
               {isAuthenticated ? (
                 <>
@@ -264,13 +298,13 @@ export default function LandingPage() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
                   >
-                    {primaryCtaLabel}
+                    {t('common.uploadReport')}
                   </Link>
                   <button
                     onClick={handleSignOut}
                     className="block w-full text-center py-2.5 text-red-600 font-semibold hover:text-red-700"
                   >
-                    Logout
+                    {t('common.logout')}
                   </button>
                 </>
               ) : (
@@ -280,7 +314,7 @@ export default function LandingPage() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
                   >
-                    {primaryCtaLabel}
+                    {t('common.getStarted')}
                   </Link>
                 </>
               )}
@@ -1204,6 +1238,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </div>
+    </main>
+    </>
   )
 }

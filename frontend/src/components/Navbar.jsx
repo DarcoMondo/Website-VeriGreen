@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Menu, X, Shield, User, LogOut, Upload, BarChart3, Home, History } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import LanguageSwitcher from './LanguageSwitcher'
 
 export default function Navbar() {
   const { isAuthenticated, user, signOut } = useAuth()
@@ -19,11 +21,12 @@ export default function Navbar() {
     return null
   }
 
+  const { t } = useTranslation()
   const menuItems = [
-    { path: '/upload', label: 'New Audit', icon: Upload },
-    { path: '/history', label: 'History', icon: History },
-    { path: '/dashboard', label: 'Dashboard', icon: BarChart3 },
-    { path: '/account', label: 'Account', icon: User },
+    { path: '/upload', labelKey: 'nav.newAudit', icon: Upload },
+    { path: '/history', labelKey: 'nav.history', icon: History },
+    { path: '/dashboard', labelKey: 'nav.dashboard', icon: BarChart3 },
+    { path: '/account', labelKey: 'nav.account', icon: User },
   ]
 
   const isActive = (path) => location.pathname === path
@@ -62,7 +65,7 @@ export default function Navbar() {
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${active ? 'text-emerald-600' : ''}`} />
-                  {item.label}
+                  {t(item.labelKey)}
                   {active && (
                     <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-emerald-600 rounded-full" />
                   )}
@@ -70,6 +73,7 @@ export default function Navbar() {
               )
             })}
             <div className="w-px h-6 bg-slate-200 mx-1.5" />
+            <LanguageSwitcher variant="compact" />
             {user?.email && (
               <span className="text-xs text-slate-400 mr-1.5 hidden lg:block max-w-[140px] truncate">
                 {user.email}
@@ -80,7 +84,7 @@ export default function Navbar() {
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all duration-200"
             >
               <LogOut className="w-4 h-4" />
-              <span className="hidden lg:inline">Logout</span>
+              <span className="hidden lg:inline">{t('common.logout')}</span>
             </button>
           </div>
 
@@ -104,8 +108,11 @@ export default function Navbar() {
                 className="flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-emerald-600 rounded-lg transition-colors"
               >
                 <Home className="w-5 h-5" />
-                <span>Home</span>
+                <span>{t('nav.home')}</span>
               </Link>
+              <div className="px-4 py-2">
+                <LanguageSwitcher variant="compact" className="w-full justify-start" />
+              </div>
               {menuItems.map((item) => {
                 const Icon = item.icon
                 const active = isActive(item.path)
@@ -121,7 +128,7 @@ export default function Navbar() {
                     }`}
                   >
                     <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </Link>
                 )
               })}
@@ -136,7 +143,7 @@ export default function Navbar() {
                   className="flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors text-left w-full"
                 >
                   <LogOut className="w-5 h-5" />
-                  <span>Logout</span>
+                  <span>{t('common.logout')}</span>
                 </button>
               </div>
             </nav>

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { LogIn, Mail, Lock, Shield, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { signIn, forgotPassword, confirmPassword, isAuthenticated, loading: authLoading } = useAuth()
 
@@ -122,20 +124,20 @@ export default function LoginPage() {
             VeriGreen
           </h1>
           <p className="text-lg text-slate-600">
-            Sign in to access the Compliance Shield
+            {t('login.title')}
           </p>
         </div>
 
         <div className="card">
           <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
             <LogIn className="w-6 h-6 text-emerald-600" />
-            Sign In
+            {t('login.signIn')}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Email Address
+                {t('login.email')}
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -152,7 +154,7 @@ export default function LoginPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Password
+                {t('login.password')}
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -176,7 +178,7 @@ export default function LoginPage() {
                   }}
                   className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
                 >
-                  Forgot password?
+                  {t('login.forgotPassword')}
                 </button>
               </div>
             </div>
@@ -195,12 +197,12 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Signing in...
+                  {t('login.signingIn')}
                 </>
               ) : (
                 <>
                   <LogIn className="w-5 h-5" />
-                  Sign In
+                  {t('login.submit')}
                 </>
               )}
             </button>
@@ -208,9 +210,9 @@ export default function LoginPage() {
 
           <div className="mt-6 text-center">
             <p className="text-sm text-slate-600">
-              Don't have an account?{' '}
+              {t('login.noAccount')}{' '}
               <Link to="/signup" className="text-emerald-600 hover:text-emerald-700 font-medium">
-                Sign up
+                {t('login.signUp')}
               </Link>
             </p>
           </div>

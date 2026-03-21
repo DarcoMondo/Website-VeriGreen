@@ -1,0 +1,169 @@
+{
+  "common": {
+    "getStarted": "Inizia",
+    "uploadReport": "Carica report",
+    "logout": "Esci",
+    "signIn": "Accedi",
+    "contactUs": "Contattaci",
+    "send": "Invia",
+    "cancel": "Annulla",
+    "loading": "Caricamento...",
+    "error": "Errore",
+    "required": "Obbligatorio"
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Funzionalità",
+    "howItWorks": "Come funziona",
+    "pricing": "Prezzi",
+    "csrdGreenClaims": "CSRD & Green Claims",
+    "newAudit": "Nuovo audit",
+    "history": "Cronologia",
+    "dashboard": "Dashboard",
+    "account": "Account",
+    "createAccount": "Crea account"
+  },
+  "landing": {
+    "badge": "Conformità CSRD e Green Claims Directive",
+    "heroTitle": "Ferma il {{highlight}} prima che fermi te",
+    "heroHighlight": "greenwashing",
+    "heroSubtitle": "Audit di conformità con AI che analizza i report di sostenibilità, rileva dichiarazioni fuorvianti e genera un piano di rimedio — tutto in un upload.",
+    "startAudit": "Avvia il tuo audit",
+    "seeHowItWorks": "Scopri come funziona",
+    "uploadNewReport": "Carica nuovo report",
+    "auditHistory": "Cronologia audit",
+    "noCreditCard": "Nessuna carta richiesta",
+    "poweredByAI": "Powered by AI",
+    "loggedInAs": "Accesso come",
+    "stats": {
+      "companies": "Aziende interessate dal CSRD",
+      "esrs": "Standard ESRS coperti",
+      "fine": "Multa massima (Art. 51)",
+      "size": "Dimensione massima supportata"
+    },
+    "regulation": {
+      "badge": "Il panorama normativo",
+      "title": "Il reporting di sostenibilità UE {{highlight}}",
+      "titleHighlight": "è ora obbligatorio",
+      "intro": "La direttiva CSRD e la proposta Green Claims Directive stanno trasformando il modo in cui le aziende riportano sulla sostenibilità. La non conformità comporta sanzioni fino al 5% del fatturato annuale (Art. 51)."
+    },
+    "features": {
+      "badge": "Funzionalità",
+      "title": "Tutto ciò che serve per la {{highlight}}",
+      "titleHighlight": "piena conformità",
+      "subtitle": "Un toolkit completo per la conformità con AI. Dal rilevamento al rimedio, ogni aspetto coperto."
+    },
+    "howItWorks": {
+      "badge": "Come funziona",
+      "title": "Da upload a conformità {{highlight}}",
+      "titleHighlight": "in 3 step",
+      "subtitle": "Nessuna configurazione complessa. Nessun consulente. Carica il report e ottieni subito insight conformi.",
+      "step1": "Carica il report",
+      "step1Desc": "Trascina il report di sostenibilità in PDF. Supportiamo file fino a 100MB.",
+      "step2": "L'AI analizza tutto",
+      "step2Desc": "Il motore AI legge ogni dichiarazione, incrocia le normative UE e verifica le fonti esterne.",
+      "step3": "Risultati azionabili",
+      "step3Desc": "Ricevi una dashboard di conformità con punteggi, gap, livelli di rischio e piano di rimedio passo-passo.",
+      "readyCta": "Pronto per il tuo audit?",
+      "readyDesc": "Carica il PDF e ricevi insight di conformità con un chiaro piano di rimedio."
+    },
+    "pricing": {
+      "badge": "Piani",
+      "title": "Scegli il piano {{highlight}}",
+      "titleHighlight": "che fa per te",
+      "subtitle": "Dai primi passi nella conformità all'uso enterprise. Limiti modificabili su richiesta.",
+      "getStarted": "Inizia",
+      "startPro": "Avvia Pro",
+      "startBusiness": "Avvia Business",
+      "startEnterprise": "Avvia Enterprise",
+      "popular": "Popolare",
+      "free": "Free",
+      "pro": "Pro",
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "perMonth": "/mese",
+      "customPricing": "Prezzo su misura",
+      "tailored": "personalizzato"
+    },
+    "trust": {
+      "badge": "Affidabilità",
+      "title": "Tutto ciò che serve per procedere",
+      "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
+    },
+    "contact": {
+      "badge": "Contatto",
+      "title": "Inviaci la tua richiesta"
+    },
+    "finalCta": {
+      "title": "Pronto ad auditare il tuo {{highlight}}?",
+      "titleHighlight": "report di sostenibilità?",
+      "authenticated": "Carica il report di sostenibilità e ricevi un'analisi completa di conformità CSRD con indicazioni di rimedio.",
+      "anonymous": "Crea un account, carica il PDF e ricevi un'analisi completa di conformità CSRD — senza carta di credito.",
+      "createAccount": "Crea il tuo account"
+    }
+  },
+  "upload": {
+    "title": "Nuovo audit di conformità",
+    "subtitle": "Carica un report di sostenibilità per un pre-audit con AI",
+    "today": "Oggi",
+    "documents": "documenti",
+    "scans": "scansioni",
+    "configTitle": "Configurazione audit",
+    "companyName": "Nome azienda",
+    "companyPlaceholder": "es. Acme Corp",
+    "industry": "Settore",
+    "selectIndustry": "Seleziona settore",
+    "annualTurnover": "Fatturato annuale (€)",
+    "turnoverHelp": "Usato per stimare le possibili sanzioni (fino al 5% del fatturato, Art. 51 CSRD)",
+    "reportLabel": "Report di sostenibilità (PDF)",
+    "dragDrop": "Trascina qui il PDF o clicca per sfogliare",
+    "maxSize": "Max 100MB",
+    "analysisLanguage": "Lingua dell'analisi",
+    "analysisLanguageHelp": "Report, risultati e rimedi saranno generati in questa lingua",
+    "english": "Inglese",
+    "italian": "Italiano",
+    "submit": "Avvia audit",
+    "fillAll": "Compila tutti i campi obbligatori e carica un PDF",
+    "pdfOnly": "Carica solo un file PDF",
+    "fileTooBig": "Dimensione file ({{size}}MB) supera il massimo consentito (100MB)"
+  },
+  "login": {
+    "title": "Accedi per usare il Compliance Shield",
+    "signIn": "Accedi",
+    "email": "Indirizzo email",
+    "password": "Password",
+    "forgotPassword": "Password dimenticata?",
+    "submit": "Accedi",
+    "signingIn": "Accesso in corso...",
+    "noAccount": "Non hai un account?",
+    "signUp": "Registrati"
+  },
+  "signup": {
+    "title": "Crea il tuo account",
+    "createAccount": "Crea account"
+  },
+  "contact": {
+    "nameRequired": "Il nome è obbligatorio",
+    "emailRequired": "L'email è obbligatoria",
+    "messageRequired": "Il messaggio è obbligatorio",
+    "sendError": "Invio fallito. Riprova più tardi.",
+    "title": "Contatta VeriGreen",
+    "subtitle": "Scrivici cosa ti serve. Ti risponderemo presto.",
+    "name": "Nome",
+    "email": "Email",
+    "message": "messaggio",
+    "sendMessage": "Invia messaggio",
+    "sending": "Invio in corso...",
+    "success": "Messaggio inviato",
+    "successDesc": "Ti risponderemo al più presto all'indirizzo email indicato.",
+    "sendAnother": "Invia un altro messaggio"
+  },
+  "scanning": {
+    "analyzing": "Analisi di {{company}}"
+  },
+  "limitModal": {
+    "title": "Limite giornaliero raggiunto",
+    "message": "Hai usato tutti i documenti e le scansioni giornaliere. Passa a un piano superiore per continuare.",
+    "contact": "Contattaci per l'upgrade"
+  }
+}

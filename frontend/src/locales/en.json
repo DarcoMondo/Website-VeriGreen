@@ -1,0 +1,169 @@
+{
+  "common": {
+    "getStarted": "Get started",
+    "uploadReport": "Upload report",
+    "logout": "Logout",
+    "signIn": "Sign In",
+    "contactUs": "Contact us",
+    "send": "Send",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "error": "Error",
+    "required": "Required"
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "csrdGreenClaims": "CSRD & Green Claims",
+    "newAudit": "New Audit",
+    "history": "History",
+    "dashboard": "Dashboard",
+    "account": "Account",
+    "createAccount": "Create Account"
+  },
+  "landing": {
+    "badge": "CSRD & Green Claims Directive Compliance",
+    "heroTitle": "Stop {{highlight}} Before It Stops You",
+    "heroHighlight": "Greenwashing",
+    "heroSubtitle": "AI-powered compliance auditing that scans your sustainability reports, detects misleading claims, and generates a remediation plan — all in one upload.",
+    "startAudit": "Start Your Audit",
+    "seeHowItWorks": "See How It Works",
+    "uploadNewReport": "Upload New Report",
+    "auditHistory": "Audit History",
+    "noCreditCard": "No credit card required",
+    "poweredByAI": "Powered by AI",
+    "loggedInAs": "Logged in as",
+    "stats": {
+      "companies": "Companies affected by CSRD",
+      "esrs": "ESRS Standards Covered",
+      "fine": "Max Turnover Fine (Art. 51)",
+      "size": "Max Report Size Supported"
+    },
+    "regulation": {
+      "badge": "The Regulatory Landscape",
+      "title": "EU Sustainability Reporting {{highlight}}",
+      "titleHighlight": "Is Now Mandatory",
+      "intro": "The Corporate Sustainability Reporting Directive (CSRD) and the proposed Green Claims Directive are transforming how companies report on sustainability. Non-compliance carries penalties of up to 5% of annual turnover under Article 51."
+    },
+    "features": {
+      "badge": "Features",
+      "title": "Everything You Need for {{highlight}}",
+      "titleHighlight": "Full Compliance",
+      "subtitle": "A complete compliance toolkit powered by AI. From detection to remediation, every angle covered."
+    },
+    "howItWorks": {
+      "badge": "How It Works",
+      "title": "From Upload to Compliance {{highlight}}",
+      "titleHighlight": "in 3 Steps",
+      "subtitle": "No complex setup. No consultants. Upload your report and get instant, actionable compliance insights.",
+      "step1": "Upload Your Report",
+      "step1Desc": "Drag and drop your sustainability report as a PDF. We support files up to 100MB.",
+      "step2": "AI Analyzes Everything",
+      "step2Desc": "Our AI engine reads every claim, cross-references EU regulations, and checks external data sources.",
+      "step3": "Get Actionable Results",
+      "step3Desc": "Receive a detailed compliance dashboard with scores, identified gaps, risk levels, and a step-by-step remediation plan.",
+      "readyCta": "Ready to get your audit?",
+      "readyDesc": "Upload your PDF and receive compliance insights with a clear remediation plan."
+    },
+    "pricing": {
+      "badge": "Plans",
+      "title": "Choose the plan {{highlight}}",
+      "titleHighlight": "that fits you",
+      "subtitle": "From first steps in compliance to enterprise use. Limits adjustable on request.",
+      "getStarted": "Get started",
+      "startPro": "Start Pro",
+      "startBusiness": "Start Business",
+      "startEnterprise": "Start Enterprise",
+      "popular": "Popular",
+      "free": "Free",
+      "pro": "Pro",
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "perMonth": "/month",
+      "customPricing": "Custom pricing",
+      "tailored": "tailored"
+    },
+    "trust": {
+      "badge": "Trust & clarity",
+      "title": "Everything you need to move forward",
+      "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
+    },
+    "contact": {
+      "badge": "Contact",
+      "title": "Send us your request"
+    },
+    "finalCta": {
+      "title": "Ready to Audit Your {{highlight}}?",
+      "titleHighlight": "Sustainability Report?",
+      "authenticated": "Upload your sustainability report and receive a full CSRD compliance analysis with remediation guidance.",
+      "anonymous": "Create an account, upload your PDF, and receive a full CSRD compliance analysis with remediation guidance — no credit card needed.",
+      "createAccount": "Create Your Account"
+    }
+  },
+  "upload": {
+    "title": "New Compliance Audit",
+    "subtitle": "Upload a sustainability report to run an AI-powered pre-audit screening",
+    "today": "Today",
+    "documents": "documents",
+    "scans": "scans",
+    "configTitle": "Audit Configuration",
+    "companyName": "Company Name",
+    "companyPlaceholder": "e.g. Acme Corp",
+    "industry": "Industry",
+    "selectIndustry": "Select industry",
+    "annualTurnover": "Annual Turnover (€)",
+    "turnoverHelp": "Used to estimate potential fines (up to 5% of turnover per CSRD Article 51)",
+    "reportLabel": "Sustainability Report (PDF)",
+    "dragDrop": "Drag and drop your PDF here or click to browse",
+    "maxSize": "Max 100MB",
+    "analysisLanguage": "Analysis language",
+    "analysisLanguageHelp": "Report, findings, and remediation will be generated in this language",
+    "english": "English",
+    "italian": "Italian",
+    "submit": "Start audit",
+    "fillAll": "Please fill in all required fields and upload a PDF",
+    "pdfOnly": "Please upload a PDF file only",
+    "fileTooBig": "File size ({{size}}MB) exceeds maximum allowed size (100MB)"
+  },
+  "login": {
+    "title": "Sign in to access the Compliance Shield",
+    "signIn": "Sign In",
+    "email": "Email Address",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "submit": "Sign In",
+    "signingIn": "Signing in...",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up"
+  },
+  "signup": {
+    "title": "Create your account",
+    "createAccount": "Create Account"
+  },
+  "contact": {
+    "nameRequired": "Name is required",
+    "emailRequired": "Email is required",
+    "messageRequired": "Message is required",
+    "sendError": "Failed to send. Please try again later.",
+    "title": "Contact VeriGreen",
+    "subtitle": "Tell us what you need. We'll get back to you soon.",
+    "name": "Name",
+    "email": "Email",
+    "message": "message",
+    "sendMessage": "Send message",
+    "sending": "Sending...",
+    "success": "Message sent",
+    "successDesc": "We'll get back to you as soon as possible at the email address you provided.",
+    "sendAnother": "Send another message"
+  },
+  "scanning": {
+    "analyzing": "Analyzing {{company}}"
+  },
+  "limitModal": {
+    "title": "Daily limit reached",
+    "message": "You've used all your daily documents and scans. Upgrade your plan to continue.",
+    "contact": "Contact us to upgrade"
+  }
+}

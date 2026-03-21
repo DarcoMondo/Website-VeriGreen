@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://verigreen.ddns.net/sitemap.xml

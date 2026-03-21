@@ -82,6 +82,9 @@ COGNITO_REGION=eyour_congito_region_here
 VITE_COGNITO_USER_POOL_ID=your_congito_user_pool_id_here
 VITE_COGNITO_CLIENT_ID=your_congito_client_id_here
 
+# SEO: base URL for canonical, Open Graph, sitemap (optional; default: https://verigreen.ddns.net)
+# VITE_APP_URL=https://your-production-domain.com
+
 # Contact form: each submission is appended as one JSON line to a log file on the server
 # Default: /var/log/verigreen-contact.log (bind-mounted from host in docker-compose)
 # Override: CONTACT_LOG_FILE=/path/to/file.log

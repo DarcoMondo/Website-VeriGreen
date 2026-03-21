@@ -184,6 +184,9 @@ def upload_file():
         company_name = request.form.get('companyName', '')
         industry = request.form.get('industry', '')
         turnover = request.form.get('turnover', '0')
+        language = (request.form.get('language') or 'en').strip().lower()
+        if language not in ('en', 'it'):
+            language = 'en'
 
         if file.filename == '':
             return jsonify({"error": "No file selected"}), 400
@@ -217,7 +220,8 @@ def upload_file():
             company_name=company_name,
             industry=industry,
             turnover=float(turnover) if turnover else 0,
-            pdf_text=extracted_text
+            pdf_text=extracted_text,
+            language=language,
         )
 
         # Clean up uploaded file

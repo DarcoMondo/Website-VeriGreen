@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import api from '../utils/axiosConfig'
 import { ArrowRight, Mail, MessageSquare, Shield, User } from 'lucide-react'
 
 export default function LandingContactForm() {
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
 
   const defaultEmail = useMemo(() => (isAuthenticated ? user?.email || '' : ''), [isAuthenticated, user?.email])
@@ -28,9 +30,9 @@ export default function LandingContactForm() {
     const safeEmail = email.trim()
     const safeMessage = message.trim()
 
-    if (!safeName) return setError('Name is required')
-    if (!safeEmail) return setError('Email is required')
-    if (!safeMessage) return setError('Message is required')
+    if (!safeName) return setError(t('contact.nameRequired'))
+    if (!safeEmail) return setError(t('contact.emailRequired'))
+    if (!safeMessage) return setError(t('contact.messageRequired'))
 
     setLoading(true)
     try {
@@ -46,7 +48,7 @@ export default function LandingContactForm() {
       setSuccess(true)
       setMessage('')
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to send. Please try again later.')
+      setError(err.response?.data?.error || t('contact.sendError'))
     } finally {
       setLoading(false)
     }
@@ -58,16 +60,16 @@ export default function LandingContactForm() {
         <div className="mx-auto w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mb-4">
           <Shield className="w-7 h-7 text-emerald-600" />
         </div>
-        <h3 className="text-2xl font-bold text-slate-900 mb-1">Message sent</h3>
+        <h3 className="text-2xl font-bold text-slate-900 mb-1">{t('contact.success')}</h3>
         <p className="text-slate-600 mb-6">
-          We&apos;ll get back to you as soon as possible at the email address you provided.
+          {t('contact.successDesc')}
         </p>
         <button
           type="button"
           onClick={() => setSuccess(false)}
           className="btn-secondary w-full py-3.5"
         >
-          Send another message
+          {t('contact.sendAnother')}
         </button>
       </div>
     )
@@ -81,9 +83,9 @@ export default function LandingContactForm() {
             <Shield className="w-6 h-6 text-emerald-600" />
           </div>
           <div className="text-left">
-            <h3 className="text-2xl font-bold text-slate-900">Contact VeriGreen</h3>
+            <h3 className="text-2xl font-bold text-slate-900">{t('contact.title')}</h3>
             <p className="text-sm text-slate-500">
-              Tell us what you need. We&apos;ll get back to you soon.
+              {t('contact.subtitle')}
             </p>
           </div>
         </div>
@@ -97,7 +99,7 @@ export default function LandingContactForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Name <span className="text-red-500">*</span>
+              {t('contact.name')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -114,7 +116,7 @@ export default function LandingContactForm() {
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Email <span className="text-red-500">*</span>
+              {t('contact.email')} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -131,16 +133,16 @@ export default function LandingContactForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
-            Message
-          </label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              {t('contact.message')}
+            </label>
           <div className="relative">
             <MessageSquare className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="input-field pl-10 min-h-[140px] resize-y"
-              placeholder="message"
+              placeholder={t('contact.message')}
               rows={5}
               required
             />
@@ -162,11 +164,11 @@ export default function LandingContactForm() {
           {loading ? (
             <span className="inline-flex items-center gap-2">
               <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
-              Sending...
+                  {t('contact.sending')}
             </span>
           ) : (
             <>
-              Send message
+                  {t('contact.sendMessage')}
               <ArrowRight className="w-5 h-5" />
             </>
           )}

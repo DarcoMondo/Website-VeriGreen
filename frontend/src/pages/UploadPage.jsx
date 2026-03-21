@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X, Globe } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
 
@@ -28,11 +29,13 @@ const INDUSTRIES = [
 ]
 
 export default function UploadPage() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { setCompanyInfo, setUploadData } = useAuditContext()
   const [companyName, setCompanyName] = useState('')
   const [industry, setIndustry] = useState('')
   const [turnover, setTurnover] = useState('')
+  const [analysisLanguage, setAnalysisLanguage] = useState(() => (i18n.language?.startsWith('it') ? 'it' : 'en'))
   const [file, setFile] = useState(null)
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState('')
@@ -74,13 +77,13 @@ export default function UploadPage() {
       const maxSize = 100 * 1024 * 1024
 
       if (droppedFile.type !== 'application/pdf') {
-        setError('Please upload a PDF file only')
+        setError(t('upload.pdfOnly'))
         setFile(null)
         return
       }
       
       if (droppedFile.size > maxSize) {
-        setError(`File size (${(droppedFile.size / 1024 / 1024).toFixed(2)}MB) exceeds maximum allowed size (100MB)`)
+        setError(t('upload.fileTooBig', { size: (droppedFile.size / 1024 / 1024).toFixed(2) }))
         setFile(null)
         return
       }
@@ -96,13 +99,13 @@ export default function UploadPage() {
       const maxSize = 100 * 1024 * 1024
       
       if (selectedFile.type !== 'application/pdf') {
-        setError('Please upload a PDF file only')
+        setError(t('upload.pdfOnly'))
         setFile(null)
         return
       }
       
       if (selectedFile.size > maxSize) {
-        setError(`File size (${(selectedFile.size / 1024 / 1024).toFixed(2)}MB) exceeds maximum allowed size (100MB)`)
+        setError(t('upload.fileTooBig', { size: (selectedFile.size / 1024 / 1024).toFixed(2) }))
         setFile(null)
         return
       }
@@ -117,7 +120,7 @@ export default function UploadPage() {
     setError('')
 
     if (!companyName || !industry || !file) {
-      setError('Please fill in all required fields and upload a PDF')
+      setError(t('upload.fillAll'))
       return
     }
 
@@ -132,6 +135,7 @@ export default function UploadPage() {
       formData.append('companyName', companyName)
       formData.append('industry', industry)
       formData.append('turnover', turnover || '0')
+      formData.append('language', analysisLanguage)
 
       setCompanyInfo({ companyName, industry, turnover: parseFloat(turnover) || 0 })
       setUploadData(formData)
@@ -154,15 +158,15 @@ export default function UploadPage() {
             </div>
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
-                New Compliance Audit
+                {t('upload.title')}
               </h1>
               <p className="text-slate-500 mt-0.5">
-                Upload a sustainability report to run an AI-powered pre-audit screening
+                {t('upload.subtitle')}
               </p>
               {limits && (
                 <p className="text-sm text-slate-500 mt-2 flex items-center gap-1.5">
-                  <span className="font-medium text-slate-700">Today:</span>
-                  {limits.documentsUsedToday}/{limits.documentLimit} documents · {limits.scansUsedToday}/{limits.scansLimit} scans
+                  <span className="font-medium text-slate-700">{t('upload.today')}:</span>
+                  {limits.documentsUsedToday}/{limits.documentLimit} {t('upload.documents')} · {limits.scansUsedToday}/{limits.scansLimit} {t('upload.scans')}
                 </p>
               )}
             </div>
@@ -175,7 +179,7 @@ export default function UploadPage() {
             <div className="card">
               <h2 className="text-xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-emerald-600" />
-                Audit Configuration
+                {t('upload.configTitle')}
               </h2>
 
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -183,7 +187,7 @@ export default function UploadPage() {
                   {/* Company Name */}
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                      Company Name <span className="text-red-400">*</span>
+                      {t('upload.companyName')} <span className="text-red-400">*</span>
                     </label>
                     <div className="relative">
                       <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
@@ -192,7 +196,7 @@ export default function UploadPage() {
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                         className="input-field pl-10"
-                        placeholder="e.g. Acme Corp"
+                        placeholder={t('upload.companyPlaceholder')}
                         required
                       />
                     </div>
@@ -201,7 +205,7 @@ export default function UploadPage() {
                   {/* Industry Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                      Industry <span className="text-red-400">*</span>
+                      {t('upload.industry')} <span className="text-red-400">*</span>
                     </label>
                     <div className="relative">
                       <Briefcase className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
@@ -211,7 +215,7 @@ export default function UploadPage() {
                         className="input-field pl-10 appearance-none cursor-pointer"
                         required
                       >
-                        <option value="" disabled>Select industry</option>
+                        <option value="" disabled>{t('upload.selectIndustry')}</option>
                         {INDUSTRIES.map(ind => (
                           <option key={ind} value={ind}>{ind}</option>
                         ))}
@@ -224,7 +228,7 @@ export default function UploadPage() {
                 {/* Turnover */}
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Annual Turnover (€)
+                    {t('upload.annualTurnover')}
                   </label>
                   <div className="relative">
                     <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
@@ -240,14 +244,36 @@ export default function UploadPage() {
                   </div>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" />
-                    Used to estimate potential fines (up to 5% of turnover per CSRD Article 51)
+                    {t('upload.turnoverHelp')}
+                  </p>
+                </div>
+
+                {/* Analysis language */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                    {t('upload.analysisLanguage')}
+                  </label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4.5 h-4.5 text-slate-400" />
+                    <select
+                      value={analysisLanguage}
+                      onChange={(e) => setAnalysisLanguage(e.target.value)}
+                      className="input-field pl-10 appearance-none cursor-pointer"
+                    >
+                      <option value="en">{t('upload.english')}</option>
+                      <option value="it">{t('upload.italian')}</option>
+                    </select>
+                    <ChevronRight className="absolute right-3 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-slate-400 pointer-events-none" />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {t('upload.analysisLanguageHelp')}
                   </p>
                 </div>
 
                 {/* File Upload */}
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Sustainability Report (PDF) <span className="text-red-400">*</span>
+                    {t('upload.reportLabel')} <span className="text-red-400">*</span>
                   </label>
                   <div
                     onDragEnter={handleDrag}
@@ -297,10 +323,10 @@ export default function UploadPage() {
                           <Upload className="w-7 h-7 text-slate-400" />
                         </div>
                         <p className="text-slate-700 font-medium">
-                          Drag and drop your PDF here, or <span className="text-emerald-600">browse</span>
+                          {t('upload.dragDrop')}
                         </p>
                         <p className="text-sm text-slate-500">
-                          PDF only · Max 100MB
+                          {t('upload.maxSize')}
                         </p>
                       </div>
                     )}
@@ -325,7 +351,7 @@ export default function UploadPage() {
                   }`}
                 >
                   <Shield className="w-5 h-5" />
-                  Start Compliance Audit
+                  {t('upload.submit')}
                 </button>
 
                 {/* Form progress indicator */}
@@ -454,9 +480,9 @@ export default function UploadPage() {
                     <AlertTriangle className="w-6 h-6 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">Daily limit reached</h3>
+                    <h3 className="text-lg font-bold text-slate-900">{t('limitModal.title')}</h3>
                     <p className="text-sm text-slate-500 mt-0.5">
-                      You&apos;ve used all {limits?.documentLimit ?? 3} scans available today for your plan.
+                      {t('limitModal.message')}
                     </p>
                   </div>
                 </div>
@@ -470,21 +496,21 @@ export default function UploadPage() {
                 </button>
               </div>
               <p className="text-slate-600 text-sm mb-6">
-                Contact us to upgrade to a higher plan (Pro, Business or Enterprise) for more documents and scans per day.
+                {t('limitModal.message')}
               </p>
               <div className="flex gap-3">
                 <Link
                   to="/contact?plan=Pro"
                   className="flex-1 text-center py-3 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Contact us to upgrade
+                  {t('limitModal.contact')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setShowLimitModal(false)}
                   className="px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
-                  Close
+                  {t('common.cancel')}
                 </button>
               </div>
             </div>

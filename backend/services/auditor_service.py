@@ -156,11 +156,21 @@ class AuditorService:
     # Gemini analysis
     # ------------------------------------------------------------------
     def analyze_with_gemini(self, company_name: str, industry: str, turnover: float,
-                           pdf_text: str, external_data: Dict[str, Any]) -> Dict[str, Any]:
+                           pdf_text: str, external_data: Dict[str, Any],
+                           language: str = 'en') -> Dict[str, Any]:
 
         if not self.model:
             logger.error("Cannot run analysis: Model not initialised.")
             return self._get_fallback_analysis(company_name, turnover)
+
+        lang_instruction = (
+            "CRITICAL: Output the ENTIRE JSON response in Italian. All text fields "
+            "(summary, claim, issue, rationale, currentText, suggestedText, issues arrays, etc.) "
+            "MUST be written in Italian." if language == 'it' else
+            "CRITICAL: Output the ENTIRE JSON response in English. All text fields "
+            "(summary, claim, issue, rationale, currentText, suggestedText, issues arrays, etc.) "
+            "MUST be written in English."
+        )
 
         # ----- Build prompt -----
         news_summary = ""
@@ -203,6 +213,8 @@ You MUST return a valid JSON object with this structure. The confidenceIndicator
 - 0.0 to 0.3 = low risk (few or minor issues)
 - 0.4 to 0.6 = medium risk (moderate issues)
 - 0.7 to 1.0 = high risk (severe or many issues)
+
+{lang_instruction}
 
 Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
 
@@ -378,7 +390,8 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
     # ------------------------------------------------------------------
     # Main entry point
     # ------------------------------------------------------------------
-    def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str) -> Dict[str, Any]:
+    def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str,
+                  language: str = 'en') -> Dict[str, Any]:
         try:
             logger.info(f"Starting audit for {company_name} in {industry}…")
 
@@ -418,6 +431,7 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
                         turnover=turnover,
                         pdf_text=pdf_text,
                         external_data=external_data,
+                        language=language,
                     )
                 except Exception as e:
                     logger.error(f"Error in AI analysis: {e}", exc_info=True)
