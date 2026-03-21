@@ -1,7 +1,9 @@
 import { FileText, Copy, AlertTriangle, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export default function RemediationItem({ item, index }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState({})
   const [expanded, setExpanded] = useState(true)
 
@@ -72,12 +74,12 @@ export default function RemediationItem({ item, index }) {
       {expanded && (currentText || suggestedText) && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Current Text */}
+            {/* Testo incriminato - esattamente com'è nel documento */}
             <div className="p-3.5 bg-red-50/50 rounded-xl border border-red-100">
               <div className="flex items-center justify-between mb-2">
                 <h5 className="text-xs font-semibold text-red-700 flex items-center gap-1 uppercase tracking-wider">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  Current
+                  {t('dashboard.incriminatedText')}
                 </h5>
                 {currentText && (
                   <button
@@ -94,12 +96,12 @@ export default function RemediationItem({ item, index }) {
               </p>
             </div>
 
-            {/* Suggested Text */}
+            {/* Remediation - come dovrebbe essere */}
             <div className="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100">
               <div className="flex items-center justify-between mb-2">
                 <h5 className="text-xs font-semibold text-emerald-700 flex items-center gap-1 uppercase tracking-wider">
                   <CheckCircle className="w-3.5 h-3.5" />
-                  Suggested
+                  {t('dashboard.remediationAsShouldBe')}
                 </h5>
                 {suggestedText && (
                   <button

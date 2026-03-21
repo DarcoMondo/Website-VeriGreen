@@ -165,12 +165,10 @@ class AuditorService:
             return self._get_fallback_analysis(company_name, turnover)
 
         lang_instruction = (
-            "CRITICAL: Output the ENTIRE JSON response in Italian. All text fields "
-            "(summary, claim, issue, rationale, currentText, suggestedText, issues arrays, etc.) "
-            "MUST be written in Italian." if language == 'it' else
-            "CRITICAL: Output the ENTIRE JSON response in English. All text fields "
-            "(summary, claim, issue, rationale, currentText, suggestedText, issues arrays, etc.) "
-            "MUST be written in English."
+            "CRITICAL: Output the ENTIRE JSON response in Italian. "
+            "currentText = testo incriminato (citazione ESATTA dal PDF). suggestedText = come dovrebbe essere (versione corretta)." if language == 'it' else
+            "CRITICAL: Output the ENTIRE JSON response in English. "
+            "currentText = incriminated text (EXACT quote from PDF). suggestedText = how it should be (corrected version)."
         )
 
         # ----- Build prompt -----
@@ -198,11 +196,10 @@ EXTRACTED PDF TEXT:
 {wiki_section}
 {news_summary}
 
-CRITICAL REMEDIATION RULES — you MUST follow these exactly:
-- "currentText": copy VERBATIM the exact problematic sentence or paragraph FROM THE PDF TEXT ABOVE. Do not paraphrase. Quote it word-for-word.
-- "suggestedText": the CORRECTED version of that same text — how it should be rewritten to be CSRD-compliant.
-- Every remediation item must have BOTH: the real quote from the document AND its correction.
-- NEVER use generic placeholders like "—" or "Not disclosed". Always quote actual text from the PDF.
+CRITICAL — remediationPlan currentText:
+- MUST be the EXACT text copied from the PDF above. Search the extracted text for vague claims, unsubstantiated statements, missing disclosures — then COPY-PASTE those exact sentences into currentText. Word for word. No paraphrase, no "—", no generic text.
+- suggestedText = the corrected version of that same sentence.
+- If you cannot find problematic text to quote, do not invent. Fewer items with real quotes is better than fake text.
 
 Analyse this sustainability report and provide:
 1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
@@ -256,8 +253,8 @@ Required JSON structure:
     {{
       "issue": "Vague sustainability claim",
       "rationale": "ESRS 2 requires specific, substantiated statements.",
-      "currentText": "[QUOTE THE EXACT SENTENCE FROM THE PDF — e.g. 'We are committed to sustainable development across our operations.']",
-      "suggestedText": "[THE CORRECTED VERSION — e.g. 'We have reduced Scope 1 emissions by 15% vs 2020 baseline and achieved 40% renewable energy. See page X.']",
+      "currentText": "[COPY EXACT SENTENCE FROM PDF ABOVE — e.g. if PDF says 'We are committed to sustainable development' then use exactly that]",
+      "suggestedText": "[Corrected version with specific metrics and references]",
       "priority": "high",
       "esrsStandard": "ESRS 2"
     }}
@@ -269,7 +266,7 @@ Required JSON structure:
   }}
 }}
 
-REMEMBER: currentText = verbatim quote from PDF. suggestedText = corrected version. No generic text. At least 4 remediation items with real quotes."""
+MANDATORY: currentText = copy-paste from PDF. ZERO inventions."""
 
         response_text = ""
         try:
@@ -385,33 +382,9 @@ REMEMBER: currentText = verbatim quote from PDF. suggestedText = corrected versi
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
     # ------------------------------------------------------------------
     def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        is_it = language == 'it'
+        # NON aggiungere remediation finti — currentText deve venire dal PDF (Gemini). Solo greenwashing fallback.
         rp = result.get('remediationPlan') or []
-
-        if len(rp) < 4:
-            defaults = [
-                {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3",
-                 "rationale": "ESRS E1 requires full value chain emissions disclosure.",
-                 "currentText": "Specific disclosure missing" if not is_it else "Manca disclosure specifica sulle emissioni Scope 3 nella catena del valore.",
-                 "suggestedText": "Disclose Scope 3 emissions with methodology and categories (purchased goods, business travel, etc.).",
-                 "priority": "high", "esrsStandard": "ESRS E1"},
-                {"issue": "Double materiality" if not is_it else "Doppia materialità",
-                 "rationale": "ESRS 1 requires double materiality assessment.",
-                 "currentText": "Missing comprehensive materiality assessment" if not is_it else "Manca valutazione di materialità doppia (impatto e finanziaria).",
-                 "suggestedText": "Conduct and disclose impact materiality and financial materiality assessments.",
-                 "priority": "high", "esrsStandard": "ESRS 1"},
-                {"issue": "Water disclosure" if not is_it else "Informative su acqua",
-                 "rationale": "ESRS E3 requires water use and stress disclosure.",
-                 "currentText": "Water-related disclosures incomplete" if not is_it else "Disclosure su prelievo, consumo e aree a stress idrico incomplete.",
-                 "suggestedText": "Add water withdrawal, consumption and stress areas metrics.",
-                 "priority": "medium", "esrsStandard": "ESRS E3"},
-                {"issue": "Biodiversity" if not is_it else "Biodiversità",
-                 "rationale": "ESRS E4 requires biodiversity impact disclosure.",
-                 "currentText": "Biodiversity risks not disclosed" if not is_it else "Rischi e impatti su biodiversità non dichiarati.",
-                 "suggestedText": "Disclose biodiversity risks, impacts and mitigation measures.",
-                 "priority": "medium", "esrsStandard": "ESRS E4"},
-            ]
-            result['remediationPlan'] = rp + defaults[:4 - len(rp)]
+        result['remediationPlan'] = rp  # usa solo ciò che Gemini restituisce (con citazioni reali)
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
