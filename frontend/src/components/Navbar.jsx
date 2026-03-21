@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
 
 export default function Navbar() {
+  const { t } = useTranslation()
   const { isAuthenticated, user, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -20,8 +21,6 @@ export default function Navbar() {
   if (!isAuthenticated) {
     return null
   }
-
-  const { t } = useTranslation()
   const menuItems = [
     { path: '/upload', labelKey: 'nav.uploadReport', icon: Upload },
     { path: '/dashboard', labelKey: 'nav.results', icon: BarChart3 },
