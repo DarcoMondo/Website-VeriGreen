@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export default function SanctionRiskGauge({ riskData }) {
+  const { t } = useTranslation()
   const confidenceIndicator = riskData?.confidenceIndicator || 0.5
   const level = riskData?.level || 'medium'
   const percentage = confidenceIndicator * 100
@@ -123,16 +125,16 @@ export default function SanctionRiskGauge({ riskData }) {
             <div className="text-4xl font-bold text-slate-900 tabular-nums">
               {displayPercent.toFixed(1)}%
             </div>
-            <div className="text-xs text-slate-500 mt-1 font-medium">Exposure Indicator</div>
+            <div className="text-xs text-slate-500 mt-1 font-medium">{t('dashboard.exposureIndicator')}</div>
           </div>
         </div>
       </div>
       <div className="flex-1 max-w-md">
         <div className="text-xl font-bold text-slate-900 mb-1">
-          Regulatory Exposure Indicator
+          {t('dashboard.regulatoryExposureIndicatorTitle')}
         </div>
         <div className="text-sm text-slate-500 mb-4">
-          Preliminary assessment based on CSRD Article 51 risk signals
+          {t('dashboard.regulatoryExposureIndicatorDesc')}
         </div>
         {riskData?.summary && (
           <p className="text-sm text-slate-600 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
@@ -141,7 +143,7 @@ export default function SanctionRiskGauge({ riskData }) {
         )}
         {riskData?.reasons && riskData.reasons.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Risk Signals Identified</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">{t('dashboard.riskSignalsIdentified')}</p>
             <ul className="space-y-1.5">
               {riskData.reasons.slice(0, 4).map((reason, idx) => (
                 <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">

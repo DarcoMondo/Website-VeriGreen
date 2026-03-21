@@ -8,7 +8,7 @@ const LANGUAGES = [
 ]
 
 export default function LanguageSwitcher({ variant = 'default', className = '' }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
 
@@ -39,8 +39,8 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
         type="button"
         onClick={() => setOpen(!open)}
         className={`${baseClasses} text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200`}
-        title="Seleziona lingua"
-        aria-label="Seleziona lingua"
+        title={t('common.selectLanguage')}
+        aria-label={t('common.selectLanguage')}
         aria-haspopup="listbox"
         aria-expanded={open}
       >

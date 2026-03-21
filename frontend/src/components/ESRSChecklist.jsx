@@ -1,27 +1,13 @@
 import { CheckCircle, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function ESRSChecklist({ csrdGaps }) {
+  const { t } = useTranslation()
   const items = [
-    {
-      key: 'scope1',
-      label: 'Scope 1 Emissions (Direct)',
-      data: csrdGaps?.scope1,
-    },
-    {
-      key: 'scope2',
-      label: 'Scope 2 Emissions (Indirect - Energy)',
-      data: csrdGaps?.scope2,
-    },
-    {
-      key: 'scope3',
-      label: 'Scope 3 Emissions (Value Chain)',
-      data: csrdGaps?.scope3,
-    },
-    {
-      key: 'doubleMateriality',
-      label: 'Double Materiality Assessment',
-      data: csrdGaps?.doubleMateriality,
-    },
+    { key: 'scope1', labelKey: 'esrsChecklistShort.scope1', data: csrdGaps?.scope1 },
+    { key: 'scope2', labelKey: 'esrsChecklistShort.scope2', data: csrdGaps?.scope2 },
+    { key: 'scope3', labelKey: 'esrsChecklistShort.scope3', data: csrdGaps?.scope3 },
+    { key: 'doubleMateriality', labelKey: 'esrsChecklistShort.doubleMateriality', data: csrdGaps?.doubleMateriality },
   ]
 
   return (
@@ -40,7 +26,7 @@ export default function ESRSChecklist({ csrdGaps }) {
           </div>
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
-              <h4 className="font-medium text-slate-900">{item.label}</h4>
+              <h4 className="font-medium text-slate-900">{t(item.labelKey)}</h4>
               <span
                 className={`px-3 py-1 rounded-full text-xs font-medium ${
                   item.data?.found
@@ -48,7 +34,7 @@ export default function ESRSChecklist({ csrdGaps }) {
                     : 'bg-red-100 text-red-800'
                 }`}
               >
-                {item.data?.found ? 'FOUND' : 'MISSING'}
+                {item.data?.found ? t('esrsChecklistShort.found') : t('esrsChecklistShort.missing')}
               </span>
             </div>
             {item.data?.details && (
@@ -61,16 +47,16 @@ export default function ESRSChecklist({ csrdGaps }) {
       {csrdGaps?.esrsDisclosures && (
         <div className="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
           <h4 className="font-medium text-slate-900 mb-3">
-            Additional ESRS Disclosures
+            {t('esrsChecklistShort.additionalEsrsDisclosures')}
           </h4>
           {csrdGaps.esrsDisclosures.found ? (
             <p className="text-sm text-emerald-700">
-              ✓ Required ESRS disclosures are present
+              {t('esrsChecklistShort.requiredDisclosuresPresent')}
             </p>
           ) : (
             <div>
               <p className="text-sm text-red-700 mb-2">
-                ⚠️ Missing mandatory disclosures:
+                {t('esrsChecklistShort.missingMandatoryDisclosures')}
               </p>
               <ul className="space-y-1">
                 {csrdGaps.esrsDisclosures.missing?.map((item, idx) => (

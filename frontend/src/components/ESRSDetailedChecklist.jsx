@@ -1,7 +1,9 @@
 import { CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
+  const { t } = useTranslation()
   const [expandedSections, setExpandedSections] = useState({})
 
   // Expose method to expand all sections
@@ -32,139 +34,18 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
   }
 
   const esrsSections = [
-    {
-      key: 'esrs1',
-      title: 'ESRS 1 - General Requirements',
-      icon: '📋',
-      items: [
-        { key: 'generalRequirements', label: 'General Requirements' },
-        { key: 'reportingPeriod', label: 'Reporting Period' },
-        { key: 'scopeOfConsolidation', label: 'Scope of Consolidation' }
-      ],
-      data: csrdGaps?.esrs1
-    },
-    {
-      key: 'esrs2',
-      title: 'ESRS 2 - General Disclosures',
-      icon: '📊',
-      items: [
-        { key: 'governance', label: 'Governance' },
-        { key: 'strategy', label: 'Strategy' },
-        { key: 'impactRiskOpportunity', label: 'Impact, Risk & Opportunity' },
-        { key: 'metricsTargets', label: 'Metrics & Targets' }
-      ],
-      data: csrdGaps?.esrs2
-    },
-    {
-      key: 'e1',
-      title: 'ESRS E1 - Climate Change',
-      icon: '🌡️',
-      items: [
-        { key: 'transitionPlan', label: 'Transition Plan' },
-        { key: 'adaptationPlan', label: 'Adaptation Plan' },
-        { key: 'energyConsumption', label: 'Energy Consumption' },
-        { key: 'renewableEnergy', label: 'Renewable Energy' }
-      ],
-      data: csrdGaps?.e1_climate
-    },
-    {
-      key: 'e2',
-      title: 'ESRS E2 - Pollution',
-      icon: '☁️',
-      items: [
-        { key: 'airEmissions', label: 'Air Emissions' },
-        { key: 'waterEmissions', label: 'Water Emissions' },
-        { key: 'waste', label: 'Waste Management' }
-      ],
-      data: csrdGaps?.e2_pollution
-    },
-    {
-      key: 'e3',
-      title: 'ESRS E3 - Water & Marine Resources',
-      icon: '💧',
-      items: [
-        { key: 'waterConsumption', label: 'Water Consumption' },
-        { key: 'waterWithdrawal', label: 'Water Withdrawal' },
-        { key: 'waterStress', label: 'Water Stress Areas' }
-      ],
-      data: csrdGaps?.e3_water
-    },
-    {
-      key: 'e4',
-      title: 'ESRS E4 - Biodiversity & Ecosystems',
-      icon: '🌿',
-      items: [
-        { key: 'biodiversityImpact', label: 'Biodiversity Impact' },
-        { key: 'protectedAreas', label: 'Protected Areas' },
-        { key: 'restoration', label: 'Restoration Activities' }
-      ],
-      data: csrdGaps?.e4_biodiversity
-    },
-    {
-      key: 'e5',
-      title: 'ESRS E5 - Resource Use & Circular Economy',
-      icon: '♻️',
-      items: [
-        { key: 'materialUse', label: 'Material Use' },
-        { key: 'circularEconomy', label: 'Circular Economy Practices' },
-        { key: 'wasteReduction', label: 'Waste Reduction' }
-      ],
-      data: csrdGaps?.e5_resources
-    },
-    {
-      key: 's1',
-      title: 'ESRS S1 - Own Workforce',
-      icon: '👥',
-      items: [
-        { key: 'diversity', label: 'Diversity & Inclusion' },
-        { key: 'workingConditions', label: 'Working Conditions' },
-        { key: 'training', label: 'Training & Development' }
-      ],
-      data: csrdGaps?.s1_workforce
-    },
-    {
-      key: 's2',
-      title: 'ESRS S2 - Workers in Value Chain',
-      icon: '🔗',
-      items: [
-        { key: 'supplyChain', label: 'Supply Chain Workers' },
-        { key: 'workersRights', label: 'Workers Rights' }
-      ],
-      data: csrdGaps?.s2_valuechain
-    },
-    {
-      key: 's3',
-      title: 'ESRS S3 - Affected Communities',
-      icon: '🏘️',
-      items: [
-        { key: 'communityImpact', label: 'Community Impact' },
-        { key: 'indigenousRights', label: 'Indigenous Rights' }
-      ],
-      data: csrdGaps?.s3_communities
-    },
-    {
-      key: 's4',
-      title: 'ESRS S4 - Consumers & End-Users',
-      icon: '🛒',
-      items: [
-        { key: 'productSafety', label: 'Product Safety' },
-        { key: 'dataPrivacy', label: 'Data Privacy' },
-        { key: 'marketing', label: 'Marketing Practices' }
-      ],
-      data: csrdGaps?.s4_consumers
-    },
-    {
-      key: 'g1',
-      title: 'ESRS G1 - Business Conduct',
-      icon: '⚖️',
-      items: [
-        { key: 'boardOversight', label: 'Board Oversight' },
-        { key: 'sustainabilityCommittee', label: 'Sustainability Committee' },
-        { key: 'policies', label: 'Policies & Procedures' },
-        { key: 'dueDiligence', label: 'Due Diligence Process' }
-      ],
-      data: csrdGaps?.g1_governance
-    }
+    { key: 'esrs1', titleKey: 'esrsChecklist.esrs1Title', icon: '📋', itemKeys: ['generalRequirements', 'reportingPeriod', 'scopeOfConsolidation'], data: csrdGaps?.esrs1 },
+    { key: 'esrs2', titleKey: 'esrsChecklist.esrs2Title', icon: '📊', itemKeys: ['governance', 'strategy', 'impactRiskOpportunity', 'metricsTargets'], data: csrdGaps?.esrs2 },
+    { key: 'e1', titleKey: 'esrsChecklist.e1Title', icon: '🌡️', itemKeys: ['transitionPlan', 'adaptationPlan', 'energyConsumption', 'renewableEnergy'], data: csrdGaps?.e1_climate },
+    { key: 'e2', titleKey: 'esrsChecklist.e2Title', icon: '☁️', itemKeys: ['airEmissions', 'waterEmissions', 'waste'], data: csrdGaps?.e2_pollution },
+    { key: 'e3', titleKey: 'esrsChecklist.e3Title', icon: '💧', itemKeys: ['waterConsumption', 'waterWithdrawal', 'waterStress'], data: csrdGaps?.e3_water },
+    { key: 'e4', titleKey: 'esrsChecklist.e4Title', icon: '🌿', itemKeys: ['biodiversityImpact', 'protectedAreas', 'restoration'], data: csrdGaps?.e4_biodiversity },
+    { key: 'e5', titleKey: 'esrsChecklist.e5Title', icon: '♻️', itemKeys: ['materialUse', 'circularEconomy', 'wasteReduction'], data: csrdGaps?.e5_resources },
+    { key: 's1', titleKey: 'esrsChecklist.s1Title', icon: '👥', itemKeys: ['diversity', 'workingConditions', 'training'], data: csrdGaps?.s1_workforce },
+    { key: 's2', titleKey: 'esrsChecklist.s2Title', icon: '🔗', itemKeys: ['supplyChain', 'workersRights'], data: csrdGaps?.s2_valuechain },
+    { key: 's3', titleKey: 'esrsChecklist.s3Title', icon: '🏘️', itemKeys: ['communityImpact', 'indigenousRights'], data: csrdGaps?.s3_communities },
+    { key: 's4', titleKey: 'esrsChecklist.s4Title', icon: '🛒', itemKeys: ['productSafety', 'dataPrivacy', 'marketing'], data: csrdGaps?.s4_consumers },
+    { key: 'g1', titleKey: 'esrsChecklist.g1Title', icon: '⚖️', itemKeys: ['boardOversight', 'sustainabilityCommittee', 'policies', 'dueDiligence'], data: csrdGaps?.g1_governance }
   ]
 
   return (
@@ -174,11 +55,11 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
         <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
           <h4 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
             <span className="text-2xl">🎯</span>
-            Double Materiality Assessment
+            {t('esrsChecklist.doubleMaterialityAssessment')}
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 bg-white rounded-lg">
-              <h5 className="font-medium text-slate-800 mb-2">Impact Materiality</h5>
+              <h5 className="font-medium text-slate-800 mb-2">{t('esrsChecklist.impactMateriality')}</h5>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   {csrdGaps.doubleMateriality.impactMateriality?.found ? (
@@ -186,7 +67,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   ) : (
                     <XCircle className="w-4 h-4 text-red-600" />
                   )}
-                  <span className="text-sm text-slate-700">Assessment Found</span>
+                  <span className="text-sm text-slate-700">{t('esrsChecklist.assessmentFound')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {csrdGaps.doubleMateriality.impactMateriality?.processDocumented ? (
@@ -194,11 +75,11 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   ) : (
                     <XCircle className="w-4 h-4 text-red-600" />
                   )}
-                  <span className="text-sm text-slate-700">Process Documented</span>
+                  <span className="text-sm text-slate-700">{t('esrsChecklist.processDocumented')}</span>
                 </div>
                 {csrdGaps.doubleMateriality.impactMateriality?.topicsIdentified?.length > 0 && (
                   <div className="mt-2">
-                    <p className="text-xs font-medium text-slate-600 mb-1">Topics Identified:</p>
+                    <p className="text-xs font-medium text-slate-600 mb-1">{t('esrsChecklist.topicsIdentified')}</p>
                     <div className="flex flex-wrap gap-1">
                       {csrdGaps.doubleMateriality.impactMateriality.topicsIdentified.map((topic, idx) => (
                         <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
@@ -211,7 +92,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg">
-              <h5 className="font-medium text-slate-800 mb-2">Financial Materiality</h5>
+              <h5 className="font-medium text-slate-800 mb-2">{t('esrsChecklist.financialMateriality')}</h5>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   {csrdGaps.doubleMateriality.financialMateriality?.found ? (
@@ -219,7 +100,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   ) : (
                     <XCircle className="w-4 h-4 text-red-600" />
                   )}
-                  <span className="text-sm text-slate-700">Assessment Found</span>
+                  <span className="text-sm text-slate-700">{t('esrsChecklist.assessmentFound')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {csrdGaps.doubleMateriality.financialMateriality?.processDocumented ? (
@@ -227,11 +108,11 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   ) : (
                     <XCircle className="w-4 h-4 text-red-600" />
                   )}
-                  <span className="text-sm text-slate-700">Process Documented</span>
+                  <span className="text-sm text-slate-700">{t('esrsChecklist.processDocumented')}</span>
                 </div>
                 {csrdGaps.doubleMateriality.financialMateriality?.risksIdentified?.length > 0 && (
                   <div className="mt-2">
-                    <p className="text-xs font-medium text-slate-600 mb-1">Risks Identified:</p>
+                    <p className="text-xs font-medium text-slate-600 mb-1">{t('esrsChecklist.risksIdentified')}</p>
                     <div className="flex flex-wrap gap-1">
                       {csrdGaps.doubleMateriality.financialMateriality.risksIdentified.map((risk, idx) => (
                         <span key={idx} className="px-2 py-1 bg-indigo-100 text-indigo-800 rounded text-xs">
@@ -252,7 +133,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
 
       {/* Emissions with Quantitative Data */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-slate-900 mb-3">Greenhouse Gas Emissions</h4>
+        <h4 className="font-semibold text-slate-900 mb-3">{t('esrsChecklist.greenhouseGasEmissions')}</h4>
         {['scope1', 'scope2', 'scope3'].map((scope) => {
           const data = csrdGaps?.[scope]
           if (!data) return null
@@ -269,12 +150,12 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-2">
                     <h5 className="font-medium text-slate-900">
-                      {scope === 'scope1' ? 'Scope 1 (Direct)' : scope === 'scope2' ? 'Scope 2 (Indirect - Energy)' : 'Scope 3 (Value Chain)'}
+                      {scope === 'scope1' ? t('esrsChecklist.scope1') : scope === 'scope2' ? t('esrsChecklist.scope2') : t('esrsChecklist.scope3')}
                     </h5>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       data.found ? 'bg-emerald-100 text-emerald-800' : 'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {data.found ? 'INDICATED' : 'POTENTIAL GAP'}
+                      {data.found ? t('esrsChecklist.indicated') : t('esrsChecklist.potentialGap')}
                     </span>
                   </div>
                   {data.details && (
@@ -287,7 +168,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                       ) : (
                         <XCircle className="w-4 h-4 text-red-600" />
                       )}
-                      <span className="text-xs text-slate-700">Quantitative Data</span>
+                      <span className="text-xs text-slate-700">{t('esrsChecklist.quantitativeData')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {data.baseline ? (
@@ -295,7 +176,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                       ) : (
                         <XCircle className="w-4 h-4 text-red-600" />
                       )}
-                      <span className="text-xs text-slate-700">Baseline</span>
+                      <span className="text-xs text-slate-700">{t('esrsChecklist.baseline')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {data.targets ? (
@@ -303,7 +184,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                       ) : (
                         <XCircle className="w-4 h-4 text-red-600" />
                       )}
-                      <span className="text-xs text-slate-700">Targets</span>
+                      <span className="text-xs text-slate-700">{t('esrsChecklist.targets')}</span>
                     </div>
                   </div>
                 </div>
@@ -315,7 +196,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
 
       {/* ESRS Standards Sections */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-slate-900 mb-3">ESRS Standards Compliance</h4>
+        <h4 className="font-semibold text-slate-900 mb-3">{t('esrsChecklist.esrsStandardsCompliance')}</h4>
         {esrsSections.map((section) => {
           const status = getStatus(section.data)
           const isExpanded = expandedSections[section.key]
@@ -328,13 +209,13 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               >
                 <div className="flex items-center gap-3">
                   <span className="text-xl">{section.icon}</span>
-                  <h5 className="font-medium text-slate-900 text-left">{section.title}</h5>
+                  <h5 className="font-medium text-slate-900 text-left">{t(section.titleKey)}</h5>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     status.found ? 'bg-emerald-100 text-emerald-800' : 'bg-yellow-100 text-yellow-800'
                   }`}>
-                    {status.found ? 'INDICATED' : 'REQUIRES REVIEW'}
+                    {status.found ? t('esrsChecklist.indicated') : t('esrsChecklist.requiresReview')}
                   </span>
                   {isExpanded ? (
                     <ChevronUp className="w-5 h-5 text-slate-500" />
@@ -346,11 +227,11 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               
               {isExpanded && (
                 <div className="p-4 bg-white space-y-3">
-                  {section.items.map((item) => {
-                    const itemFound = section.data?.[item.key]
+                  {section.itemKeys.map((itemKey) => {
+                    const itemFound = section.data?.[itemKey]
                     return (
-                      <div key={item.key} className="flex items-center justify-between p-3 bg-slate-50 rounded">
-                        <span className="text-sm text-slate-700">{item.label}</span>
+                      <div key={itemKey} className="flex items-center justify-between p-3 bg-slate-50 rounded">
+                        <span className="text-sm text-slate-700">{t(`esrsChecklist.${itemKey}`)}</span>
                         {itemFound ? (
                           <CheckCircle className="w-5 h-5 text-emerald-600" />
                         ) : (
@@ -361,7 +242,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   })}
                   {status.missing.length > 0 && (
                     <div className="mt-3 p-3 bg-red-50 rounded border border-red-200">
-                      <p className="text-sm font-medium text-red-800 mb-2">Missing Requirements:</p>
+                      <p className="text-sm font-medium text-red-800 mb-2">{t('esrsChecklist.missingRequirements')}</p>
                       <ul className="space-y-1">
                         {status.missing.map((item, idx) => (
                           <li key={idx} className="text-sm text-red-700 flex items-start gap-2">
@@ -382,7 +263,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
       {/* Quantitative Data Requirements */}
       {csrdGaps?.quantitativeData && (
         <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-          <h4 className="font-semibold text-slate-900 mb-3">Quantitative Data Requirements</h4>
+          <h4 className="font-semibold text-slate-900 mb-3">{t('esrsChecklist.quantitativeDataRequirements')}</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="flex items-center gap-2">
               {csrdGaps.quantitativeData.baselines ? (
@@ -390,7 +271,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               ) : (
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
-              <span className="text-sm text-slate-700">Baselines</span>
+              <span className="text-sm text-slate-700">{t('esrsChecklist.baselines')}</span>
             </div>
             <div className="flex items-center gap-2">
               {csrdGaps.quantitativeData.targets ? (
@@ -398,7 +279,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               ) : (
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
-              <span className="text-sm text-slate-700">Targets</span>
+              <span className="text-sm text-slate-700">{t('esrsChecklist.targets')}</span>
             </div>
             <div className="flex items-center gap-2">
               {csrdGaps.quantitativeData.trends ? (
@@ -406,7 +287,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               ) : (
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
-              <span className="text-sm text-slate-700">Trends (3+ years)</span>
+              <span className="text-sm text-slate-700">{t('esrsChecklist.trends')}</span>
             </div>
             <div className="flex items-center gap-2">
               {csrdGaps.quantitativeData.methodologies ? (
@@ -414,12 +295,12 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               ) : (
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
-              <span className="text-sm text-slate-700">Methodologies</span>
+              <span className="text-sm text-slate-700">{t('esrsChecklist.methodologies')}</span>
             </div>
           </div>
           {csrdGaps.quantitativeData.missing?.length > 0 && (
             <div className="mt-3">
-              <p className="text-sm font-medium text-red-800 mb-2">Missing Quantitative Data:</p>
+              <p className="text-sm font-medium text-red-800 mb-2">{t('esrsChecklist.missingQuantitativeData')}</p>
               <ul className="space-y-1">
                 {csrdGaps.quantitativeData.missing.map((item, idx) => (
                   <li key={idx} className="text-sm text-red-700 flex items-start gap-2">

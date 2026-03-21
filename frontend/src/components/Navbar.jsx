@@ -94,7 +94,7 @@ export default function Navbar() {
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="md:hidden p-2 text-slate-600 hover:text-emerald-600 transition-colors rounded-lg hover:bg-slate-50"
-            aria-label="Toggle menu"
+            aria-label={t('common.toggleMenu')}
           >
             {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

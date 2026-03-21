@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   Shield, ChevronRight, Upload, Cpu, CheckCircle2,
   FileSearch, Wrench, BarChart3, AlertTriangle,
-  ArrowRight, Zap, Globe, TrendingUp, Mail,
-  Menu, X, Leaf, Scale, FileText, Eye,
-  ChevronDown, BookOpen, Building2, LogOut, User,
-  CreditCard, Headphones, Building, Sparkles
+  ArrowRight, Zap, ChevronDown, BookOpen, FileText,
+  Scale, Menu, X, Leaf, CreditCard, Sparkles,
+  Building, Headphones, Eye
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
@@ -14,11 +13,9 @@ import LandingContactForm from '../components/LandingContactForm'
 import SeoHead from '../components/SeoHead'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 
-// Intersection Observer hook for scroll animations
 function useInView(options = {}) {
   const ref = useRef(null)
   const [isInView, setIsInView] = useState(false)
-
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -26,25 +23,18 @@ function useInView(options = {}) {
         observer.unobserve(entry.target)
       }
     }, { threshold: 0.1, ...options })
-
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
   }, [])
-
   return [ref, isInView]
 }
 
-// Animated section wrapper
 function AnimatedSection({ children, className = '', delay = 0 }) {
   const [ref, isInView] = useInView()
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ${
-        isInView
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-8'
-      } ${className}`}
+      className={`transition-all duration-600 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
@@ -55,17 +45,15 @@ function AnimatedSection({ children, className = '', delay = 0 }) {
 const UNSPLASH = {
   hero: 'https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?w=1920&q=80',
   forest: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
-  sustainability: 'https://images.unsplash.com/photo-1473773508845-188df298d2d1?w=800&q=80',
   compliance: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80',
 }
 
+// Top 4 features only — cleaner grid
 const FEATURE_KEYS = [
   { key: 'f1', color: 'emerald', icon: Shield },
   { key: 'f2', color: 'blue', icon: FileSearch },
   { key: 'f3', color: 'violet', icon: Wrench },
-  { key: 'f4', color: 'amber', icon: Scale },
-  { key: 'f5', color: 'rose', icon: Eye },
-  { key: 'f6', color: 'cyan', icon: BarChart3 },
+  { key: 'f4', color: 'amber', icon: BarChart3 },
 ]
 
 const STEP_KEYS = [
@@ -75,21 +63,22 @@ const STEP_KEYS = [
 ]
 
 const STAT_KEYS = [
-  { value: '50,000+', labelKey: 'landing.stats.companies', icon: Building2 },
-  { value: '12', labelKey: 'landing.stats.esrs', icon: Globe },
+  { value: '50,000+', labelKey: 'landing.stats.companies', icon: Building },
+  { value: '12', labelKey: 'landing.stats.esrs', icon: FileText },
   { value: '5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
   { value: '100MB', labelKey: 'landing.stats.size', icon: Upload },
 ]
 
 export default function LandingPage() {
-  const { isAuthenticated, user, signOut, loading } = useAuth()
-  const navigate = useNavigate()
+  const { isAuthenticated, user, signOut } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showStickyCta, setShowStickyCta] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50)
+      setShowStickyCta(window.scrollY > 600)
     }
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
@@ -100,44 +89,25 @@ export default function LandingPage() {
     setMobileMenuOpen(false)
   }
 
-  const handleSignOut = () => {
-    signOut()
-    setMobileMenuOpen(false)
-  }
-
   const { t } = useTranslation()
+  const primaryCta = isAuthenticated ? '/upload' : '/signup'
+  const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
+
   const navLinks = [
     { labelKey: 'nav.csrdGreenClaims', id: 'regulation' },
     { labelKey: 'nav.features', id: 'features' },
     { labelKey: 'nav.howItWorks', id: 'how-it-works' },
     { labelKey: 'nav.pricing', id: 'pricing' },
+    { labelKey: 'nav.faq', id: 'faq' },
+    { labelKey: 'nav.contact', id: 'contact' },
   ]
-
-  // Primary CTA destination based on auth state
-  const primaryCta = isAuthenticated ? '/upload' : '/signup'
-  const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
 
   const baseUrl = import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net'
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        name: 'VeriGreen',
-        url: baseUrl,
-        description: 'AI-powered CSRD and Green Claims Directive compliance auditing.',
-        logo: `${baseUrl}/og-image.jpg`,
-      },
-      {
-        '@type': 'WebApplication',
-        name: 'VeriGreen',
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web',
-        url: baseUrl,
-        description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans — all in one upload.',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-        featureList: 'CSRD compliance audit, greenwashing detection, ESRS gap analysis, remediation plans',
-      },
+      { '@type': 'Organization', name: 'VeriGreen', url: baseUrl, description: 'AI-powered CSRD and Green Claims Directive compliance auditing.', logo: `${baseUrl}/og-image.jpg` },
+      { '@type': 'WebApplication', name: 'VeriGreen', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: baseUrl, description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     ],
   }
 
@@ -146,923 +116,439 @@ export default function LandingPage() {
       <SeoHead path="/" jsonLd={jsonLd} />
       <main className="min-h-screen bg-white overflow-x-hidden">
 
-      {/* ========== NAVIGATION ========== */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-slate-100'
-          : 'bg-transparent'
-      }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            {/* Logo */}
-            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2.5 group">
-              <div className={`p-2 rounded-xl transition-all duration-300 ${
-                isScrolled ? 'bg-emerald-100' : 'bg-white/20 backdrop-blur-sm'
-              }`}>
-                <Shield className={`w-6 h-6 transition-colors duration-300 ${
-                  isScrolled ? 'text-emerald-600' : 'text-white'
-                }`} />
-              </div>
-              <span className={`font-bold text-lg tracking-tight transition-colors duration-300 ${
-                isScrolled ? 'text-slate-900' : 'text-white'
-              }`}>
-                Veri<span className="text-emerald-400">Green</span>
-              </span>
-            </button>
-
-            {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`text-sm font-medium transition-colors duration-300 hover:text-emerald-400 ${
-                    isScrolled ? 'text-slate-600' : 'text-white/80'
-                  }`}
-                >
-                  {t(item.labelKey)}
-                </button>
-              ))}
-              <LanguageSwitcher variant="compact" className={isScrolled ? 'text-slate-600' : 'text-white/80'} />
-              <div className="flex items-center gap-3 ml-4">
-                {isAuthenticated ? (
-                  <>
-                    <Link
-                      to="/upload"
-                      className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
-                    >
-                      {t('common.uploadReport')}
-                    </Link>
-                    <button
-                      onClick={handleSignOut}
-                      className={`text-sm font-semibold px-4 py-2.5 rounded-lg transition-all duration-300 ${
-                        isScrolled
-                          ? 'text-red-600 hover:text-red-700 hover:bg-red-50'
-                          : 'text-white/90 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {t('common.logout')}
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/signup"
-                    className="text-sm font-semibold px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
-                  >
-                    {t('common.getStarted')}
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`md:hidden p-2 rounded-lg transition-colors ${
-                isScrolled ? 'text-slate-700' : 'text-white'
-              }`}
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-100 shadow-xl">
-            <div className="px-4 py-6 space-y-4">
-              {navLinks.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className="block w-full text-left text-slate-700 font-medium py-2 hover:text-emerald-600"
-                >
-                  {t(item.labelKey)}
-                </button>
-              ))}
-              <div className="py-2">
-                <LanguageSwitcher variant="compact" className="w-full justify-start" />
-              </div>
-              <hr className="border-slate-200" />
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    to="/upload"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
-                  >
-                    {t('common.uploadReport')}
-                  </Link>
-                  <button
-                    onClick={handleSignOut}
-                    className="block w-full text-center py-2.5 text-red-600 font-semibold hover:text-red-700"
-                  >
-                    {t('common.logout')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg"
-                  >
-                    {t('common.getStarted')}
-                  </Link>
-                </>
-              )}
+        {/* ========== STICKY CTA BAR ========== */}
+        {showStickyCta && !mobileMenuOpen && (
+          <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 shadow-lg transition-all duration-300">
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+              <p className="text-sm font-medium text-slate-700 truncate hidden sm:block">
+                {isAuthenticated ? t('landing.uploadNewReport') : t('landing.finalCta.anonymous')}
+              </p>
+              <Link
+                to={primaryCta}
+                className="shrink-0 inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/25"
+              >
+                {primaryCtaLabel}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         )}
-      </nav>
 
-      {/* ========== HERO SECTION ========== */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img
-            src={UNSPLASH.hero}
-            alt="Green mountains landscape"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-emerald-900/60 to-slate-900/80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent" />
-        </div>
+        {/* ========== NAV ========== */}
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-slate-100' : 'bg-transparent'
+        }`}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16 lg:h-18">
+              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2 group">
+                <div className={`p-2 rounded-xl transition-colors ${isScrolled ? 'bg-emerald-100' : 'bg-white/20 backdrop-blur-sm'}`}>
+                  <Shield className={`w-5 h-5 ${isScrolled ? 'text-emerald-600' : 'text-white'}`} />
+                </div>
+                <span className={`font-bold text-lg ${isScrolled ? 'text-slate-900' : 'text-white'}`}>
+                  Veri<span className="text-emerald-500">Green</span>
+                </span>
+              </button>
 
-        {/* Floating particles */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute rounded-full bg-emerald-400/10 landing-float"
-              style={{
-                width: `${60 + i * 40}px`,
-                height: `${60 + i * 40}px`,
-                left: `${10 + i * 15}%`,
-                top: `${20 + (i % 3) * 25}%`,
-                animationDelay: `${i * 0.8}s`,
-                animationDuration: `${6 + i * 2}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8">
-              {/* Badge */}
-              <div className="landing-fade-in inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
-                <Leaf className="w-4 h-4 text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-200">{t('landing.badge')}</span>
-              </div>
-
-              {/* Headline */}
-              <h1 className="landing-fade-in-delay-1 text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-[1.08] tracking-tight">
-                {t('landing.heroTitle', { highlight: t('landing.heroHighlight') })}
-              </h1>
-
-              {/* Subtitle */}
-              <p className="landing-fade-in-delay-2 text-xl text-slate-300 leading-relaxed max-w-xl">
-                {t('landing.heroSubtitle')}
-              </p>
-
-              {/* CTA Buttons — session-aware */}
-              <div className="landing-fade-in-delay-3 flex flex-col sm:flex-row gap-4">
-                {isAuthenticated ? (
-                  <>
-                    <Link
-                      to="/upload"
-                      className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
-                    >
-                      {t('landing.uploadNewReport')}
-                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    <Link
-                      to="/history"
-                      className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
-                    >
-                      {t('landing.auditHistory')}
-                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/signup"
-                      className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
-                    >
-                      {t('landing.startAudit')}
-                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    <button
-                      onClick={() => scrollToSection('how-it-works')}
-                      className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
-                    >
-                      {t('landing.seeHowItWorks')}
-                      <ChevronDown className="w-5 h-5 transition-transform group-hover:translate-y-1" />
-                    </button>
-                  </>
+              <div className="hidden lg:flex items-center gap-6">
+                {navLinks.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => scrollToSection(item.id)}
+                    className={`text-sm font-medium hover:text-emerald-500 transition-colors ${isScrolled ? 'text-slate-600' : 'text-white/90'}`}
+                  >
+                    {t(item.labelKey)}
+                  </button>
+                ))}
+                <LanguageSwitcher variant="compact" className={isScrolled ? '' : 'text-white/90'} />
+                <Link
+                  to={primaryCta}
+                  className="ml-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm rounded-lg transition-colors shadow-lg shadow-emerald-500/20"
+                >
+                  {primaryCtaLabel}
+                </Link>
+                {isAuthenticated && (
+                  <button onClick={signOut} className={`text-sm font-medium ${isScrolled ? 'text-slate-500 hover:text-red-600' : 'text-white/80 hover:text-white'}`}>
+                    {t('common.logout')}
+                  </button>
                 )}
               </div>
 
-              {/* Mini trust bar */}
-              <div className="landing-fade-in-delay-3 flex items-center gap-6 pt-4">
-                {isAuthenticated ? (
-                  <div className="flex items-center gap-2">
-                    <User className="w-5 h-5 text-emerald-400" />
-                    <span className="text-sm text-slate-300">{t('landing.loggedInAs')} <strong className="text-white">{user?.email}</strong></span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <span className="text-sm text-slate-300">{t('landing.noCreditCard')}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-5 h-5 text-emerald-400" />
-                      <span className="text-sm text-slate-300">{t('landing.poweredByAI')}</span>
-                    </div>
-                  </>
+              <div className="flex items-center gap-2 lg:hidden">
+                <LanguageSwitcher variant="compact" />
+                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className={`p-2 rounded-lg ${isScrolled ? 'text-slate-700' : 'text-white'}`}>
+                  {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div className="lg:hidden bg-white border-t border-slate-100 shadow-xl">
+              <div className="px-4 py-5 space-y-1">
+                {navLinks.map((item) => (
+                  <button key={item.id} onClick={() => scrollToSection(item.id)} className="block w-full text-left py-3 text-slate-700 font-medium hover:text-emerald-600 border-b border-slate-100 last:border-0">
+                    {t(item.labelKey)}
+                  </button>
+                ))}
+                <Link to={primaryCta} onClick={() => setMobileMenuOpen(false)} className="block w-full mt-4 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-center rounded-xl">
+                  {primaryCtaLabel}
+                </Link>
+                {isAuthenticated && (
+                  <button onClick={() => { signOut(); setMobileMenuOpen(false); }} className="block w-full py-3 text-red-600 font-medium">
+                    {t('common.logout')}
+                  </button>
                 )}
               </div>
             </div>
+          )}
+        </nav>
 
-            {/* Hero Image / Dashboard Preview */}
-            <div className="landing-fade-in-delay-2 mt-10 lg:mt-0">
-              <div className="relative">
-                {/* Glow effect */}
-                <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-2xl blur-2xl" />
+        {/* ========== HERO ========== */}
+        <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+          <div className="absolute inset-0">
+            <img src={UNSPLASH.hero} alt="Green mountains landscape" className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-900/85 via-emerald-900/65 to-slate-900/85" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent" />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+            <div className="grid lg:grid-cols-2 gap-10 items-center">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                  <Leaf className="w-4 h-4 text-emerald-400" />
+                  <span className="text-sm font-medium text-emerald-200">{t('landing.badge')}</span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight tracking-tight">
+                  {t('landing.heroTitle', { highlight: t('landing.heroHighlight') })}
+                </h1>
+                <p className="text-lg text-slate-300 leading-relaxed max-w-xl">
+                  {t('landing.heroSubtitle')}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link to={primaryCta} className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all shadow-xl shadow-emerald-500/30 hover:-translate-y-0.5">
+                    {isAuthenticated ? t('landing.uploadNewReport') : t('landing.startAudit')}
+                    <ArrowRight className="w-5 h-5" />
+                  </Link>
+                  {!isAuthenticated && (
+                    <button onClick={() => scrollToSection('how-it-works')} className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 transition-colors">
+                      {t('landing.seeHowItWorks')}
+                      <ChevronDown className="w-5 h-5" />
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-6 pt-2 text-sm text-slate-300">
+                  {isAuthenticated ? (
+                    <span className="flex items-center gap-2"><span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />{t('landing.loggedInAs')} <strong className="text-white">{user?.email}</strong></span>
+                  ) : (
+                    <>
+                      <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" />{t('landing.noCreditCard')}</span>
+                      <span className="flex items-center gap-2"><Zap className="w-4 h-4 text-emerald-400" />{t('landing.poweredByAI')}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="relative mt-6 lg:mt-0">
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2 shadow-2xl">
-                  <img
-                    src="/hero-verigreen.jpeg"
-                    alt="Compliance analytics dashboard"
-                    className="rounded-xl w-full h-auto"
-                  />
-                  {/* Floating badge */}
-                  <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 landing-float" style={{ animationDuration: '4s' }}>
-                    <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
-                      <Shield className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">{t('landing.heroBadges.complianceScore')}</div>
-                      <div className="text-xs text-emerald-600 font-semibold">{t('landing.heroBadges.complianceScale')}</div>
-                    </div>
-                  </div>
-                  {/* Another floating badge */}
-                  <div className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 landing-float" style={{ animationDelay: '1s', animationDuration: '5s' }}>
-                    <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
-                      <Wrench className="w-5 h-5 text-amber-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">{t('landing.heroBadges.autoRemediation')}</div>
-                      <div className="text-xs text-amber-600 font-semibold">{t('landing.heroBadges.aiFixes')}</div>
-                    </div>
+                  <img src="/hero-verigreen.jpeg" alt="Compliance dashboard" className="rounded-xl w-full" />
+                  <div className="absolute -bottom-3 -left-3 bg-white rounded-xl shadow-xl px-4 py-2 flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-emerald-600" />
+                    <span className="text-sm font-bold text-slate-900">{t('landing.heroBadges.complianceScore')}</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
-          <button
-            onClick={() => scrollToSection('stats')}
-            className="landing-bounce text-white/50 hover:text-white transition-colors"
-          >
-            <ChevronDown className="w-8 h-8" />
+          <button onClick={() => scrollToSection('stats')} className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 hover:text-white transition-colors">
+            <ChevronDown className="w-8 h-8 animate-bounce" />
           </button>
-        </div>
-      </section>
+        </section>
 
-      {/* ========== STATS BAR ========== */}
-      <section id="stats" className="relative -mt-16 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimatedSection>
-            <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 grid grid-cols-2 md:grid-cols-4 gap-8">
-              {STAT_KEYS.map((stat, i) => {
-                const Icon = stat.icon
-                return (
-                  <div key={i} className="text-center">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-emerald-50 rounded-xl mb-3">
-                      <Icon className="w-6 h-6 text-emerald-600" />
-                    </div>
-                    <div className="text-3xl font-extrabold text-slate-900">{stat.value}</div>
-                    <div className="text-sm text-slate-500 mt-1">{t(stat.labelKey)}</div>
-                  </div>
-                )
-              })}
-            </div>
-          </AnimatedSection>
-        </div>
-      </section>
-
-      {/* ========== REGULATION CONTEXT ========== */}
-      <section id="regulation" className="py-24 sm:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimatedSection>
-            <div className="max-w-3xl mx-auto text-center mb-20">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-50 text-red-600 text-sm font-semibold rounded-full mb-6">
-                <AlertTriangle className="w-4 h-4" />
-                {t('landing.regulation.badge')}
-              </span>
-              <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                {t('landing.regulation.title', { highlight: t('landing.regulation.titleHighlight') })}
-              </h2>
-              <p className="text-xl text-slate-600 leading-relaxed">
-                {t('landing.regulation.intro')}
-              </p>
-            </div>
-          </AnimatedSection>
-
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <AnimatedSection delay={100}>
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl">
-                <img
-                  src={UNSPLASH.compliance}
-                  alt="EU regulatory compliance documentation"
-                  className="w-full h-80 object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="bg-white/95 backdrop-blur-sm rounded-xl p-4">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-                      <span className="text-sm font-semibold text-red-600">{t('landing.regulationExample.label')}</span>
-                    </div>
-                    <p className="text-sm text-slate-600">
-                      {t('landing.regulationExample.claim')} — <span className="text-red-600 font-medium">{t('landing.regulationExample.issue')}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={200}>
-              <div className="space-y-6">
-                {[
-                  { icon: BookOpen, color: 'red', titleKey: 'landing.regulationBullets.csrdTitle', descKey: 'landing.regulationBullets.csrdDesc' },
-                  { icon: FileText, color: 'amber', titleKey: 'landing.regulationBullets.greenClaimsTitle', descKey: 'landing.regulationBullets.greenClaimsDesc' },
-                  { icon: Scale, color: 'emerald', titleKey: 'landing.regulationBullets.penaltiesTitle', descKey: 'landing.regulationBullets.penaltiesDesc' },
-                ].map((item, i) => {
-                  const Icon = item.icon
-                  const colorClasses = {
-                    red: 'bg-red-50 text-red-600',
-                    amber: 'bg-amber-50 text-amber-600',
-                    emerald: 'bg-emerald-50 text-emerald-600',
-                  }
+        {/* ========== STATS ========== */}
+        <section id="stats" className="relative -mt-12 z-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AnimatedSection>
+              <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+                {STAT_KEYS.map((stat, i) => {
+                  const Icon = stat.icon
                   return (
-                    <div key={i} className="flex gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${colorClasses[item.color]}`}>
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-slate-900 mb-1">{t(item.titleKey)}</h3>
-                        <p className="text-sm text-slate-500">{t(item.descKey)}</p>
-                      </div>
+                    <div key={i} className="text-center">
+                      <Icon className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
+                      <div className="text-2xl font-extrabold text-slate-900">{stat.value}</div>
+                      <div className="text-xs text-slate-500">{t(stat.labelKey)}</div>
                     </div>
                   )
                 })}
               </div>
             </AnimatedSection>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ========== FEATURES SECTION ========== */}
-      <section id="features" className="py-24 sm:py-32 bg-gradient-to-b from-slate-50 to-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimatedSection>
-            <div className="max-w-3xl mx-auto text-center mb-20">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
-                <Zap className="w-4 h-4" />
-                {t('landing.features.badge')}
-              </span>
-              <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                {t('landing.features.title', { highlight: t('landing.features.titleHighlight') })}
-              </h2>
-              <p className="text-xl text-slate-600 leading-relaxed">
-                {t('landing.features.subtitle')}
-              </p>
-            </div>
-          </AnimatedSection>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {FEATURE_KEYS.map((feature, i) => {
-              const Icon = feature.icon
-              const colorMap = {
-                emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-600', border: 'hover:border-emerald-200' },
-                blue: { bg: 'bg-blue-50', icon: 'text-blue-600', border: 'hover:border-blue-200' },
-                violet: { bg: 'bg-violet-50', icon: 'text-violet-600', border: 'hover:border-violet-200' },
-                amber: { bg: 'bg-amber-50', icon: 'text-amber-600', border: 'hover:border-amber-200' },
-                rose: { bg: 'bg-rose-50', icon: 'text-rose-600', border: 'hover:border-rose-200' },
-                cyan: { bg: 'bg-cyan-50', icon: 'text-cyan-600', border: 'hover:border-cyan-200' },
-              }
-              const colors = colorMap[feature.color]
-
-              return (
-                <AnimatedSection key={i} delay={i * 100}>
-                  <div className={`group relative bg-white rounded-2xl p-8 border border-slate-200 ${colors.border} transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full`}>
-                    <div className={`w-14 h-14 ${colors.bg} rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110`}>
-                      <Icon className={`w-7 h-7 ${colors.icon}`} />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-3">{t(`landing.features.${feature.key}Title`)}</h3>
-                    <p className="text-slate-500 leading-relaxed">{t(`landing.features.${feature.key}Desc`)}</p>
+        {/* ========== REGULATION (compact) ========== */}
+        <section id="regulation" className="py-16 sm:py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AnimatedSection>
+              <div className="flex flex-col md:flex-row gap-10 items-center">
+                <div className="flex-1">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 bg-red-50 text-red-600 text-xs font-semibold rounded-full mb-4">
+                    <AlertTriangle className="w-3.5 h-3.5" />{t('landing.regulation.badge')}
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">
+                    {t('landing.regulation.title', { highlight: t('landing.regulation.titleHighlight') })}
+                  </h2>
+                  <p className="text-slate-600 mb-6">{t('landing.regulation.intro')}</p>
+                  <div className="space-y-3">
+                    {[
+                      { icon: BookOpen, titleKey: 'landing.regulationBullets.csrdTitle', descKey: 'landing.regulationBullets.csrdDesc' },
+                      { icon: FileText, titleKey: 'landing.regulationBullets.greenClaimsTitle', descKey: 'landing.regulationBullets.greenClaimsDesc' },
+                      { icon: Scale, titleKey: 'landing.regulationBullets.penaltiesTitle', descKey: 'landing.regulationBullets.penaltiesDesc' },
+                    ].map((item, i) => {
+                      const Icon = item.icon
+                      return (
+                        <div key={i} className="flex gap-3 p-3 rounded-lg bg-slate-50">
+                          <Icon className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                          <div>
+                            <h4 className="font-semibold text-slate-900 text-sm">{t(item.titleKey)}</h4>
+                            <p className="text-xs text-slate-500">{t(item.descKey)}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
-                </AnimatedSection>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========== HOW IT WORKS ========== */}
-      <section id="how-it-works" className="py-24 sm:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimatedSection>
-            <div className="max-w-3xl mx-auto text-center mb-20">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
-                <Cpu className="w-4 h-4" />
-                {t('landing.howItWorks.badge')}
-              </span>
-              <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                {t('landing.howItWorks.title', { highlight: t('landing.howItWorks.titleHighlight') })}
-              </h2>
-              <p className="text-xl text-slate-600 leading-relaxed">
-                {t('landing.howItWorks.subtitle')}
-              </p>
-            </div>
-          </AnimatedSection>
-
-          <div className="grid md:grid-cols-3 gap-8 relative">
-            {/* Connecting line */}
-            <div className="hidden md:block absolute top-24 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-emerald-200 via-emerald-400 to-emerald-200" />
-
-            {STEP_KEYS.map((step, i) => {
-              const Icon = step.icon
-              return (
-                <AnimatedSection key={i} delay={i * 150}>
-                  <div className="relative text-center group">
-                    {/* Step icon */}
-                    <div className="relative z-10 mx-auto w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-8 shadow-xl shadow-emerald-500/25 group-hover:shadow-emerald-500/40 transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1">
-                      <Icon className="w-9 h-9 text-white" />
-                    </div>
-                    {/* Step number */}
-                    <div className="absolute -top-2 -right-2 md:right-auto md:left-1/2 md:translate-x-6 w-8 h-8 bg-slate-900 text-white text-sm font-bold rounded-full flex items-center justify-center z-20">
-                      {step.step}
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-3">{t(`landing.howItWorks.${step.key}`)}</h3>
-                    <p className="text-slate-500 leading-relaxed max-w-xs mx-auto">{t(`landing.howItWorks.${step.key}Desc`)}</p>
+                </div>
+                <div className="flex-1 relative rounded-2xl overflow-hidden shadow-xl">
+                  <img src={UNSPLASH.compliance} alt="EU compliance" className="w-full h-72 object-cover" />
+                  <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-slate-900/90 to-transparent">
+                    <p className="text-sm text-white font-medium">{t('landing.regulationExample.label')}</p>
+                    <p className="text-xs text-slate-200 mt-1">{t('landing.regulationExample.claim')} — {t('landing.regulationExample.issue')}</p>
                   </div>
-                </AnimatedSection>
-              )
-            })}
+                </div>
+              </div>
+            </AnimatedSection>
           </div>
+        </section>
 
-          <div className="mt-12 text-center">
-            <h3 className="text-2xl font-extrabold text-slate-900">
-              {t('landing.howItWorks.readyCta')}
-            </h3>
-            <p className="text-slate-600 mt-2 max-w-2xl mx-auto">
-              {t('landing.howItWorks.readyDesc')}
-            </p>
-            <div className="mt-6 flex items-center justify-center">
-              <Link
-                to={primaryCta}
-                className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-400/40"
-              >
+        {/* ========== FEATURES (4 cards) ========== */}
+        <section id="features" className="py-16 sm:py-20 bg-slate-50">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AnimatedSection>
+              <div className="text-center mb-12">
+                <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-4">{t('landing.features.badge')}</span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                  {t('landing.features.title', { highlight: t('landing.features.titleHighlight') })}
+                </h2>
+                <p className="text-slate-600 max-w-2xl mx-auto">{t('landing.features.subtitle')}</p>
+              </div>
+            </AnimatedSection>
+            <div className="grid md:grid-cols-2 gap-6">
+              {FEATURE_KEYS.map((feature, i) => {
+                const Icon = feature.icon
+                const colorMap = { emerald: 'bg-emerald-50 text-emerald-600', blue: 'bg-blue-50 text-blue-600', violet: 'bg-violet-50 text-violet-600', amber: 'bg-amber-50 text-amber-600' }
+                return (
+                  <AnimatedSection key={i} delay={i * 80}>
+                    <div className="bg-white rounded-2xl p-6 border border-slate-200 hover:border-emerald-200 hover:shadow-lg transition-all">
+                      <div className={`w-12 h-12 ${colorMap[feature.color]} rounded-xl flex items-center justify-center mb-4`}>
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900 mb-2">{t(`landing.features.${feature.key}Title`)}</h3>
+                      <p className="text-slate-500 text-sm">{t(`landing.features.${feature.key}Desc`)}</p>
+                    </div>
+                  </AnimatedSection>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ========== HOW IT WORKS ========== */}
+        <section id="how-it-works" className="py-16 sm:py-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AnimatedSection>
+              <div className="text-center mb-12">
+                <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-4">{t('landing.howItWorks.badge')}</span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                  {t('landing.howItWorks.title', { highlight: t('landing.howItWorks.titleHighlight') })}
+                </h2>
+                <p className="text-slate-600">{t('landing.howItWorks.subtitle')}</p>
+              </div>
+            </AnimatedSection>
+            <div className="grid md:grid-cols-3 gap-8 relative">
+              <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-emerald-200 via-emerald-400 to-emerald-200" />
+              {STEP_KEYS.map((step, i) => {
+                const Icon = step.icon
+                return (
+                  <AnimatedSection key={i} delay={i * 100}>
+                    <div className="relative text-center">
+                      <div className="relative z-10 mx-auto w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg">
+                        <Icon className="w-8 h-8 text-white" />
+                      </div>
+                      <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-6 bg-slate-900 text-white text-xs font-bold rounded-full flex items-center justify-center">{step.step}</div>
+                      <h3 className="font-bold text-slate-900 mb-2">{t(`landing.howItWorks.${step.key}`)}</h3>
+                      <p className="text-sm text-slate-500">{t(`landing.howItWorks.${step.key}Desc`)}</p>
+                    </div>
+                  </AnimatedSection>
+                )
+              })}
+            </div>
+            <div className="mt-10 text-center">
+              <Link to={primaryCta} className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition-all">
                 {primaryCtaLabel}
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="w-5 h-5" />
               </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ========== PRICING ========== */}
-      <section id="pricing" className="py-24 sm:py-32 bg-gradient-to-b from-slate-50 to-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimatedSection>
-            <div className="max-w-3xl mx-auto text-center mb-16">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
-                <CreditCard className="w-4 h-4" />
-                {t('landing.pricing.badge')}
-              </span>
-              <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                {t('landing.pricing.title', { highlight: t('landing.pricing.titleHighlight') })}
-              </h2>
-              <p className="text-xl text-slate-600 leading-relaxed">
-                {t('landing.pricing.subtitle')}
-              </p>
-            </div>
-          </AnimatedSection>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4">
-            {/* Free */}
-            <AnimatedSection delay={0}>
-              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-slate-200 p-6 lg:p-6 hover:border-emerald-200 hover:shadow-xl transition-all duration-300">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-slate-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.free')}</h3>
-                </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">€0</p>
-                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
-                <ul className="space-y-3 mb-6 flex-1">
-                  {['free1', 'free2', 'free3', 'free4'].map((k) => (
-                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      {t(`landing.pricingFeatures.${k}`)}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to={isAuthenticated ? '/upload' : '/signup'}
-                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
-                >
-                  {t('landing.pricing.getStarted')}
-                </Link>
-              </div>
-            </AnimatedSection>
-
-            {/* Pro */}
-            <AnimatedSection delay={100}>
-              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-emerald-200 p-6 lg:p-6 shadow-lg hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
-                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">{t('landing.pricing.popular')}</div>
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                    <Zap className="w-5 h-5 text-emerald-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.pro')}</h3>
-                </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">€20</p>
-                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
-                <ul className="space-y-3 mb-6 flex-1">
-                  {['pro1', 'pro2', 'pro3', 'pro4', 'pro5'].map((k) => (
-                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      {t(`landing.pricingFeatures.${k}`)}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/contact?plan=Pro"
-                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
-                >
-                  {t('landing.pricing.startPro')}
-                </Link>
-              </div>
-            </AnimatedSection>
-
-            {/* Business */}
-            <AnimatedSection delay={200}>
-              <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-slate-200 p-6 lg:p-6 hover:border-emerald-200 hover:shadow-xl transition-all duration-300">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
-                    <Building className="w-5 h-5 text-violet-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.business')}</h3>
-                </div>
-                <p className="text-3xl font-extrabold text-slate-900 mb-1">€50</p>
-                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
-                <ul className="space-y-3 mb-6 flex-1">
-                  {['business1', 'business2', 'business3', 'business4', 'business5'].map((k) => (
-                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      {t(`landing.pricingFeatures.${k}`)}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/contact?plan=Business"
-                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors"
-                >
-                  {t('landing.pricing.startBusiness')}
-                </Link>
-              </div>
-            </AnimatedSection>
-
-            {/* Enterprise */}
-            <AnimatedSection delay={300}>
-              <div className="relative h-full flex flex-col bg-slate-900 rounded-2xl border-2 border-slate-700 p-6 lg:p-6 text-white hover:border-emerald-500/50 hover:shadow-2xl transition-all duration-300">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white">{t('landing.pricing.enterprise')}</h3>
-                </div>
-                <p className="text-3xl font-extrabold text-white mb-1">{t('landing.pricing.customPricing')}</p>
-                <p className="text-sm text-slate-400 mb-6">{t('landing.pricing.tailored')}</p>
-                <ul className="space-y-3 mb-6 flex-1">
-                  {['enterprise1', 'enterprise2', 'enterprise3', 'enterprise4', 'enterprise5'].map((k) => (
-                    <li key={k} className="flex items-center gap-2 text-sm text-slate-300">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      {t(`landing.pricingFeatures.${k}`)}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/contact?plan=Enterprise"
-                  className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors"
-                >
-                  {t('landing.pricing.startEnterprise')}
-                </Link>
-              </div>
-            </AnimatedSection>
-          </div>
-        </div>
-      </section>
-
-      {/* ========== TRUST & FAQ ========== */}
-      <section id="trust" className="py-24 sm:py-32 bg-gradient-to-b from-white to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
-              <Shield className="w-4 h-4" />
-              {t('landing.trust.badge')}
-            </span>
-            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-              {t('landing.trust.title')}
-            </h2>
-            <p className="text-xl text-slate-600 leading-relaxed">
-              {t('landing.trust.subtitle')}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6">
-            {[
-              { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
-              { icon: Eye, titleKey: 'landing.trustCards.evidenceTitle', descKey: 'landing.trustCards.evidenceDesc' },
-              { icon: FileText, titleKey: 'landing.trustCards.pdfTitle', descKey: 'landing.trustCards.pdfDesc' },
-              { icon: Headphones, titleKey: 'landing.trustCards.upgradeTitle', descKey: 'landing.trustCards.upgradeDesc' },
-            ].map((card, i) => {
-              const Icon = card.icon
-              return (
-                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-emerald-50 rounded-xl">
-                      <Icon className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-lg">{t(card.titleKey)}</h3>
-                      <p className="text-sm text-slate-600 mt-2">{t(card.descKey)}</p>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="mt-14 grid md:grid-cols-2 gap-6">
-            {[
-              { qKey: 'landing.faq.fileTypesQ', aKey: 'landing.faq.fileTypesA', icon: FileSearch },
-              { qKey: 'landing.faq.creditCardQ', aKey: 'landing.faq.creditCardA', icon: CreditCard },
-              { qKey: 'landing.faq.limitPopupQ', aKey: 'landing.faq.limitPopupA', icon: AlertTriangle },
-              { qKey: 'landing.faq.afterAuditQ', aKey: 'landing.faq.afterAuditA', icon: Sparkles },
-            ].map((item, i) => {
-              const Icon = item.icon
-              return (
-                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-emerald-50 rounded-xl">
-                      <Icon className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900">{t(item.qKey)}</h3>
-                      <p className="text-sm text-slate-600 mt-2">{t(item.aKey)}</p>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========== WHY SECTION ========== */}
-      <section className="py-24 sm:py-32 bg-gradient-to-b from-white to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+        {/* ========== PRICING ========== */}
+        <section id="pricing" className="py-16 sm:py-20 bg-slate-50">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <AnimatedSection>
-              <div className="relative">
-                <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-3xl blur-2xl" />
-                <img
-                  src={UNSPLASH.sustainability}
-                  alt="Green sustainable landscape"
-                  className="relative rounded-2xl shadow-2xl w-full h-auto object-cover"
-                />
-              </div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={200}>
-              <div className="space-y-8">
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full">
-                  <Shield className="w-4 h-4" />
-                  {t('landing.why.badge')}
-                </span>
-                <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  {t('landing.why.title')}
+              <div className="text-center mb-10">
+                <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-4">{t('landing.pricing.badge')}</span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-2">
+                  {t('landing.pricing.title', { highlight: t('landing.pricing.titleHighlight') })}
                 </h2>
-                <p className="text-lg text-slate-600 leading-relaxed">
-                  {t('landing.why.desc')}
-                </p>
-                <div className="space-y-4">
-                  {['bullet1', 'bullet2', 'bullet3', 'bullet4'].map((k, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center shrink-0 mt-0.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      </div>
-                      <span className="text-slate-700 font-medium">{t(`landing.why.${k}`)}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link
-                  to={primaryCta}
-                  className="group inline-flex items-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40"
-                >
-                  {primaryCtaLabel}
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                </Link>
+                <p className="text-slate-600">{t('landing.pricing.subtitle')}</p>
               </div>
             </AnimatedSection>
-          </div>
-        </div>
-      </section>
-
-      {/* ========== FINAL CTA ========== */}
-      <section className="relative py-24 sm:py-32 overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0">
-          <img
-            src={UNSPLASH.forest}
-            alt="Misty forest landscape"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/90 via-emerald-900/80 to-slate-900/90" />
-        </div>
-
-        {/* Content */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <AnimatedSection>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20 mb-8">
-              <Zap className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-medium text-emerald-200">{t('landing.finalCta.badge')}</span>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { name: 'free', price: '€0', keys: ['free1', 'free2', 'free3', 'free4'], icon: Sparkles, popular: false, dark: false },
+                { name: 'pro', price: '€20', keys: ['pro1', 'pro2', 'pro3', 'pro4', 'pro5'], icon: Zap, popular: true, dark: false },
+                { name: 'business', price: '€50', keys: ['business1', 'business2', 'business3', 'business4', 'business5'], icon: Building, popular: false, dark: false },
+                { name: 'enterprise', price: t('landing.pricing.customPricing'), keys: ['enterprise1', 'enterprise2', 'enterprise3', 'enterprise4', 'enterprise5'], icon: Shield, popular: false, dark: true },
+              ].map((plan, i) => {
+                const Icon = plan.icon
+                return (
+                  <AnimatedSection key={i} delay={i * 60}>
+                    <div className={`relative rounded-2xl p-5 h-full flex flex-col ${plan.dark ? 'bg-slate-900 text-white border-2 border-slate-700' : 'bg-white border-2 border-slate-200 hover:border-emerald-200'}`}>
+                      {plan.popular && <div className="absolute -top-2 right-4 px-2 py-0.5 bg-emerald-500 text-white text-xs font-bold rounded-full">{t('landing.pricing.popular')}</div>}
+                      <div className="flex items-center gap-2 mb-3">
+                        <Icon className={`w-5 h-5 ${plan.dark ? 'text-emerald-400' : 'text-emerald-600'}`} />
+                        <h3 className="font-bold">{t(`landing.pricing.${plan.name}`)}</h3>
+                      </div>
+                      <p className={`text-2xl font-extrabold mb-1 ${plan.dark ? 'text-white' : 'text-slate-900'}`}>{plan.price}</p>
+                      <p className={`text-xs mb-4 ${plan.dark ? 'text-slate-400' : 'text-slate-500'}`}>{t('landing.pricing.perMonth')}</p>
+                      <ul className="space-y-2 mb-6 flex-1">
+                        {plan.keys.map((k) => (
+                          <li key={k} className={`flex items-center gap-2 text-sm ${plan.dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                            <CheckCircle2 className={`w-4 h-4 shrink-0 ${plan.dark ? 'text-emerald-400' : 'text-emerald-500'}`} />
+                            {t(`landing.pricingFeatures.${k}`)}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        to={plan.name === 'free' ? primaryCta : `/contact?plan=${plan.name.charAt(0).toUpperCase() + plan.name.slice(1)}`}
+                        className={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${
+                          plan.dark ? 'bg-emerald-500 hover:bg-emerald-400 text-white' : plan.popular ? 'bg-emerald-500 hover:bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {plan.name === 'free' ? t('landing.pricing.getStarted') : t(`landing.pricing.start${plan.name.charAt(0).toUpperCase() + plan.name.slice(1)}`)}
+                      </Link>
+                    </div>
+                  </AnimatedSection>
+                )
+              })}
             </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-8">
+          </div>
+        </section>
+
+        {/* ========== FAQ + TRUST (merged) ========== */}
+        <section id="faq" className="py-16 sm:py-20">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AnimatedSection>
+              <div className="text-center mb-10">
+                <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-4">{t('landing.trust.badge')}</span>
+                <h2 className="text-3xl font-extrabold text-slate-900 mb-2">{t('landing.trust.title')}</h2>
+                <p className="text-slate-600 text-sm">{t('landing.trust.subtitle')}</p>
+              </div>
+            </AnimatedSection>
+            <div className="grid sm:grid-cols-2 gap-4 mb-10">
+              {[
+                { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
+                { icon: Eye, titleKey: 'landing.trustCards.evidenceTitle', descKey: 'landing.trustCards.evidenceDesc' },
+                { icon: FileText, titleKey: 'landing.trustCards.pdfTitle', descKey: 'landing.trustCards.pdfDesc' },
+                { icon: Headphones, titleKey: 'landing.trustCards.upgradeTitle', descKey: 'landing.trustCards.upgradeDesc' },
+              ].map((card, i) => {
+                const Icon = card.icon
+                return (
+                  <div key={i} className="flex gap-3 p-4 rounded-xl border border-slate-200 bg-white">
+                    <Icon className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-slate-900 text-sm">{t(card.titleKey)}</h4>
+                      <p className="text-xs text-slate-500 mt-1">{t(card.descKey)}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="space-y-3">
+              {[
+                { qKey: 'landing.faq.fileTypesQ', aKey: 'landing.faq.fileTypesA' },
+                { qKey: 'landing.faq.creditCardQ', aKey: 'landing.faq.creditCardA' },
+                { qKey: 'landing.faq.afterAuditQ', aKey: 'landing.faq.afterAuditA' },
+              ].map((item, i) => (
+                <div key={i} className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                  <h4 className="font-semibold text-slate-900 text-sm">{t(item.qKey)}</h4>
+                  <p className="text-sm text-slate-600 mt-2">{t(item.aKey)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ========== FINAL CTA + CONTACT ========== */}
+        <section id="contact" className="relative py-20 overflow-hidden">
+          <div className="absolute inset-0">
+            <img src={UNSPLASH.forest} alt="Forest" className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-900/92 via-emerald-900/85 to-slate-900/92" />
+          </div>
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
               {t('landing.finalCta.title', { highlight: t('landing.finalCta.titleHighlight') })}
             </h2>
-            <p className="text-xl text-slate-300 leading-relaxed mb-12 max-w-2xl mx-auto">
+            <p className="text-slate-300 mb-8 max-w-xl mx-auto">
               {isAuthenticated ? t('landing.finalCta.authenticated') : t('landing.finalCta.anonymous')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {isAuthenticated ? (
-                <Link
-                  to="/upload"
-                  className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
-                >
-                  {t('landing.uploadNewReport')}
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+              <Link to={primaryCta} className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl shadow-xl transition-all hover:-translate-y-0.5">
+                {isAuthenticated ? t('landing.uploadNewReport') : t('landing.finalCta.createAccount')}
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+              {!isAuthenticated && (
+                <Link to="/login" className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 transition-colors">
+                  {t('landing.finalCta.signIn')}
                 </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/signup"
-                    className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
-                  >
-                    {t('landing.finalCta.createAccount')}
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
-                  >
-                    {t('landing.finalCta.signIn')}
-                    <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </>
               )}
             </div>
-          </AnimatedSection>
-        </div>
-      </section>
-
-      {/* ========== CONTACT FORM ========== */}
-      <section className="py-20 sm:py-28 bg-gradient-to-b from-white to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center mb-10">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
-              <Mail className="w-4 h-4" />
-              {t('landing.contact.badge')}
-            </span>
-            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
-              {t('landing.contact.title')}
-            </h2>
-          </div>
-
-          <LandingContactForm />
-        </div>
-      </section>
-
-      {/* ========== FOOTER ========== */}
-      <footer className="bg-slate-900 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid md:grid-cols-3 gap-12">
-            {/* Brand */}
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="p-2 bg-emerald-500/10 rounded-xl">
-                  <Shield className="w-6 h-6 text-emerald-400" />
-                </div>
-                <span className="font-bold text-lg text-white">
-                  Veri<span className="text-emerald-400">Green</span>
-                </span>
-              </div>
-              <p className="text-slate-400 leading-relaxed max-w-md mb-6">
-                {t('landing.footer.tagline')}
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 rounded-lg">
-                  <Cpu className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs text-slate-400">{t('landing.footer.poweredBy')}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Navigation Links — session-aware */}
-            <div>
-              <h4 className="text-white font-semibold mb-4">{t('landing.footer.navigation')}</h4>
-              <ul className="space-y-3">
-                <li>
-                  <button onClick={() => scrollToSection('features')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    {t('nav.features')}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => scrollToSection('how-it-works')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    {t('nav.howItWorks')}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => scrollToSection('pricing')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    {t('nav.pricing')}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => scrollToSection('regulation')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    {t('landing.footer.regulation')}
-                  </button>
-                </li>
-                {isAuthenticated ? (
-                  <>
-                    <li>
-                      <Link to="/upload" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('nav.newAudit')}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/history" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('landing.auditHistory')}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/account" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('nav.account')}
-                      </Link>
-                    </li>
-                  </>
-                ) : (
-                  <>
-                    <li>
-                      <Link to="/login" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('common.signIn')}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/signup" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('nav.createAccount')}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/contact" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        {t('common.contactUs')}
-                      </Link>
-                    </li>
-                  </>
-                )}
-              </ul>
+            <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-8 text-left">
+              <h3 className="text-xl font-bold text-white mb-2">{t('landing.contact.title')}</h3>
+              <LandingContactForm />
             </div>
           </div>
+        </section>
 
-          <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-slate-500">
-              {t('landing.footer.copyright', { year: new Date().getFullYear() })}
-            </p>
+        {/* ========== FOOTER ========== */}
+        <footer className="bg-slate-900 border-t border-slate-800 py-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-emerald-400" />
+                <span className="font-bold text-white">Veri<span className="text-emerald-400">Green</span></span>
+              </div>
+              <p className="text-slate-400 text-sm text-center md:text-left max-w-md">{t('landing.footer.tagline')}</p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <button onClick={() => scrollToSection('features')} className="text-slate-400 hover:text-emerald-400 text-sm transition-colors">{t('nav.features')}</button>
+                <button onClick={() => scrollToSection('pricing')} className="text-slate-400 hover:text-emerald-400 text-sm transition-colors">{t('nav.pricing')}</button>
+                <Link to="/contact" className="text-slate-400 hover:text-emerald-400 text-sm transition-colors">{t('nav.contact')}</Link>
+                <Link to={primaryCta} className="text-emerald-400 hover:text-emerald-300 font-semibold text-sm">{primaryCtaLabel}</Link>
+              </div>
+            </div>
+            <div className="mt-8 pt-8 border-t border-slate-800 text-center">
+              <p className="text-sm text-slate-500">{t('landing.footer.copyright', { year: new Date().getFullYear() })}</p>
+            </div>
           </div>
-        </div>
-      </footer>
-    </main>
+        </footer>
+      </main>
     </>
   )
 }

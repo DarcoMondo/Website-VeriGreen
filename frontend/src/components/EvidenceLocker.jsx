@@ -65,14 +65,14 @@ export default function EvidenceLocker({ evidence }) {
             {newsArticles.map((article, idx) => (
               <div key={idx} className="p-4 bg-white rounded-lg border border-slate-200">
                 <h5 className="font-medium text-slate-800 mb-1">
-                  {article.title || 'Untitled Article'}
+                  {article.title || t('evidenceLocker.untitledArticle')}
                 </h5>
                 {article.description && (
                   <p className="text-sm text-slate-600 mb-2">{article.description}</p>
                 )}
                 <div className="flex items-center gap-4 text-xs text-slate-500">
                   {article.source?.name && (
-                    <span>Source: {article.source.name}</span>
+                    <span>{t('evidenceLocker.source')} {article.source.name}</span>
                   )}
                   {article.publishedAt && (
                     <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
@@ -85,7 +85,7 @@ export default function EvidenceLocker({ evidence }) {
                       className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      Read More
+                      {t('evidenceLocker.readMore')}
                     </a>
                   )}
                 </div>
@@ -100,7 +100,7 @@ export default function EvidenceLocker({ evidence }) {
         <div className="p-5 rounded-lg border-2 border-indigo-200 bg-indigo-50">
           <div className="flex items-center gap-2 mb-4">
             <Globe className="w-5 h-5 text-indigo-600" />
-            <h4 className="font-semibold text-slate-900">Wikipedia Summary</h4>
+            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.wikipediaSummary')}</h4>
           </div>
           <div className="p-4 bg-white rounded-lg border border-slate-200">
             {wikipedia.summary && (
@@ -114,7 +114,7 @@ export default function EvidenceLocker({ evidence }) {
                 className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-700 font-medium"
               >
                 <ExternalLink className="w-3 h-3" />
-                View Full Wikipedia Page
+                {t('evidenceLocker.viewFullWikipediaPage')}
               </a>
             )}
           </div>
@@ -126,25 +126,25 @@ export default function EvidenceLocker({ evidence }) {
         <div className="p-5 rounded-lg border-2 border-emerald-200 bg-emerald-50">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 className="w-5 h-5 text-emerald-600" />
-            <h4 className="font-semibold text-slate-900">Carbon Benchmark</h4>
+            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.carbonBenchmark')}</h4>
           </div>
           <div className="p-4 bg-white rounded-lg border border-slate-200">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <p className="text-xs font-medium text-slate-500 mb-1">Sector Average</p>
+                <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.sectorAverage')}</p>
                 <p className="text-lg font-bold text-slate-900">
                   {carbonBenchmark.sector_average} {carbonBenchmark.unit || 'tCO2e'}
                 </p>
               </div>
               {carbonBenchmark.industry && (
                 <div>
-                  <p className="text-xs font-medium text-slate-500 mb-1">Industry</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.industry')}</p>
                   <p className="text-sm text-slate-700">{carbonBenchmark.industry}</p>
                 </div>
               )}
               {carbonBenchmark.source && (
                 <div>
-                  <p className="text-xs font-medium text-slate-500 mb-1">Data Source</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.dataSource')}</p>
                   <p className="text-sm text-slate-700">{carbonBenchmark.source}</p>
                 </div>
               )}
@@ -158,6 +158,7 @@ export default function EvidenceLocker({ evidence }) {
 
 // Sub-component for legacy array-based evidence items
 function EvidenceItem({ item }) {
+  const { t } = useTranslation()
   const getVerdictIcon = (verdict) => {
     const verdictUpper = verdict?.toUpperCase()
     if (verdictUpper === 'POTENTIAL_INCONSISTENCY' || verdictUpper?.includes('INCONSISTENCY')) {
@@ -183,11 +184,11 @@ function EvidenceItem({ item }) {
   const formatVerdictLabel = (verdict) => {
     const verdictUpper = verdict?.toUpperCase()
     if (verdictUpper === 'POTENTIAL_INCONSISTENCY' || verdictUpper?.includes('INCONSISTENCY')) {
-      return 'POTENTIAL INCONSISTENCY'
+      return t('evidenceLocker.potentialInconsistency')
     } else if (verdictUpper === 'CONSISTENT_WITH' || verdictUpper?.includes('CONSISTENT')) {
-      return 'CONSISTENT WITH'
+      return t('evidenceLocker.consistentWith')
     } else {
-      return 'REQUIRES FURTHER REVIEW'
+      return t('evidenceLocker.requiresFurtherReview')
     }
   }
 
@@ -209,7 +210,7 @@ function EvidenceItem({ item }) {
               {formatVerdictLabel(item.verdict)}
             </span>
             <span className="text-xs text-slate-500">
-              Source: {item.source || 'Unknown'}
+              {t('evidenceLocker.source')} {item.source || t('evidenceLocker.unknown')}
             </span>
           </div>
         </div>
@@ -218,7 +219,7 @@ function EvidenceItem({ item }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 bg-white rounded-lg border border-slate-200">
           <h5 className="font-semibold text-slate-800 mb-2 text-sm">
-            Corporate Claim
+            {t('evidenceLocker.corporateClaim')}
           </h5>
           <p className="text-sm text-slate-700 italic">
             &ldquo;{item.corporateClaim || 'N/A'}&rdquo;
@@ -226,10 +227,10 @@ function EvidenceItem({ item }) {
         </div>
         <div className="p-4 bg-white rounded-lg border border-slate-200">
           <h5 className="font-semibold text-slate-800 mb-2 text-sm">
-            External Context Signal
+            {t('evidenceLocker.externalContextSignal')}
           </h5>
           <p className="text-sm text-slate-700 mb-2">
-            {item.externalFact || 'No external context data available'}
+            {item.externalFact || t('evidenceLocker.noExternalContextData')}
           </p>
           {item.sourceUrl && (
             <a
@@ -239,7 +240,7 @@ function EvidenceItem({ item }) {
               className="inline-flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium"
             >
               <ExternalLink className="w-3 h-3" />
-              View Source
+              {t('evidenceLocker.viewSource')}
             </a>
           )}
         </div>

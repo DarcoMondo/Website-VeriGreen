@@ -14,7 +14,7 @@ export default function RemediationItem({ item, index }) {
     setTimeout(() => setCopied(prev => ({ ...prev, [key]: false })), 2000)
   }
 
-  const issue = item.issue || item.title || 'Remediation Item'
+  const issue = item.issue || item.title || t('dashboard.remediationItem')
   const rationale = item.rationale || item.description || ''
   const currentText = item.currentText || ''
   const suggestedText = item.suggestedText || ''
@@ -87,12 +87,12 @@ export default function RemediationItem({ item, index }) {
                     className="text-[10px] text-slate-400 hover:text-slate-600 flex items-center gap-0.5 font-medium"
                   >
                     <Copy className="w-3 h-3" />
-                    {copied.current ? 'Copied!' : 'Copy'}
+                    {copied.current ? t('dashboard.copied') : t('dashboard.copy')}
                   </button>
                 )}
               </div>
               <p className="text-xs text-slate-700 leading-relaxed bg-white p-2.5 rounded-lg border border-red-100">
-                {currentText ? `"${currentText}"` : 'Section missing from the report.'}
+                {currentText ? `"${currentText}"` : t('dashboard.sectionMissing')}
               </p>
             </div>
 
@@ -109,12 +109,12 @@ export default function RemediationItem({ item, index }) {
                     className="text-[10px] text-slate-400 hover:text-slate-600 flex items-center gap-0.5 font-medium"
                   >
                     <Copy className="w-3 h-3" />
-                    {copied.suggested ? 'Copied!' : 'Copy'}
+                    {copied.suggested ? t('dashboard.copied') : t('dashboard.copy')}
                   </button>
                 )}
               </div>
               <p className="text-xs text-slate-700 leading-relaxed bg-white p-2.5 rounded-lg border border-emerald-100">
-                {suggestedText ? `"${suggestedText}"` : 'No suggested text available.'}
+                {suggestedText ? `"${suggestedText}"` : t('dashboard.noSuggestedText')}
               </p>
             </div>
           </div>

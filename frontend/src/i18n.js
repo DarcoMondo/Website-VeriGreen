@@ -23,4 +23,10 @@ i18n
     react: { useSuspense: false },
   })
 
+// Sync html lang attribute with current language
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = (lng || 'en').split('-')[0]
+})
+document.documentElement.lang = (i18n.language || 'en').split('-')[0]
+
 export default i18n
