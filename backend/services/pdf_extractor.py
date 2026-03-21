@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 
 # Demo: prime 25 pagine, solo testo (niente tabelle = velocissimo)
 MAX_TEXT_ONLY_PAGES = 25
-MAX_CHARS = 18_000
+MAX_CHARS = 25_000
 
 
 class PDFExtractor:

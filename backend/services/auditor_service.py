@@ -12,8 +12,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Caratteri PDF nel prompt (meno = più veloce)
-MAX_PDF_TEXT_FOR_PROMPT = 6_000
+# Caratteri PDF nel prompt
+MAX_PDF_TEXT_FOR_PROMPT = 8_000
 
 # Preferred model order – flash models (evitare 2.0-flash-lite, deprecato)
 PREFERRED_MODEL_KEYWORDS = [
@@ -201,15 +201,17 @@ Analyse this sustainability report and provide a comprehensive assessment. Consi
 1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
 2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
 3. Regulatory exposure level based on gaps and issues found
-4. Specific remediation items needed — for EACH remediation item you MUST include:
+4. Specific remediation items — CRITICAL: include at least 3-5 remediation items. For EACH:
    - "issue": what the problem is
-   - "rationale": why it's a problem (cite the relevant ESRS standard)
-   - "currentText": quote the ACTUAL problematic text from the PDF (or describe what is missing)
-   - "suggestedText": provide a concrete, CSRD-compliant replacement or addition text
+   - "rationale": why it's a problem (cite ESRS standard)
+   - "currentText": quote problematic text from the PDF
+   - "suggestedText": CSRD-compliant replacement
    - "priority": "high", "medium", or "low"
-   - "esrsStandard": which ESRS standard applies (e.g. "ESRS E1", "ESRS S1")
+   - "esrsStandard": e.g. "ESRS E1"
+   Fill csrdGaps with actual compliance status for each ESRS. Fill greenwashing.claims with specific claims found.
+   Do NOT return empty arrays for remediationPlan, csrdGaps issues, or greenwashing.claims.
 
-You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
+You MUST return a complete JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
 - 0.0 to 0.3 = low risk (few or minor issues)
 - 0.4 to 0.6 = medium risk (moderate issues)
 - 0.7 to 1.0 = high risk (severe or many issues)
@@ -231,28 +233,11 @@ Required JSON structure:
         try:
             logger.info(f"Sending request to Gemini ({self._model_name_used})…")
 
-            def _call_gemini(use_json_mime: bool):
-                try:
-                    if use_json_mime:
-                        from google.generativeai.types import GenerationConfig
-                        gc = GenerationConfig(
-                            temperature=0.2,
-                            max_output_tokens=2048,
-                            response_mime_type='application/json',
-                        )
-                        return self.model.generate_content(prompt, generation_config=gc)
-                except Exception as e:
-                    logger.warning(f"JSON mime mode failed, retrying plain: {e}")
-                return self.model.generate_content(
-                    prompt,
-                    generation_config={'temperature': 0.2, 'max_output_tokens': 2048},
-                )
-
-            try:
-                response = _call_gemini(use_json_mime=True)
-            except Exception as e:
-                logger.warning(f"Gemini first call failed: {e}, retry without JSON mime")
-                response = _call_gemini(use_json_mime=False)
+            # No response_mime_type=json — produce output più ricco (json_repair gestisce malformati)
+            response = self.model.generate_content(
+                prompt,
+                generation_config={'temperature': 0.3, 'max_output_tokens': 4096},
+            )
 
             if not response:
                 logger.error("Gemini API returned empty response")
