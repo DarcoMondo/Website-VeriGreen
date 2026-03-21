@@ -62,7 +62,7 @@ def allowed_file(filename):
 
 def get_or_create_user(user_sub):
     """Get user by sub, or create with default limits (Free: 3 docs, 3 scans/day)."""
-    user = User.query.get(user_sub)
+    user = User.query.filter_by(user_sub=user_sub).first()
     if not user:
         user = User(user_sub=user_sub, document_limit=3, scans_limit=3)
         db.session.add(user)
@@ -85,6 +85,17 @@ def count_audits_today(user_sub):
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "healthy"}), 200
+
+
+@app.route('/health/db', methods=['GET'])
+def health_db():
+    """Check database connectivity (no auth, for debugging)."""
+    try:
+        User.query.limit(1).first()
+        return jsonify({"status": "ok", "database": "connected"}), 200
+    except Exception as e:
+        logger.exception("health_db: %s", e)
+        return jsonify({"status": "error", "database": str(e)}), 500
 
 
 # ============================================================
@@ -149,8 +160,11 @@ def contact():
 def user_limits():
     """Return current user's document/scans limits and usage for today."""
     try:
-        user = get_or_create_user(request.user['sub'])
-        used_today = count_audits_today(request.user['sub'])
+        user_sub = request.user.get('sub')
+        if not user_sub:
+            return jsonify({"error": "User sub missing"}), 401
+        user = get_or_create_user(user_sub)
+        used_today = count_audits_today(user_sub)
         return jsonify({
             'documentLimit': user.document_limit,
             'scansLimit': user.scans_limit,
@@ -158,6 +172,8 @@ def user_limits():
             'scansUsedToday': used_today,
         }), 200
     except Exception as e:
+        db.session.rollback()
+        logger.exception("user_limits: %s", e)
         return jsonify({"error": str(e)}), 500
 
 
@@ -275,8 +291,11 @@ def upload_file():
 def list_audits():
     """List all audits for the current user, most recent first."""
     try:
+        user_sub = request.user.get('sub')
+        if not user_sub:
+            return jsonify({"error": "User sub missing"}), 401
         audits = Audit.query.filter_by(
-            user_sub=request.user['sub']
+            user_sub=user_sub
         ).order_by(Audit.created_at.desc()).all()
 
         summaries = []
@@ -300,6 +319,7 @@ def list_audits():
             "total": len(audits)
         }), 200
     except Exception as e:
+        db.session.rollback()
         logger.exception("list_audits error: %s", e)
         return jsonify({"error": str(e)}), 500
 
