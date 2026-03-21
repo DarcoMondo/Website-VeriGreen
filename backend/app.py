@@ -31,7 +31,15 @@ CORS(app, origins=[
     "http://127.0.0.1:5173",
     "https://verigreen.ddns.net",
     "http://verigreen.ddns.net",
-], allow_headers=["Content-Type", "Authorization"])
+], allow_headers=["Content-Type", "Authorization", "Accept"], supports_credentials=True)
+
+# OPTIONS preflight: rispondi subito con 204 (prima di require_auth)
+@app.before_request
+def handle_preflight():
+    if request.method == "OPTIONS":
+        r = app.make_default_options_response()
+        r.status_code = 204
+        return r
 
 UPLOAD_FOLDER = 'uploads'
 ALLOWED_EXTENSIONS = {'pdf'}

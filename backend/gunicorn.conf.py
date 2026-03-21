@@ -3,5 +3,7 @@
 
 def post_fork(server, worker):
     """Dispose DB engine so worker creates fresh connections after fork."""
+    from app import app
     from database import db
-    db.engine.dispose()
+    with app.app_context():
+        db.engine.dispose()
