@@ -3,6 +3,7 @@ import google.generativeai as genai
 import requests
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any
 from datetime import datetime, timezone
 
@@ -12,15 +13,15 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Caratteri PDF nel prompt (più contesto = analisi migliore)
-MAX_PDF_TEXT_FOR_PROMPT = 15_000
+# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
+MAX_PDF_TEXT_FOR_PROMPT = 12_000
 
-# Preferred model order – flash models (evitare 2.0-flash-lite, deprecato)
+# Preferred model order – flash/lite variants are faster and cheaper
+# gemini-2.5-flash-lite deprecato (404)
 PREFERRED_MODEL_KEYWORDS = [
     'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
     'gemini-flash-latest',
+    'gemini-flash-lite-latest',
     'gemini-1.5-flash',
     'gemini-2.5-pro',
     'gemini-1.5-pro',
@@ -220,57 +221,95 @@ Return ONLY the JSON object, no markdown code blocks, no explanations. Start wit
 
 Required JSON structure:
 {{
-  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.5, "level": "medium", "summary": "Brief summary"}},
-  "greenwashing": {{"greenwashingRiskSignalsDetected": false, "vagueTerms": [], "claims": []}},
-  "csrdGaps": {{"esrs1": {{"compliant": true, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": true, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
-  "remediationPlan": [{{"issue": "...", "rationale": "...", "currentText": "...", "suggestedText": "...", "priority": "high", "esrsStandard": "ESRS 1"}}],
-  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
-}}"""
+  "regulatoryExposureIndicator": {{
+    "confidenceIndicator": 0.65,
+    "level": "medium",
+    "summary": "Brief explanation of risk level"
+  }},
+  "greenwashing": {{
+    "greenwashingRiskSignalsDetected": true,
+    "vagueTerms": ["sustainable", "eco-friendly"],
+    "claims": [
+      {{
+        "claim": "We are committed to sustainability",
+        "issue": "Vague statement without specific metrics",
+        "severity": "medium"
+      }}
+    ]
+  }},
+  "csrdGaps": {{
+    "esrs1": {{"compliant": false, "issues": ["Missing materiality assessment"]}},
+    "esrs2": {{"compliant": true, "issues": []}},
+    "e1": {{"compliant": false, "issues": ["Incomplete climate risk disclosure"]}},
+    "e2": {{"compliant": true, "issues": []}},
+    "e3": {{"compliant": true, "issues": []}},
+    "e4": {{"compliant": true, "issues": []}},
+    "e5": {{"compliant": true, "issues": []}},
+    "s1": {{"compliant": true, "issues": []}},
+    "s2": {{"compliant": true, "issues": []}},
+    "s3": {{"compliant": true, "issues": []}},
+    "s4": {{"compliant": true, "issues": []}},
+    "g1": {{"compliant": true, "issues": []}}
+  }},
+  "remediationPlan": [
+    {{
+      "issue": "Missing materiality assessment",
+      "rationale": "ESRS 1 requires a comprehensive double materiality assessment.",
+      "currentText": "We are committed to sustainable development across our operations.",
+      "suggestedText": "We have conducted a double materiality assessment identifying climate change, water use, and workforce safety as material topics.",
+      "priority": "high",
+      "esrsStandard": "ESRS 1"
+    }}
+  ],
+  "evidenceLocker": {{
+    "newsArticles": [],
+    "wikipedia": {{}},
+    "carbonBenchmark": {{}}
+  }}
+}}
+
+Remember: Calculate confidenceIndicator dynamically based on the actual content you analyse. Different PDFs should produce different scores."""
 
         response_text = ""
         try:
             logger.info(f"Sending request to Gemini ({self._model_name_used})…")
 
-            # No response_mime_type=json — produce output più ricco (json_repair gestisce malformati)
-            response = self.model.generate_content(
-                prompt,
-                generation_config={'temperature': 0.2, 'max_output_tokens': 4096},
-            )
+            # Build generation config (fewer tokens = faster)
+            gen_kwargs = {}
+            try:
+                gen_kwargs['generation_config'] = {
+                    'temperature': 0.2,
+                    'max_output_tokens': 4096,
+                }
+            except Exception:
+                pass
+
+            response = self.model.generate_content(prompt, **gen_kwargs)
 
             if not response:
                 logger.error("Gemini API returned empty response")
                 return self._get_fallback_analysis(company_name, turnover)
 
-            # Extract text (response.text può lanciare se bloccato / senza parti)
-            response_text = ""
-            try:
-                if hasattr(response, 'text') and response.text:
-                    response_text = response.text.strip()
-            except (ValueError, AttributeError) as ve:
-                logger.warning(f"response.text not available: {ve}")
-
-            if not response_text and hasattr(response, 'candidates') and response.candidates:
+            # Extract text from response
+            if hasattr(response, 'text'):
+                response_text = response.text.strip()
+            elif hasattr(response, 'candidates') and response.candidates:
                 candidate = response.candidates[0]
-                if getattr(candidate, 'finish_reason', None):
-                    logger.info(f"Gemini finish_reason: {candidate.finish_reason}")
-                if hasattr(candidate, 'content') and candidate.content and hasattr(candidate.content, 'parts'):
-                    parts = candidate.content.parts or []
+                if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
                     response_text = ''.join(
-                        getattr(p, 'text', '') or '' for p in parts
+                        part.text for part in candidate.content.parts if hasattr(part, 'text')
                     ).strip()
-                if not response_text and hasattr(candidate, 'text'):
-                    try:
-                        response_text = (candidate.text or '').strip()
-                    except Exception:
-                        pass
+                elif hasattr(candidate, 'text'):
+                    response_text = candidate.text.strip()
+            else:
+                logger.error(f"Unexpected response format: {type(response)}")
+                return self._get_fallback_analysis(company_name, turnover)
 
             if not response_text:
                 logger.error("Gemini returned empty text")
-                if hasattr(response, 'prompt_feedback') and response.prompt_feedback:
+                # Check for safety blocking
+                if hasattr(response, 'prompt_feedback'):
                     logger.error(f"Prompt feedback: {response.prompt_feedback}")
-                if hasattr(response, 'candidates') and response.candidates:
-                    c0 = response.candidates[0]
-                    logger.error(f"Candidate finish_reason={getattr(c0, 'finish_reason', None)} safety={getattr(c0, 'safety_ratings', None)}")
                 return self._get_fallback_analysis(company_name, turnover)
 
             logger.info(f"Received Gemini response ({len(response_text)} chars)")
@@ -316,14 +355,12 @@ Required JSON structure:
                 else:
                     result['regulatoryExposureIndicator']['confidenceIndicator'] = max(0.0, min(1.0, float(ci)))
 
+            # Inject real external data into evidenceLocker
             result['evidenceLocker'] = {
                 "newsArticles": external_data.get('news_articles', []),
                 "wikipedia": external_data.get('wikipedia', {}),
                 "carbonBenchmark": external_data.get('carbon_benchmark', {}),
             }
-
-            # Se output vuoto, arricchisci con insight generici
-            result = self._ensure_minimal_insights(result, language)
 
             logger.info(
                 f"Analysis done. Confidence: "
@@ -339,39 +376,9 @@ Required JSON structure:
             logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
             return self._get_fallback_analysis(company_name, turnover)
 
-    def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        """Se remediation o greenwashing vuoti, aggiungi insight generici. Sempre mostrare dati utili."""
-        is_it = language == 'it'
-        rp = result.get('remediationPlan') or []
-        if len(rp) < 3:
-            defaults = [
-                {"issue": "Materiality assessment incomplete" if not is_it else "Valutazione di materialità incompleta",
-                 "rationale": "ESRS 1 requires double materiality", "currentText": "—", "suggestedText": "Conduct and disclose double materiality assessment", "priority": "high", "esrsStandard": "ESRS 1"},
-                {"issue": "Climate disclosure gaps" if not is_it else "Lacune disclosure clima",
-                 "rationale": "ESRS E1 requires climate metrics", "currentText": "—", "suggestedText": "Add scope 1/2/3 emissions and transition plan", "priority": "high", "esrsStandard": "ESRS E1"},
-                {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni generiche",
-                 "rationale": "Green Claims Directive requires substantiation", "currentText": "—", "suggestedText": "Replace with specific, quantified claims", "priority": "medium", "esrsStandard": "ESRS 2"},
-                {"issue": "Governance structure" if not is_it else "Struttura di governance",
-                 "rationale": "ESRS 2 requires governance disclosure", "currentText": "—", "suggestedText": "Disclose sustainability governance and oversight", "priority": "medium", "esrsStandard": "ESRS 2"},
-            ]
-            result['remediationPlan'] = rp + defaults[:4 - len(rp)]
-
-        gw = result.get('greenwashing') or {}
-        vague_terms = gw.get('vagueTerms') or []
-        claims = gw.get('claims') or []
-        # Se nessun dato greenwashing utile, aggiungi defaults
-        if not vague_terms and not claims:
-            result['greenwashing'] = {
-                **gw,
-                "greenwashingRiskSignalsDetected": True,
-                "vagueTerms": ["sustainable", "eco-friendly", "green"],
-                "claims": [{"claim": "Generic sustainability commitments", "issue": "Lack specific metrics", "severity": "medium"}],
-            }
-        elif not gw.get('greenwashingRiskSignalsDetected') and (vague_terms or claims):
-            # Ha dati ma flag false: imposta true per mostrare i segnali
-            result['greenwashing'] = {**gw, "greenwashingRiskSignalsDetected": True}
-        return result
-
+    # ------------------------------------------------------------------
+    # Fallback
+    # ------------------------------------------------------------------
     def _get_fallback_analysis(self, company_name: str, turnover: float) -> Dict[str, Any]:
         return {
             "regulatoryExposureIndicator": {
@@ -408,8 +415,31 @@ Required JSON structure:
                     **self._get_fallback_analysis(company_name, turnover),
                 }
 
-            # Skip external data (news, wiki, carbon) — saves ~15-25s, analysis still complete
+            # Collect external data in parallel (saves ~10–20s)
+            logger.info("Fetching external data (parallel)…")
             external_data = {"news_articles": [], "wikipedia": {}, "carbon_benchmark": {}}
+            try:
+                with ThreadPoolExecutor(max_workers=3) as executor:
+                    futures = {
+                        executor.submit(self.fetch_news_articles, company_name): "news_articles",
+                        executor.submit(self.fetch_wikipedia_info, company_name): "wikipedia",
+                        executor.submit(self.fetch_carbon_benchmark, industry): "carbon_benchmark",
+                    }
+                    for future in as_completed(futures, timeout=12):
+                        key = futures[future]
+                        try:
+                            val = future.result()
+                            if key == "news_articles":
+                                external_data["news_articles"] = val or []
+                            elif key == "wikipedia":
+                                external_data["wikipedia"] = val if isinstance(val, dict) else {}
+                            else:
+                                external_data["carbon_benchmark"] = val if isinstance(val, dict) else {}
+                        except Exception as e:
+                            logger.warning(f"External {key} failed: {e}")
+                logger.info("External data collected")
+            except Exception as e:
+                logger.warning(f"Error fetching external data: {e}")
 
             # Run AI analysis
             if not self.model:

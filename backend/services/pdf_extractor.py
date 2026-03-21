@@ -4,17 +4,23 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# First N pages: text + tables. Rest: text only.
-MAX_FULL_PAGES = 5
-# Max pages to process
-MAX_TEXT_ONLY_PAGES = 20
-# Max chars (prompt uses 15k)
-MAX_CHARS = 25_000
+# Max pages for full extraction (text + tables) — fewer = faster
+MAX_FULL_PAGES = 12
+# Max pages for text-only extraction (skip expensive table parsing)
+MAX_TEXT_ONLY_PAGES = 25
+# Max total characters to extract (prompt uses ~12k)
+MAX_CHARS = 35_000
 
 
 class PDFExtractor:
     def extract_text(self, filepath):
-        """Extract text from PDF. Text + tables on first pages for quality."""
+        """Extract text from PDF file using pdfplumber.
+
+        Optimised for large reports:
+        - First 20 pages: full text + table extraction
+        - Pages 21-40: text only (tables are expensive)
+        - Pages 41+: skipped (prompt only uses a subset anyway)
+        """
         try:
             if not os.path.exists(filepath):
                 logger.error(f"File not found: {filepath}")
