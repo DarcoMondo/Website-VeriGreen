@@ -14,17 +14,29 @@ const STEP_KEYS = [
 
 const TIP_KEYS = ['scanning.tips.0', 'scanning.tips.1', 'scanning.tips.2', 'scanning.tips.3', 'scanning.tips.4', 'scanning.tips.5', 'scanning.tips.6']
 
+// Progress curve: reaches ~85% in ~70s, never stalls
+function timeBasedProgress(elapsedSeconds) {
+  return Math.min(90, 5 + 85 * (1 - Math.exp(-elapsedSeconds / 35)))
+}
+
 export default function ScanningPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { setAuditData, companyInfo, uploadData } = useAuditContext()
-  const [currentStep, setCurrentStep] = useState(0)
-  const [completedSteps, setCompletedSteps] = useState([])
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [error, setError] = useState('')
-  const [progressPercent, setProgressPercent] = useState(0)
   const [statusMessage, setStatusMessage] = useState('')
   const [currentTip, setCurrentTip] = useState(0)
   const [isComplete, setIsComplete] = useState(false)
+  const [startTime, setStartTime] = useState(null)
+
+  const progressPercent = isComplete ? 100 : Math.round(timeBasedProgress(elapsedSeconds))
+  const currentStep = Math.min(STEP_KEYS.length - 1, Math.floor((progressPercent / 90) * STEP_KEYS.length))
+  const completedSteps = Array.from({ length: currentStep }, (_, i) => i)
+  const estimatedRemaining = Math.max(0, 60 - elapsedSeconds)
+
+  // Format M:SS
+  const formatTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   // Rotate tips
   useEffect(() => {
@@ -34,6 +46,22 @@ export default function ScanningPage() {
     return () => clearInterval(tipTimer)
   }, [])
 
+  // Elapsed time ticker
+  useEffect(() => {
+    if (!startTime || isComplete || error) return
+    const timer = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startTime) / 1000))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [startTime, isComplete, error])
+
+  // Sync status message with current step
+  useEffect(() => {
+    if (!isComplete && !error && elapsedSeconds > 0) {
+      setStatusMessage(t(STEP_KEYS[currentStep].labelKey))
+    }
+  }, [currentStep, isComplete, error, elapsedSeconds, t])
+
   useEffect(() => {
     if (!uploadData) {
       navigate('/upload')
@@ -41,24 +69,12 @@ export default function ScanningPage() {
     }
     let cancelled = false
     setStatusMessage(t('scanning.preparing'))
+    setStartTime(Date.now())
 
     const performAudit = async () => {
-      setProgressPercent(0)
       setStatusMessage(t('scanning.preparingWorkflow'))
       try {
         const apiPromise = api.post('/api/upload', uploadData)
-
-        const animate = async () => {
-          for (let i = 0; i < STEP_KEYS.length; i++) {
-            if (cancelled) return
-            setCurrentStep(i)
-            setCompletedSteps(prev => [...prev, i])
-            setStatusMessage(t(STEP_KEYS[i].labelKey))
-            setProgressPercent(Math.round(((i + 1) / STEP_KEYS.length) * 90))
-            await new Promise(r => setTimeout(r, 400))
-          }
-        }
-        animate()
 
         if (cancelled) return
         const response = await apiPromise
@@ -73,7 +89,6 @@ export default function ScanningPage() {
             }
           }
           setAuditData(response.data)
-          setProgressPercent(100)
           setStatusMessage(t('scanning.complete'))
           setIsComplete(true)
           await new Promise(r => setTimeout(r, 700))
@@ -180,7 +195,7 @@ export default function ScanningPage() {
                   style={{ width: `${Math.min(progressPercent, 100)}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-500">
                 <span className="flex items-center gap-1.5">
                   {isComplete ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -189,11 +204,23 @@ export default function ScanningPage() {
                   )}
                   {statusMessage}
                 </span>
-                <span className="font-medium">
-                  {isComplete
-                    ? `${STEP_KEYS.length}/${STEP_KEYS.length}`
-                    : t('scanning.step', { current: Math.min(currentStep + 1, STEP_KEYS.length), total: STEP_KEYS.length })}
-                </span>
+                <div className="flex items-center gap-4">
+                  {!isComplete && (
+                    <>
+                      <span>{t('scanning.elapsed', { time: formatTime(elapsedSeconds) })}</span>
+                      <span className="font-medium">
+                        {estimatedRemaining > 5
+                          ? t('scanning.estimatedRemaining', { count: estimatedRemaining })
+                          : t('scanning.takingLonger')}
+                      </span>
+                    </>
+                  )}
+                  <span className="font-medium">
+                    {isComplete
+                      ? `${STEP_KEYS.length}/${STEP_KEYS.length}`
+                      : t('scanning.step', { current: Math.min(currentStep + 1, STEP_KEYS.length), total: STEP_KEYS.length })}
+                  </span>
+                </div>
               </div>
             </div>
           )}

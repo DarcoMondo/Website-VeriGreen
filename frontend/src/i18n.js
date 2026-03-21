@@ -16,7 +16,7 @@ i18n
     supportedLngs: ['en', 'it'],
     interpolation: { escapeValue: false },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage'],
       lookupLocalStorage: 'verigreen_lang',
     },

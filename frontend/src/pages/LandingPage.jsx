@@ -5,7 +5,7 @@ import {
   FileSearch, Wrench, BarChart3, AlertTriangle,
   ArrowRight, Zap, ChevronDown, BookOpen, FileText,
   Scale, Leaf, CreditCard, Sparkles,
-  Building, Headphones, Eye
+  Building, TrendingUp, Eye
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
@@ -310,7 +310,6 @@ export default function LandingPage() {
                       <div className="relative z-10 mx-auto w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg">
                         <Icon className="w-8 h-8 text-white" />
                       </div>
-                      <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-6 bg-slate-900 text-white text-xs font-bold rounded-full flex items-center justify-center">{step.step}</div>
                       <h3 className="font-bold text-slate-900 mb-2">{t(`landing.howItWorks.${step.key}`)}</h3>
                       <p className="text-sm text-slate-500">{t(`landing.howItWorks.${step.key}Desc`)}</p>
                     </div>
@@ -396,7 +395,7 @@ export default function LandingPage() {
                 { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
                 { icon: Eye, titleKey: 'landing.trustCards.evidenceTitle', descKey: 'landing.trustCards.evidenceDesc' },
                 { icon: FileText, titleKey: 'landing.trustCards.pdfTitle', descKey: 'landing.trustCards.pdfDesc' },
-                { icon: Headphones, titleKey: 'landing.trustCards.upgradeTitle', descKey: 'landing.trustCards.upgradeDesc' },
+                { icon: TrendingUp, titleKey: 'landing.trustCards.upgradeTitle', descKey: 'landing.trustCards.upgradeDesc' },
               ].map((card, i) => {
                 const Icon = card.icon
                 return (
