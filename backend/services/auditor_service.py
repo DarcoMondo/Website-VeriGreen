@@ -12,8 +12,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt
-MAX_PDF_TEXT_FOR_PROMPT = 10_000
+# Caratteri PDF nel prompt (bilanciato qualità/velocità)
+MAX_PDF_TEXT_FOR_PROMPT = 12_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 PREFERRED_MODEL_KEYWORDS = [
