@@ -185,35 +185,36 @@ class AuditorService:
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
-        prompt = f"""PURPOSE: Help companies rewrite sustainability reports for EU Green Claims + CSRD.
+        prompt = f"""Sei un auditor CSRD/Green Claims. Il tuo output va in un tool che mostra: BOX SINISTRA = testo sbagliato dal PDF (copia paro paro), BOX DESTRA = correzione per compliance.
 
-Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
+AZIENDA: {company_name} | Settore: {industry} | Fatturato: €{turnover:,.0f}
 
-=== DOCUMENT TEXT ===
+=== TESTO DEL REPORT (cerca qui le frasi da citare) ===
 {pdf_section}
 {wiki_section}
 {news_summary}
-=== END ===
+=== FINE TESTO ===
 
-CRITICAL — remediationPlan: EVERY item MUST have:
-- currentText: EXACT sentence copied from document above (the wrong text)
-- suggestedText: CORRECTED version (how it should be written)
+REGOLE REMEDIATION (obbligatorie):
+- currentText = COPIA ESATTA di una frase dal testo sopra. Parola per parola. Deve esistere nel testo.
+- suggestedText = come riscriverla per essere compliant (metriche, evidenze, ESRS).
+- Ogni currentText DEVE essere una stringa che trovi nel testo del report. Cerca "sostenibile", "impegnati", "eco-friendly", "committed to", "we aim", ecc.
 
-Example: currentText: "We are committed to sustainable growth" / suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020. 65% renewable energy. See Appendix 3."
+ESEMPIO: Se nel testo c'è "Siamo impegnati a ridurre la nostra impronta ambientale", allora:
+  currentText: "Siamo impegnati a ridurre la nostra impronta ambientale"
+  suggestedText: "Abbiamo ridotto le emissioni Scope 1+2 del 22% vs 2020 (da 45.000 a 35.100 tCO2e). Piano di transizione conforme TCFD. Vedi Allegato B."
 
-greenwashing.claims: claim=exact quote, issue=specific problem, severity.
-
-Produce 4-6 remediation items. currentText and suggestedText MUST NOT be empty. Quote real text from the document.
+Producere 4-6 remediation. NIENTE testo inventato. currentText = copia dal documento.
 
 {lang_instruction}
 
-Return ONLY valid JSON:
+Rispondi SOLO con JSON valido:
 {{
   "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "..."}},
-  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": [{{"claim": "exact quote", "issue": "problem", "severity": "medium"}}]}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": []}},
   "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{}}, "e1": {{}}, "e2": {{}}, "e3": {{}}, "e4": {{}}, "e5": {{}}, "s1": {{}}, "s2": {{}}, "s3": {{}}, "s4": {{}}, "g1": {{}}}},
   "remediationPlan": [
-    {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2"}}
+    {{"issue": "titolo", "rationale": "perché", "currentText": "FRASE ESATTA DAL DOCUMENTO SOPRA", "suggestedText": "VERSIONE CORRETTA COMPLIANT", "priority": "high", "esrsStandard": "ESRS 2"}}
   ],
   "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
 }}"""
@@ -226,7 +227,7 @@ Return ONLY valid JSON:
             gen_kwargs = {}
             try:
                 gen_kwargs['generation_config'] = {
-                    'temperature': 0.1,
+                    'temperature': 0.15,
                     'max_output_tokens': 8192,
                 }
             except Exception:
@@ -335,25 +336,32 @@ Return ONLY valid JSON:
         is_it = language == 'it'
         rp = result.get('remediationPlan') or []
 
-        # Normalizza ogni item: chiavi snake_case, claim->currentText, riempi vuoti
+        # Normalizza remediation: currentText/suggestedText obbligatori
+        # Se greenwashing.claims ha citazioni reali, usale per arricchire remediation
+        gw_claims = (result.get('greenwashing') or {}).get('claims') or []
+        gw_quotes = [c.get('claim', '').strip() for c in gw_claims if c.get('claim') and len(str(c.get('claim', ''))) > 20]
+
         norm = []
-        for item in rp:
+        for idx, item in enumerate(rp):
             if not isinstance(item, dict):
                 continue
             i = dict(item)
-            i['currentText'] = i.get('currentText') or i.get('current_text') or i.get('claim') or ''
-            i['suggestedText'] = i.get('suggestedText') or i.get('suggested_text') or ''
-            # Se currentText/suggestedText vuoti ma abbiamo issue, usa placeholder utile
+            i['currentText'] = (i.get('currentText') or i.get('current_text') or i.get('claim') or '').strip()
+            i['suggestedText'] = (i.get('suggestedText') or i.get('suggested_text') or '').strip()
+            # Se currentText vuoto: prova a usare quote da greenwashing.claims (stesso ordine)
+            if not i['currentText'] and idx < len(gw_quotes):
+                i['currentText'] = gw_quotes[idx]
             if not i['currentText'] and i.get('issue'):
-                i['currentText'] = f"[Lacuna: {i['issue']}]" if is_it else f"[Gap: {i['issue']}]"
+                i['currentText'] = f"[Cercare nel report: {i['issue']}]" if is_it else f"[Search in report: {i['issue']}]"
             if not i['suggestedText'] and i.get('rationale'):
                 i['suggestedText'] = i['rationale']
             if not i['suggestedText']:
-                i['suggestedText'] = "Aggiungere disclosure specifica con metriche e riferimenti." if is_it else "Add specific disclosure with metrics and references."
+                i['suggestedText'] = "Aggiungere disclosure con metriche e riferimenti." if is_it else "Add disclosure with metrics and references."
             norm.append(i)
         result['remediationPlan'] = norm
 
-        if len(norm) < 3:
+        # Fallback solo se ZERO item da Gemini — altrimenti mostriamo ciò che ha restituito
+        if len(norm) == 0:
             defaults = [
                 {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni di sostenibilità vaghe",
                  "rationale": "Green Claims Directive requires substantiated claims.",
@@ -366,7 +374,7 @@ Return ONLY valid JSON:
                  "suggestedText": "Aggiungi Scope 3 per categoria (acquisti, viaggi) con metodologia." if is_it else "Add Scope 3 by category (purchases, travel) with methodology.",
                  "priority": "high", "esrsStandard": "ESRS E1"},
             ]
-            result['remediationPlan'] = norm + defaults[:3 - len(norm)]
+            result['remediationPlan'] = defaults
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
