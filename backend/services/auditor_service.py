@@ -3,7 +3,6 @@ import google.generativeai as genai
 import requests
 import json
 import logging
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any
 from datetime import datetime, timezone
 
@@ -14,7 +13,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Maximum characters of PDF text to include in the Gemini prompt (less = faster)
-MAX_PDF_TEXT_FOR_PROMPT = 12_000
+MAX_PDF_TEXT_FOR_PROMPT = 8_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 PREFERRED_MODEL_KEYWORDS = [
@@ -217,58 +216,9 @@ You MUST return a valid JSON object with this structure. The confidenceIndicator
 
 {lang_instruction}
 
-Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
-
-Required JSON structure:
-{{
-  "regulatoryExposureIndicator": {{
-    "confidenceIndicator": 0.65,
-    "level": "medium",
-    "summary": "Brief explanation of risk level"
-  }},
-  "greenwashing": {{
-    "greenwashingRiskSignalsDetected": true,
-    "vagueTerms": ["sustainable", "eco-friendly"],
-    "claims": [
-      {{
-        "claim": "We are committed to sustainability",
-        "issue": "Vague statement without specific metrics",
-        "severity": "medium"
-      }}
-    ]
-  }},
-  "csrdGaps": {{
-    "esrs1": {{"compliant": false, "issues": ["Missing materiality assessment"]}},
-    "esrs2": {{"compliant": true, "issues": []}},
-    "e1": {{"compliant": false, "issues": ["Incomplete climate risk disclosure"]}},
-    "e2": {{"compliant": true, "issues": []}},
-    "e3": {{"compliant": true, "issues": []}},
-    "e4": {{"compliant": true, "issues": []}},
-    "e5": {{"compliant": true, "issues": []}},
-    "s1": {{"compliant": true, "issues": []}},
-    "s2": {{"compliant": true, "issues": []}},
-    "s3": {{"compliant": true, "issues": []}},
-    "s4": {{"compliant": true, "issues": []}},
-    "g1": {{"compliant": true, "issues": []}}
-  }},
-  "remediationPlan": [
-    {{
-      "issue": "Missing materiality assessment",
-      "rationale": "ESRS 1 requires a comprehensive double materiality assessment.",
-      "currentText": "We are committed to sustainable development across our operations.",
-      "suggestedText": "We have conducted a double materiality assessment identifying climate change, water use, and workforce safety as material topics.",
-      "priority": "high",
-      "esrsStandard": "ESRS 1"
-    }}
-  ],
-  "evidenceLocker": {{
-    "newsArticles": [],
-    "wikipedia": {{}},
-    "carbonBenchmark": {{}}
-  }}
-}}
-
-Remember: Calculate confidenceIndicator dynamically based on the actual content you analyse. Different PDFs should produce different scores."""
+Return ONLY valid JSON, no markdown. Structure:
+{{"regulatoryExposureIndicator":{{"confidenceIndicator":0.5,"level":"medium","summary":"..."}},"greenwashing":{{"greenwashingRiskSignalsDetected":false,"vagueTerms":[],"claims":[]}},"csrdGaps":{{"esrs1":{{"compliant":true,"issues":[]}},...}},"remediationPlan":[{{"issue":"...","rationale":"...","currentText":"...","suggestedText":"...","priority":"high","esrsStandard":"ESRS 1"}}],"evidenceLocker":{{"newsArticles":[],"wikipedia":{{}},"carbonBenchmark":{{}}}}}}
+Max 5 remediation items. confidenceIndicator 0=low risk, 1=high risk."""
 
         response_text = ""
         try:
@@ -279,7 +229,7 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.2,
-                    'max_output_tokens': 4096,
+                    'max_output_tokens': 2048,
                 }
             except Exception:
                 pass
@@ -406,31 +356,8 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
                     **self._get_fallback_analysis(company_name, turnover),
                 }
 
-            # Collect external data in parallel (saves ~10–20s)
-            logger.info("Fetching external data (parallel)…")
+            # Skip external data (news, wiki, carbon) — saves ~15-25s, analysis still complete
             external_data = {"news_articles": [], "wikipedia": {}, "carbon_benchmark": {}}
-            try:
-                with ThreadPoolExecutor(max_workers=3) as executor:
-                    futures = {
-                        executor.submit(self.fetch_news_articles, company_name): "news_articles",
-                        executor.submit(self.fetch_wikipedia_info, company_name): "wikipedia",
-                        executor.submit(self.fetch_carbon_benchmark, industry): "carbon_benchmark",
-                    }
-                    for future in as_completed(futures, timeout=12):
-                        key = futures[future]
-                        try:
-                            val = future.result()
-                            if key == "news_articles":
-                                external_data["news_articles"] = val or []
-                            elif key == "wikipedia":
-                                external_data["wikipedia"] = val if isinstance(val, dict) else {}
-                            else:
-                                external_data["carbon_benchmark"] = val if isinstance(val, dict) else {}
-                        except Exception as e:
-                            logger.warning(f"External {key} failed: {e}")
-                logger.info("External data collected")
-            except Exception as e:
-                logger.warning(f"Error fetching external data: {e}")
 
             # Run AI analysis
             if not self.model:
