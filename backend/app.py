@@ -1,6 +1,5 @@
 import logging
 import os
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -231,17 +230,14 @@ def upload_file():
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
         file.save(filepath)
 
-        # PDF extraction e AuditorService init in parallelo (risparmio ~5–10s)
-        with ThreadPoolExecutor(max_workers=2) as ex:
-            pdf_future = ex.submit(PDFExtractor().extract_text, filepath)
-            auditor_future = ex.submit(AuditorService)
-            extracted_text, page_count = pdf_future.result()
-            auditor = auditor_future.result()
+        # AuditorService nel thread principale (Google SDK non è affidabile da worker thread)
+        pdf_extractor = PDFExtractor()
+        extracted_text, page_count = pdf_extractor.extract_text(filepath)
 
         if not extracted_text:
             return jsonify({"error": "Could not extract text from PDF"}), 400
 
-        # Run AI audit
+        auditor = AuditorService()
         audit_result = auditor.run_audit(
             company_name=company_name,
             industry=industry,

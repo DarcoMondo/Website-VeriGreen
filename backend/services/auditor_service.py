@@ -231,42 +231,63 @@ Required JSON structure:
         try:
             logger.info(f"Sending request to Gemini ({self._model_name_used})…")
 
-            # Build generation config (fewer tokens = faster)
-            gen_kwargs = {}
-            try:
-                gen_kwargs['generation_config'] = {
-                    'temperature': 0.2,
-                    'max_output_tokens': 4096,
-                }
-            except Exception:
-                pass
+            def _call_gemini(use_json_mime: bool):
+                try:
+                    if use_json_mime:
+                        from google.generativeai.types import GenerationConfig
+                        gc = GenerationConfig(
+                            temperature=0.2,
+                            max_output_tokens=4096,
+                            response_mime_type='application/json',
+                        )
+                        return self.model.generate_content(prompt, generation_config=gc)
+                except Exception as e:
+                    logger.warning(f"JSON mime mode failed, retrying plain: {e}")
+                return self.model.generate_content(
+                    prompt,
+                    generation_config={'temperature': 0.2, 'max_output_tokens': 4096},
+                )
 
-            response = self.model.generate_content(prompt, **gen_kwargs)
+            try:
+                response = _call_gemini(use_json_mime=True)
+            except Exception as e:
+                logger.warning(f"Gemini first call failed: {e}, retry without JSON mime")
+                response = _call_gemini(use_json_mime=False)
 
             if not response:
                 logger.error("Gemini API returned empty response")
                 return self._get_fallback_analysis(company_name, turnover)
 
-            # Extract text from response
-            if hasattr(response, 'text'):
-                response_text = response.text.strip()
-            elif hasattr(response, 'candidates') and response.candidates:
+            # Extract text (response.text può lanciare se bloccato / senza parti)
+            response_text = ""
+            try:
+                if hasattr(response, 'text') and response.text:
+                    response_text = response.text.strip()
+            except (ValueError, AttributeError) as ve:
+                logger.warning(f"response.text not available: {ve}")
+
+            if not response_text and hasattr(response, 'candidates') and response.candidates:
                 candidate = response.candidates[0]
-                if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
+                if getattr(candidate, 'finish_reason', None):
+                    logger.info(f"Gemini finish_reason: {candidate.finish_reason}")
+                if hasattr(candidate, 'content') and candidate.content and hasattr(candidate.content, 'parts'):
+                    parts = candidate.content.parts or []
                     response_text = ''.join(
-                        part.text for part in candidate.content.parts if hasattr(part, 'text')
+                        getattr(p, 'text', '') or '' for p in parts
                     ).strip()
-                elif hasattr(candidate, 'text'):
-                    response_text = candidate.text.strip()
-            else:
-                logger.error(f"Unexpected response format: {type(response)}")
-                return self._get_fallback_analysis(company_name, turnover)
+                if not response_text and hasattr(candidate, 'text'):
+                    try:
+                        response_text = (candidate.text or '').strip()
+                    except Exception:
+                        pass
 
             if not response_text:
                 logger.error("Gemini returned empty text")
-                # Check for safety blocking
-                if hasattr(response, 'prompt_feedback'):
+                if hasattr(response, 'prompt_feedback') and response.prompt_feedback:
                     logger.error(f"Prompt feedback: {response.prompt_feedback}")
+                if hasattr(response, 'candidates') and response.candidates:
+                    c0 = response.candidates[0]
+                    logger.error(f"Candidate finish_reason={getattr(c0, 'finish_reason', None)} safety={getattr(c0, 'safety_ratings', None)}")
                 return self._get_fallback_analysis(company_name, turnover)
 
             logger.info(f"Received Gemini response ({len(response_text)} chars)")
