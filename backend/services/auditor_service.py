@@ -3,6 +3,7 @@ import google.generativeai as genai
 import requests
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any
 from datetime import datetime, timezone
 
@@ -12,8 +13,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt
-MAX_PDF_TEXT_FOR_PROMPT = 15_000
+# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
+MAX_PDF_TEXT_FOR_PROMPT = 12_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 PREFERRED_MODEL_KEYWORDS = [
@@ -273,12 +274,12 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
         try:
             logger.info(f"Sending request to Gemini ({self._model_name_used})…")
 
-            # Build generation config safely
+            # Build generation config (fewer tokens = faster)
             gen_kwargs = {}
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.2,
-                    'max_output_tokens': 8192,
+                    'max_output_tokens': 4096,
                 }
             except Exception:
                 pass
@@ -405,18 +406,31 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
                     **self._get_fallback_analysis(company_name, turnover),
                 }
 
-            # Collect external data (with timeouts, non-blocking on failure)
-            logger.info("Fetching external data…")
+            # Collect external data in parallel (saves ~10–20s)
+            logger.info("Fetching external data (parallel)…")
+            external_data = {"news_articles": [], "wikipedia": {}, "carbon_benchmark": {}}
             try:
-                external_data = {
-                    "news_articles": self.fetch_news_articles(company_name),
-                    "wikipedia": self.fetch_wikipedia_info(company_name),
-                    "carbon_benchmark": self.fetch_carbon_benchmark(industry),
-                }
+                with ThreadPoolExecutor(max_workers=3) as executor:
+                    futures = {
+                        executor.submit(self.fetch_news_articles, company_name): "news_articles",
+                        executor.submit(self.fetch_wikipedia_info, company_name): "wikipedia",
+                        executor.submit(self.fetch_carbon_benchmark, industry): "carbon_benchmark",
+                    }
+                    for future in as_completed(futures, timeout=12):
+                        key = futures[future]
+                        try:
+                            val = future.result()
+                            if key == "news_articles":
+                                external_data["news_articles"] = val or []
+                            elif key == "wikipedia":
+                                external_data["wikipedia"] = val if isinstance(val, dict) else {}
+                            else:
+                                external_data["carbon_benchmark"] = val if isinstance(val, dict) else {}
+                        except Exception as e:
+                            logger.warning(f"External {key} failed: {e}")
                 logger.info("External data collected")
             except Exception as e:
                 logger.warning(f"Error fetching external data: {e}")
-                external_data = {"news_articles": [], "wikipedia": {}, "carbon_benchmark": {}}
 
             # Run AI analysis
             if not self.model:

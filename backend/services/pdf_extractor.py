@@ -4,12 +4,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Max pages for full extraction (text + tables)
-MAX_FULL_PAGES = 20
+# Max pages for full extraction (text + tables) — fewer = faster
+MAX_FULL_PAGES = 12
 # Max pages for text-only extraction (skip expensive table parsing)
-MAX_TEXT_ONLY_PAGES = 40
-# Max total characters to extract (no point extracting more than the prompt uses)
-MAX_CHARS = 50_000
+MAX_TEXT_ONLY_PAGES = 25
+# Max total characters to extract (prompt uses ~12k)
+MAX_CHARS = 35_000
 
 
 class PDFExtractor:
