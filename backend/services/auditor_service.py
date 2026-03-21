@@ -198,17 +198,18 @@ EXTRACTED PDF TEXT:
 {wiki_section}
 {news_summary}
 
-Analyse this sustainability report and provide a comprehensive assessment. Consider:
+CRITICAL REMEDIATION RULES — you MUST follow these exactly:
+- "currentText": copy VERBATIM the exact problematic sentence or paragraph FROM THE PDF TEXT ABOVE. Do not paraphrase. Quote it word-for-word.
+- "suggestedText": the CORRECTED version of that same text — how it should be rewritten to be CSRD-compliant.
+- Every remediation item must have BOTH: the real quote from the document AND its correction.
+- NEVER use generic placeholders like "—" or "Not disclosed". Always quote actual text from the PDF.
+
+Analyse this sustainability report and provide:
 1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
-2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
-3. Regulatory exposure level based on gaps and issues found
-4. Specific remediation items needed — for EACH remediation item you MUST include:
-   - "issue": what the problem is
-   - "rationale": why it's a problem (cite the relevant ESRS standard)
-   - "currentText": quote the ACTUAL problematic text from the PDF (or describe what is missing)
-   - "suggestedText": provide a concrete, CSRD-compliant replacement or addition text
-   - "priority": "high", "medium", or "low"
-   - "esrsStandard": which ESRS standard applies (e.g. "ESRS E1", "ESRS S1")
+2. Greenwashing risk signals
+3. Regulatory exposure level
+4. Remediation plan: for EACH item include issue, rationale, currentText (VERBATIM quote from PDF), suggestedText (corrected version), priority, esrsStandard.
+   You MUST produce at least 4 remediation items. Each currentText must be a real quote from the document.
 
 You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
 - 0.0 to 0.3 = low risk (few or minor issues)
@@ -253,12 +254,12 @@ Required JSON structure:
   }},
   "remediationPlan": [
     {{
-      "issue": "Missing materiality assessment",
-      "rationale": "ESRS 1 requires a comprehensive double materiality assessment.",
-      "currentText": "We are committed to sustainable development across our operations.",
-      "suggestedText": "We have conducted a double materiality assessment identifying climate change, water use, and workforce safety as material topics.",
+      "issue": "Vague sustainability claim",
+      "rationale": "ESRS 2 requires specific, substantiated statements.",
+      "currentText": "[QUOTE THE EXACT SENTENCE FROM THE PDF — e.g. 'We are committed to sustainable development across our operations.']",
+      "suggestedText": "[THE CORRECTED VERSION — e.g. 'We have reduced Scope 1 emissions by 15% vs 2020 baseline and achieved 40% renewable energy. See page X.']",
       "priority": "high",
-      "esrsStandard": "ESRS 1"
+      "esrsStandard": "ESRS 2"
     }}
   ],
   "evidenceLocker": {{
@@ -268,7 +269,7 @@ Required JSON structure:
   }}
 }}
 
-Remember: Calculate confidenceIndicator dynamically based on the actual content you analyse. Different PDFs should produce different scores."""
+REMEMBER: currentText = verbatim quote from PDF. suggestedText = corrected version. No generic text. At least 4 remediation items with real quotes."""
 
         response_text = ""
         try:
@@ -279,7 +280,7 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.2,
-                    'max_output_tokens': 4096,
+                    'max_output_tokens': 8192,
                 }
             except Exception:
                 pass
