@@ -159,7 +159,7 @@ export default function LandingPage() {
                     {t(item.labelKey)}
                   </button>
                 ))}
-                <LanguageSwitcher variant="compact" className={isScrolled ? '' : 'text-white/90'} />
+                <LanguageSwitcher variant="compact" light={!isScrolled} />
                 <Link
                   to={primaryCta}
                   className="ml-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm rounded-lg transition-colors shadow-lg shadow-emerald-500/20"
@@ -174,7 +174,7 @@ export default function LandingPage() {
               </div>
 
               <div className="flex items-center gap-2 lg:hidden">
-                <LanguageSwitcher variant="compact" />
+                <LanguageSwitcher variant="compact" light={!isScrolled} />
                 <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className={`p-2 rounded-lg ${isScrolled ? 'text-slate-700' : 'text-white'}`}>
                   {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>

@@ -7,7 +7,7 @@ const LANGUAGES = [
   { code: 'it', flagUrl: 'https://flagcdn.com/w40/it.png', label: 'Italiano' },
 ]
 
-export default function LanguageSwitcher({ variant = 'default', className = '' }) {
+export default function LanguageSwitcher({ variant = 'default', light = false, className = '' }) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
@@ -30,15 +30,19 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
   }
 
   const baseClasses = variant === 'compact'
-    ? 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors'
-    : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors'
+    ? 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border'
+    : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border'
+
+  const themeClasses = light
+    ? 'text-white/90 hover:text-white hover:bg-white/10 border-white/30 hover:border-white/50'
+    : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border-slate-200 hover:border-emerald-200'
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`${baseClasses} text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200`}
+        className={`${baseClasses} ${themeClasses}`}
         title={t('common.selectLanguage')}
         aria-label={t('common.selectLanguage')}
         aria-haspopup="listbox"
