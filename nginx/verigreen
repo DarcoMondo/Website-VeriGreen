@@ -72,13 +72,8 @@ server {
     gzip_min_length 256;
     gzip_vary on;
 
-    # Preflight: respond immediately, do not proxy
-    if ($request_method = OPTIONS) {
-        add_header Access-Control-Allow-Origin $cors_origin;
-        add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS";
-        add_header Access-Control-Allow-Headers "Content-Type, Authorization, Accept";
-        add_header Access-Control-Max-Age 86400;
-        add_header Content-Length 0;
+    # Preflight: respond immediately (CORS headers from server block apply via 'always')
+    if ($request_method = 'OPTIONS') {
         return 204;
     }
 
