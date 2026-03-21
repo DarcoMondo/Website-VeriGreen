@@ -26,20 +26,14 @@ if not env_loaded:
     load_dotenv()
 
 app = Flask(__name__)
-CORS(app, origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://verigreen.ddns.net",
-    "http://verigreen.ddns.net",
-], allow_headers=["Content-Type", "Authorization", "Accept"], supports_credentials=True)
-
-# OPTIONS preflight: rispondi subito con 204 (prima di require_auth)
-@app.before_request
-def handle_preflight():
-    if request.method == "OPTIONS":
-        r = app.make_default_options_response()
-        r.status_code = 204
-        return r
+# Prod: nginx aggiunge CORS. Dev: Flask-CORS (evitare header duplicati)
+if os.getenv('FLASK_ENV') != 'production':
+    CORS(app, origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://verigreen.ddns.net",
+        "http://verigreen.ddns.net",
+    ], allow_headers=["Content-Type", "Authorization", "Accept"])
 
 UPLOAD_FOLDER = 'uploads'
 ALLOWED_EXTENSIONS = {'pdf'}
