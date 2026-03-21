@@ -8,11 +8,14 @@ db = SQLAlchemy()
 
 def init_db(app):
     """Initialize the database with the Flask app."""
+    import os
     database_url = app.config.get('SQLALCHEMY_DATABASE_URI')
     if not database_url:
-        import os
         database_url = os.getenv('DATABASE_URL', 'sqlite:///verigreen.db')
-        app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    # SQLAlchemy 1.4+ requires postgresql:// (not postgres://)
+    if database_url and database_url.startswith('postgres://'):
+        database_url = 'postgresql://' + database_url[9:]
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {

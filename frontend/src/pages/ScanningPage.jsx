@@ -82,7 +82,10 @@ export default function ScanningPage() {
           setError('LIMIT_EXCEEDED')
           return
         }
-        const serverError = data?.error || err?.message || (err?.toString && err.toString()) || ''
+        const isTimeout = err.code === 'ECONNABORTED' || err.message?.includes('timeout')
+        const serverError = isTimeout
+          ? (t('scanning.timeoutError') || 'L\'analisi richiede più tempo del previsto. Riprova con un PDF più piccolo o attendi e riprova.')
+          : (data?.error || err?.message || (err?.toString && err.toString()) || '')
         setError(serverError || t('scanning.auditFailed'))
         console.error('Audit error:', err?.response?.status, data, err)
       }

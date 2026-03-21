@@ -1,3 +1,4 @@
+import logging
 import os
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify
@@ -39,7 +40,7 @@ UPLOAD_FOLDER_ABS = os.path.abspath(UPLOAD_FOLDER)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER_ABS
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB
 
-# Database configuration
+# Database configuration (database.py handles postgres:// -> postgresql://)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
     'DATABASE_URL', 'sqlite:///verigreen.db'
 )
@@ -51,6 +52,8 @@ init_db(app)
 
 # Import models AFTER db init
 from models import Audit, User
+
+logger = logging.getLogger(__name__)
 
 
 def allowed_file(filename):
@@ -276,11 +279,28 @@ def list_audits():
             user_sub=request.user['sub']
         ).order_by(Audit.created_at.desc()).all()
 
+        summaries = []
+        for a in audits:
+            try:
+                summaries.append(a.to_summary())
+            except Exception as ex:
+                logger.exception("Error serializing audit %s: %s", a.id, ex)
+                summaries.append({
+                    'id': a.id,
+                    'uuid': getattr(a, 'uuid', ''),
+                    'companyName': a.company_name or '',
+                    'industry': a.industry or '',
+                    'createdAt': a.created_at.isoformat() if a.created_at else None,
+                    'remediationCount': 0,
+                    'greenwashingDetected': False,
+                })
+
         return jsonify({
-            "audits": [a.to_summary() for a in audits],
+            "audits": summaries,
             "total": len(audits)
         }), 200
     except Exception as e:
+        logger.exception("list_audits error: %s", e)
         return jsonify({"error": str(e)}), 500
 
 

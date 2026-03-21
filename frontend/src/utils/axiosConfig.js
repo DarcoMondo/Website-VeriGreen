@@ -3,7 +3,7 @@ import { userPool } from '../config/cognito'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001',
-  timeout: 120000
+  timeout: 300000 // 5 min - AI analysis (Gemini) can take 2–3 min for large PDFs
 })
 
 // Add token to requests

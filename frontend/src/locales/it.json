@@ -268,6 +268,7 @@
     "step": "Step {{current}} / {{total}}",
     "noDataReceived": "Audit completato ma nessun dato ricevuto",
     "auditFailed": "Audit fallito. Riprova.",
+    "timeoutError": "L'analisi richiede più tempo del previsto. Prova con un PDF più piccolo o attendi e riprova.",
     "dailyLimitReached": "Limite giornaliero raggiunto",
     "dailyLimitMessage": "Hai usato tutte le scansioni disponibili oggi per il tuo piano. Contattaci per l'upgrade.",
     "contactToUpgrade": "Contattaci per l'upgrade",

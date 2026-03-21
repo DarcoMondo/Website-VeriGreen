@@ -61,19 +61,28 @@ class Audit(db.Model):
 
     def to_summary(self):
         """Light version for listing (no full results)."""
+        results = self.results or {}
+        greenwashing = results.get('greenwashing') or {}
+        if not isinstance(greenwashing, dict):
+            greenwashing = {}
+        greenwashing_detected = greenwashing.get('greenwashingRiskSignalsDetected', False)
+        remediation_plan = results.get('remediationPlan') or []
+        if not isinstance(remediation_plan, list):
+            remediation_plan = []
+
         return {
             'id': self.id,
-            'uuid': self.uuid,
-            'companyName': self.company_name,
-            'industry': self.industry,
-            'turnover': self.turnover,
-            'fileName': self.file_name,
+            'uuid': self.uuid or '',
+            'companyName': self.company_name or '',
+            'industry': self.industry or '',
+            'turnover': self.turnover if self.turnover is not None else 0,
+            'fileName': self.file_name or '',
             'filePages': self.file_pages,
             'confidenceScore': self.confidence_score,
-            'riskLevel': self.risk_level,
+            'riskLevel': self.risk_level or 'medium',
             'createdAt': self.created_at.isoformat() if self.created_at else None,
-            'remediationCount': len(self.results.get('remediationPlan', [])) if self.results else 0,
-            'greenwashingDetected': self.results.get('greenwashing', {}).get('greenwashingRiskSignalsDetected', False) if self.results else False,
+            'remediationCount': len(remediation_plan),
+            'greenwashingDetected': bool(greenwashing_detected),
         }
 
     def __repr__(self):
