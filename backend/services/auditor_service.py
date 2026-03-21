@@ -355,21 +355,7 @@ Return ONLY valid JSON:
             norm.append(i)
         result['remediationPlan'] = norm
 
-        # Fallback se meno di 3 item — utente deve sempre vedere qualcosa
-        if len(norm) < 3:
-            defaults = [
-                {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni di sostenibilità vaghe",
-                 "rationale": "Green Claims Directive requires substantiated claims.",
-                 "currentText": "Cerca frasi come 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati." if is_it else "Search for 'committed to', 'sustainable', 'eco-friendly' without data.",
-                 "suggestedText": "Sostituisci con: 'Abbiamo ridotto emissioni Scope 1 del X% vs baseline Y. Fonte: Allegato Z.'" if is_it else "Replace with: 'We reduced Scope 1 emissions by X% vs Y baseline. Source: Appendix Z.'",
-                 "priority": "high", "esrsStandard": "ESRS 2"},
-                {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3",
-                 "rationale": "ESRS E1 requires value chain emissions.",
-                 "currentText": "Verifica disclosure emissioni Scope 3 nel report." if is_it else "Check Scope 3 emissions disclosure in the report.",
-                 "suggestedText": "Aggiungi Scope 3 per categoria (acquisti, viaggi) con metodologia." if is_it else "Add Scope 3 by category (purchases, travel) with methodology.",
-                 "priority": "high", "esrsStandard": "ESRS E1"},
-            ]
-            result['remediationPlan'] = norm + defaults[:3 - len(norm)]
+        # Nessun fallback con testo finto — mostriamo solo ciò che Gemini restituisce (con citazioni reali)
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
