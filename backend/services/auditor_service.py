@@ -197,22 +197,27 @@ Annual Turnover: €{turnover:,.0f}
 {news_summary}
 === END DOCUMENT ===
 
-TASK: Scan the DOCUMENT TEXT above. Find vague claims, unsubstantiated statements, greenwashing language ("sustainable", "eco-friendly", "committed to", "we aim to", etc.). For EACH problematic passage:
-- currentText: COPY THE EXACT SENTENCE OR PARAGRAPH from the document. Character-for-character. This is what the company wrote wrong.
-- suggestedText: REWRITE it correctly — specific metrics, evidence, ESRS-compliant language. This is what they should write instead.
+TASK 1 — greenwashing.claims: For EACH vague/unsubstantiated statement in the document:
+- claim: COPY THE EXACT SENTENCE from the document (verbatim)
+- issue: SPECIFIC problem — e.g. "Dichiarazione generica senza metriche" / "Claim lacks quantitative data" / "No LCA or evidence cited"
+- severity: "high" | "medium" | "low"
+Also fill vagueTerms with problematic terms found (e.g. "sostenibile", "eco-friendly", "impegnati").
 
-EXAMPLE: If the document says "We are committed to sustainable growth across our operations"
-  currentText: "We are committed to sustainable growth across our operations"
-  suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020 baseline (12,450 tCO2e). 65% of our energy comes from renewable sources. See Annex 3."
+TASK 2 — remediationPlan: For EACH problematic passage:
+- currentText: COPY THE EXACT SENTENCE from the document
+- suggestedText: REWRITE it correctly — specific metrics, evidence, ESRS-compliant language
 
-Produce 4-6 remediation items. Each currentText MUST be a literal copy from the document. No paraphrasing. No "—" or "N/A".
+EXAMPLE greenwashing claim: claim: "Siamo impegnati nella crescita sostenibile" — issue: "Dichiarazione generica senza dati quantitativi né riferimenti a obiettivi misurabili" — severity: "medium"
+EXAMPLE remediation: currentText: "We are committed to sustainable growth" — suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020 baseline. 65% renewable energy. See Annex 3."
+
+Produce 4-6 remediation items. At least 2-4 greenwashing claims with exact quotes. No paraphrasing.
 
 {lang_instruction}
 
 Return ONLY valid JSON. Structure:
 {{
   "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "..."}},
-  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": []}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": ["term1", "term2"], "claims": [{{"claim": "EXACT QUOTE FROM DOCUMENT", "issue": "Specific problem (why it violates Green Claims)", "severity": "medium"}}]}},
   "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{}}, "e1": {{}}, "e2": {{}}, "e3": {{}}, "e4": {{}}, "e5": {{}}, "s1": {{}}, "s2": {{}}, "s3": {{}}, "s4": {{}}, "g1": {{}}}},
   "remediationPlan": [
     {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2"}}
@@ -357,8 +362,8 @@ Return ONLY valid JSON. Structure:
             result['greenwashing'] = {
                 **gw,
                 "greenwashingRiskSignalsDetected": True,
-                "vagueTerms": ["sustainable", "eco-friendly", "green"],
-                "claims": [{"claim": "Generic sustainability commitments", "issue": "Lack specific metrics", "severity": "medium"}],
+                "vagueTerms": ["sustainable", "eco-friendly", "committed to"],
+                "claims": [{"claim": "Cerca nel report frasi tipo 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati" if is_it else "Search report for phrases like 'committed to', 'sustainable', 'eco-friendly' without data", "issue": "Green Claims richiede metriche e evidenze specifiche" if is_it else "Green Claims requires specific metrics and evidence", "severity": "medium"}],
             }
         return result
 

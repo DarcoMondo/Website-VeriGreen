@@ -323,10 +323,12 @@ export default function DashboardPage() {
                       <div className="mt-3">
                         <p className="text-sm font-medium text-slate-700 mb-2">{t('dashboard.specificClaims')}</p>
                         <div className="space-y-2">
-                          {safeAuditData.greenwashing.claims.slice(0, 3).map((claim, idx) => (
+                          {safeAuditData.greenwashing.claims.slice(0, 6).map((claim, idx) => (
                             <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                              <p className="text-sm text-slate-800 font-medium">{claim.claim}</p>
-                              <p className="text-xs text-slate-600 mt-1">{claim.issue}</p>
+                              <p className="text-[10px] font-semibold text-red-600 uppercase tracking-wider mb-0.5">{t('dashboard.claimFromDoc')}</p>
+                              <p className="text-sm text-slate-800 font-medium italic">"{claim.claim}"</p>
+                              <p className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider mt-2 mb-0.5">{t('dashboard.claimProblem')}</p>
+                              <p className="text-xs text-slate-600">{claim.issue}</p>
                               <span className={`inline-block mt-2 px-2 py-0.5 rounded text-xs font-medium ${
                                 claim.severity === 'high' ? 'bg-red-100 text-red-800'
                                   : claim.severity === 'medium' ? 'bg-yellow-100 text-yellow-800'
