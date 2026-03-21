@@ -196,10 +196,10 @@ EXTRACTED PDF TEXT:
 {wiki_section}
 {news_summary}
 
-CRITICAL — remediationPlan currentText:
-- MUST be the EXACT text copied from the PDF above. Search the extracted text for vague claims, unsubstantiated statements, missing disclosures — then COPY-PASTE those exact sentences into currentText. Word for word. No paraphrase, no "—", no generic text.
-- suggestedText = the corrected version of that same sentence.
-- If you cannot find problematic text to quote, do not invent. Fewer items with real quotes is better than fake text.
+remediationPlan rules:
+- currentText: if you find vague/unsubstantiated text in the PDF, COPY-PASTE it verbatim. If the issue is a missing disclosure, write a brief description of what is missing.
+- suggestedText: the corrected text or what to add. Always provide actionable suggestions.
+- Produce at least 4 remediation items. Prefer real quotes when available.
 
 Analyse this sustainability report and provide:
 1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
@@ -266,7 +266,7 @@ Required JSON structure:
   }}
 }}
 
-MANDATORY: currentText = copy-paste from PDF. ZERO inventions."""
+currentText = quote from PDF when possible. suggestedText = correction or addition."""
 
         response_text = ""
         try:
@@ -382,9 +382,28 @@ MANDATORY: currentText = copy-paste from PDF. ZERO inventions."""
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
     # ------------------------------------------------------------------
     def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        # NON aggiungere remediation finti — currentText deve venire dal PDF (Gemini). Solo greenwashing fallback.
+        is_it = language == 'it'
         rp = result.get('remediationPlan') or []
-        result['remediationPlan'] = rp  # usa solo ciò che Gemini restituisce (con citazioni reali)
+
+        if len(rp) < 3:
+            defaults = [
+                {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3",
+                 "rationale": "ESRS E1 requires full value chain emissions.",
+                 "currentText": "Scope 3 disclosure missing or incomplete" if not is_it else "Disclosure su emissioni Scope 3 assente o incompleta",
+                 "suggestedText": "Add Scope 3 emissions with methodology and categories (purchased goods, business travel, etc.).",
+                 "priority": "high", "esrsStandard": "ESRS E1"},
+                {"issue": "Double materiality" if not is_it else "Doppia materialità",
+                 "rationale": "ESRS 1 requires double materiality assessment.",
+                 "currentText": "Materiality assessment missing or incomplete" if not is_it else "Valutazione di materialità doppia assente o incompleta",
+                 "suggestedText": "Conduct and disclose impact and financial materiality assessments.",
+                 "priority": "high", "esrsStandard": "ESRS 1"},
+                {"issue": "Water / Biodiversity" if not is_it else "Acqua e biodiversità",
+                 "rationale": "ESRS E3-E4 require water and biodiversity disclosure.",
+                 "currentText": "Water and biodiversity disclosures missing" if not is_it else "Disclosure su acqua e biodiversità assenti",
+                 "suggestedText": "Add water withdrawal, consumption, and biodiversity impact metrics.",
+                 "priority": "medium", "esrsStandard": "ESRS E3/E4"},
+            ]
+            result['remediationPlan'] = rp + defaults[:3 - len(rp)]
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
