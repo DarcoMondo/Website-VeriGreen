@@ -73,12 +73,9 @@ export default function LandingPage() {
   const { isAuthenticated, user } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [showStickyCta, setShowStickyCta] = useState(false)
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50)
-      setShowStickyCta(window.scrollY > 600)
     }
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
@@ -105,24 +102,6 @@ export default function LandingPage() {
     <>
       <SeoHead path="/" jsonLd={jsonLd} />
       <main className="min-h-screen bg-white overflow-x-hidden">
-
-        {/* ========== STICKY CTA BAR ========== */}
-        {showStickyCta && !mobileMenuOpen && (
-          <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 shadow-lg transition-all duration-300">
-            <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-              <p className="text-sm font-medium text-slate-700 truncate hidden sm:block">
-                {isAuthenticated ? t('landing.uploadNewReport') : t('landing.finalCta.anonymous')}
-              </p>
-              <Link
-                to={primaryCta}
-                className="shrink-0 inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/25"
-              >
-                {primaryCtaLabel}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        )}
 
         {/* ========== NAV ========== */}
         <LandingNav solid={isScrolled} onMobileMenuChange={setMobileMenuOpen} />
