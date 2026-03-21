@@ -8,7 +8,10 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en, it },
+    resources: {
+      en: { translation: en },
+      it: { translation: it },
+    },
     fallbackLng: 'en',
     supportedLngs: ['en', 'it'],
     interpolation: { escapeValue: false },
