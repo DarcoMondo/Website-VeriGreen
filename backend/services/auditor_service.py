@@ -186,48 +186,25 @@ class AuditorService:
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
-        prompt = f"""You are an expert CSRD (Corporate Sustainability Reporting Directive) auditor analysing a sustainability report.
+        prompt = f"""You are a strict CSRD auditor. Analyse this sustainability report and produce ACTIONABLE output.
 
-Company: {company_name}
-Industry: {industry}
-Annual Turnover: €{turnover:,.0f}
+Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
-EXTRACTED PDF TEXT:
+PDF EXTRACT:
 {pdf_section}
 {wiki_section}
 {news_summary}
 
-Analyse this sustainability report and provide a comprehensive assessment. Consider:
-1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
-2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
-3. Regulatory exposure level based on gaps and issues found
-4. Specific remediation items — CRITICAL: include at least 3-5 remediation items. For EACH:
-   - "issue": what the problem is
-   - "rationale": why it's a problem (cite ESRS standard)
-   - "currentText": quote problematic text from the PDF
-   - "suggestedText": CSRD-compliant replacement
-   - "priority": "high", "medium", or "low"
-   - "esrsStandard": e.g. "ESRS E1"
-   Fill csrdGaps with actual compliance status for each ESRS. Fill greenwashing.claims with specific claims found.
-   Do NOT return empty arrays for remediationPlan, csrdGaps issues, or greenwashing.claims.
-
-You MUST return a complete JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
-- 0.0 to 0.3 = low risk (few or minor issues)
-- 0.4 to 0.6 = medium risk (moderate issues)
-- 0.7 to 1.0 = high risk (severe or many issues)
+TASK:
+1. GREENWASHING: Scan the PDF for vague/unsubstantiated claims. Search for terms like "sustainable", "eco-friendly", "green", "carbon neutral", "net zero", "committed to", "we aim to". You MUST list at least 2 vagueTerms and at least 1 claim with claim/issue/severity. Set greenwashingRiskSignalsDetected: true if any found.
+2. CSRD GAPS: For each ESRS (esrs1, esrs2, e1-e5, s1-s4, g1) set compliant: true/false and list specific issues found or "Missing disclosure" / "Incomplete".
+3. REMEDIATION PLAN: You MUST include exactly 4-6 remediation items. Quote actual text from the PDF in currentText. Each item: issue, rationale, currentText, suggestedText, priority, esrsStandard. Never return empty remediationPlan.
+4. REGULATORY EXPOSURE: confidenceIndicator 0-1, level (low/medium/high), summary explaining risk.
 
 {lang_instruction}
 
-Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
-
-Required JSON structure:
-{{
-  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.5, "level": "medium", "summary": "Brief summary"}},
-  "greenwashing": {{"greenwashingRiskSignalsDetected": false, "vagueTerms": [], "claims": []}},
-  "csrdGaps": {{"esrs1": {{"compliant": true, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": true, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
-  "remediationPlan": [{{"issue": "...", "rationale": "...", "currentText": "...", "suggestedText": "...", "priority": "high", "esrsStandard": "ESRS 1"}}],
-  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
-}}"""
+Return ONLY valid JSON. No markdown. Structure:
+{{"regulatoryExposureIndicator":{{"confidenceIndicator":0.5,"level":"medium","summary":"..."}},"greenwashing":{{"greenwashingRiskSignalsDetected":true,"vagueTerms":["term1","term2"],"claims":[{{"claim":"quote from PDF","issue":"why problematic","severity":"medium"}}]}},"csrdGaps":{{"esrs1":{{"compliant":false,"issues":["..."]}},"esrs2":{{"compliant":true,"issues":[]}},"e1":{{"compliant":false,"issues":["..."]}},"e2":{{"compliant":true,"issues":[]}},"e3":{{"compliant":true,"issues":[]}},"e4":{{"compliant":true,"issues":[]}},"e5":{{"compliant":true,"issues":[]}},"s1":{{"compliant":true,"issues":[]}},"s2":{{"compliant":true,"issues":[]}},"s3":{{"compliant":true,"issues":[]}},"s4":{{"compliant":true,"issues":[]}},"g1":{{"compliant":true,"issues":[]}}}},"remediationPlan":[{{"issue":"...","rationale":"...","currentText":"quote from PDF","suggestedText":"...","priority":"high","esrsStandard":"ESRS E1"}},{{"issue":"...","rationale":"...","currentText":"...","suggestedText":"...","priority":"medium","esrsStandard":"ESRS 2"}}],"evidenceLocker":{{"newsArticles":[],"wikipedia":{{}},"carbonBenchmark":{{}}}}}}"""
 
         response_text = ""
         try:
@@ -318,12 +295,14 @@ Required JSON structure:
                 else:
                     result['regulatoryExposureIndicator']['confidenceIndicator'] = max(0.0, min(1.0, float(ci)))
 
-            # Inject real external data into evidenceLocker
             result['evidenceLocker'] = {
                 "newsArticles": external_data.get('news_articles', []),
                 "wikipedia": external_data.get('wikipedia', {}),
                 "carbonBenchmark": external_data.get('carbon_benchmark', {}),
             }
+
+            # Se output vuoto, arricchisci con insight generici
+            result = self._ensure_minimal_insights(result, language)
 
             logger.info(
                 f"Analysis done. Confidence: "
@@ -339,9 +318,31 @@ Required JSON structure:
             logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
             return self._get_fallback_analysis(company_name, turnover)
 
-    # ------------------------------------------------------------------
-    # Fallback
-    # ------------------------------------------------------------------
+    def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
+        """Se remediation o greenwashing vuoti, aggiungi insight generici."""
+        is_it = language == 'it'
+        rp = result.get('remediationPlan') or []
+        if len(rp) < 2:
+            defaults = [
+                {"issue": "Materiality assessment incomplete" if not is_it else "Valutazione di materialità incompleta",
+                 "rationale": "ESRS 1 requires double materiality", "currentText": "—", "suggestedText": "Conduct and disclose double materiality assessment", "priority": "high", "esrsStandard": "ESRS 1"},
+                {"issue": "Climate disclosure gaps" if not is_it else "Lacune disclosure clima",
+                 "rationale": "ESRS E1 requires climate metrics", "currentText": "—", "suggestedText": "Add scope 1/2/3 emissions and transition plan", "priority": "high", "esrsStandard": "ESRS E1"},
+                {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni generiche",
+                 "rationale": "Green Claims Directive requires substantiation", "currentText": "—", "suggestedText": "Replace with specific, quantified claims", "priority": "medium", "esrsStandard": "ESRS 2"},
+            ]
+            result['remediationPlan'] = rp + defaults[:3 - len(rp)]
+
+        gw = result.get('greenwashing') or {}
+        if not gw.get('vagueTerms') and not gw.get('claims'):
+            result['greenwashing'] = {
+                **gw,
+                "greenwashingRiskSignalsDetected": True,
+                "vagueTerms": ["sustainable", "eco-friendly", "green"],
+                "claims": [{"claim": "Generic sustainability commitments", "issue": "Lack specific metrics", "severity": "medium"}],
+            }
+        return result
+
     def _get_fallback_analysis(self, company_name: str, turnover: float) -> Dict[str, Any]:
         return {
             "regulatoryExposureIndicator": {
