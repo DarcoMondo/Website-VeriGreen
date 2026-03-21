@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
@@ -13,6 +14,7 @@ import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 import api from '../utils/axiosConfig'
 
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const toast = useToast()
@@ -68,12 +70,12 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-slate-600 mb-4">Loading audit data...</p>
+          <p className="text-slate-600 mb-4">{t('dashboard.loading')}</p>
           <button
             onClick={() => navigate('/upload')}
             className="btn-primary"
           >
-            Go to Upload Page
+            {t('dashboard.goToUpload')}
           </button>
         </div>
       </div>
@@ -82,17 +84,17 @@ export default function DashboardPage() {
 
   const handleDelete = async () => {
     if (!auditData?.auditId) return
-    if (!window.confirm('Are you sure you want to delete this audit? This cannot be undone.')) return
+    if (!window.confirm(t('dashboard.deleteConfirm'))) return
     setDeleting(true)
     try {
       await api.delete(`/api/audits/${auditData.auditId}`)
-      toast.success('Audit deleted successfully')
+      toast.success(t('dashboard.auditDeleted'))
       setAuditData(null)
       setUploadData(null)
       setCompanyInfo(null)
       navigate('/history')
     } catch (err) {
-      toast.error('Failed to delete audit')
+      toast.error(t('dashboard.deleteFailed'))
       console.error('Delete error:', err)
     } finally {
       setDeleting(false)
@@ -108,9 +110,9 @@ export default function DashboardPage() {
       const companyName = safeAuditData.companyName || companyInfo?.companyName || 'audit'
       const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
       await saveAuditAsPdf(filename, { includeRemediation: true, auditData: safeAuditData })
-      toast.success('PDF downloaded successfully')
+      toast.success(t('dashboard.pdfDownloaded'))
     } catch (error) {
-      toast.error('Failed to download PDF')
+      toast.error(t('dashboard.pdfFailed'))
       console.error('Error saving PDF:', error)
     }
   }
@@ -135,7 +137,7 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-sm text-slate-400 mb-6">
-          <Link to="/upload" className="hover:text-emerald-600 transition-colors">Audits</Link>
+          <Link to="/upload" className="hover:text-emerald-600 transition-colors">{t('dashboard.audits')}</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>
@@ -147,7 +149,7 @@ export default function DashboardPage() {
               <Building2 className="w-5 h-5 text-slate-600" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-slate-400 font-medium">Company</p>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.company')}</p>
               <p className="text-sm font-bold text-slate-900 truncate">{companyName}</p>
             </div>
           </div>
@@ -160,7 +162,7 @@ export default function DashboardPage() {
               }`} />
             </div>
             <div>
-              <p className="text-xs text-slate-400 font-medium">Compliance Score</p>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.complianceScore')}</p>
               <p className="text-sm font-bold text-slate-900">{displayScore}/100</p>
             </div>
           </div>
@@ -173,7 +175,7 @@ export default function DashboardPage() {
               }`} />
             </div>
             <div>
-              <p className="text-xs text-slate-400 font-medium">Risk Level</p>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.riskLevel')}</p>
               <p className="text-sm font-bold text-slate-900 capitalize">{riskLevel}</p>
             </div>
           </div>
@@ -182,8 +184,8 @@ export default function DashboardPage() {
               <Zap className={`w-5 h-5 ${remediationCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`} />
             </div>
             <div>
-              <p className="text-xs text-slate-400 font-medium">Remediations</p>
-              <p className="text-sm font-bold text-slate-900">{remediationCount} item{remediationCount !== 1 ? 's' : ''}</p>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.remediations')}</p>
+              <p className="text-sm font-bold text-slate-900">{remediationCount} {remediationCount !== 1 ? t('dashboard.items') : t('dashboard.item')}</p>
             </div>
           </div>
         </div>
@@ -191,7 +193,7 @@ export default function DashboardPage() {
         {/* Header & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            {activeTab === 'dashboard' ? 'Preliminary Assessment' : 'Action Plan & Remediation'}
+            {activeTab === 'dashboard' ? t('dashboard.preliminaryAssessment') : t('dashboard.actionPlanRemediation')}
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
             <button
@@ -204,7 +206,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 text-sm px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-medium transition-all duration-200"
             >
               <RefreshCw className="w-4 h-4" />
-              New Report
+              {t('dashboard.newReport')}
             </button>
             {auditData?.auditId && (
               <button
@@ -236,7 +238,7 @@ export default function DashboardPage() {
             }`}
           >
             <Shield className="w-4 h-4" />
-            Audit Overview
+            {t('dashboard.auditOverview')}
           </button>
           <button
             onClick={() => setActiveTab('remediation')}
@@ -247,7 +249,7 @@ export default function DashboardPage() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            Remediation
+            {t('dashboard.remediation')}
             {remediationCount > 0 && (
               <span className="ml-1 px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-700 rounded-full">
                 {remediationCount}
@@ -260,9 +262,7 @@ export default function DashboardPage() {
         {activeTab === 'dashboard' && (
           <div className="mb-6 p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
             <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>Disclaimer:</strong> This analysis is generated for informational and pre-audit purposes only. 
-              It does not constitute legal advice, certification, or a determination of regulatory compliance. 
-              Final assessment must be performed by qualified professionals.
+              {t('dashboard.disclaimer')}
             </p>
           </div>
         )}
@@ -275,10 +275,10 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
                   <Shield className="w-5 h-5 text-emerald-600" />
-                  Regulatory Exposure Indicator
+                  {t('dashboard.regulatoryExposureIndicator')}
                 </h2>
                 <div className={`px-4 py-1.5 rounded-lg border-2 font-semibold text-sm ${getRiskColor(riskLevel)}`}>
-                  {riskLevel.toUpperCase()} EXPOSURE
+                  {riskLevel.toUpperCase()} {t('dashboard.exposure')}
                 </div>
               </div>
               <SanctionRiskGauge riskData={safeAuditData.regulatoryExposureIndicator} />
@@ -300,16 +300,16 @@ export default function DashboardPage() {
                   ) : (
                     <CheckCircle className="w-5 h-5 text-emerald-600" />
                   )}
-                  Potential Greenwashing Risk Signals
+                  {t('dashboard.greenwashingRiskSignals')}
                 </h3>
                 {greenwashingDetected ? (
                   <div className="space-y-3">
                     <p className="text-red-700 font-medium text-sm">
-                      ⚠️ Potential vague or unsubstantiated claims identified
+                      ⚠️ {t('dashboard.potentialClaimsIdentified')}
                     </p>
                     {safeAuditData.greenwashing.vagueTerms?.length > 0 && (
                       <div>
-                        <p className="text-sm font-medium text-slate-700 mb-2">Problematic Terms:</p>
+                        <p className="text-sm font-medium text-slate-700 mb-2">{t('dashboard.problematicTerms')}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {safeAuditData.greenwashing.vagueTerms.map((term, idx) => (
                             <span key={idx} className="px-2.5 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">
@@ -321,7 +321,7 @@ export default function DashboardPage() {
                     )}
                     {safeAuditData.greenwashing.claims?.length > 0 && (
                       <div className="mt-3">
-                        <p className="text-sm font-medium text-slate-700 mb-2">Specific Claims:</p>
+                        <p className="text-sm font-medium text-slate-700 mb-2">{t('dashboard.specificClaims')}</p>
                         <div className="space-y-2">
                           {safeAuditData.greenwashing.claims.slice(0, 3).map((claim, idx) => (
                             <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                                   : claim.severity === 'medium' ? 'bg-yellow-100 text-yellow-800'
                                   : 'bg-slate-100 text-slate-800'
                               }`}>
-                                {claim.severity} severity
+                                {claim.severity} {t('dashboard.severity')}
                               </span>
                             </div>
                           ))}
@@ -344,7 +344,7 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
                     <CheckCircle className="w-6 h-6 text-emerald-600 shrink-0" />
                     <p className="text-emerald-800 text-sm font-medium">
-                      No significant greenwashing risk signals identified in preliminary review
+                      {t('dashboard.noGreenwashingSignals')}
                     </p>
                   </div>
                 )}
@@ -354,10 +354,10 @@ export default function DashboardPage() {
             {/* ESRS Detailed Checklist */}
             <div className="card">
               <h3 className="text-xl font-semibold text-slate-800 mb-1">
-                ESRS Compliance Checklist
+                {t('dashboard.esrsChecklist')}
               </h3>
               <p className="text-sm text-slate-500 mb-4">
-                Detailed verification of all European Sustainability Reporting Standards
+                {t('dashboard.esrsChecklistDesc')}
               </p>
               <ESRSDetailedChecklist ref={esrsChecklistRef} csrdGaps={safeAuditData.csrdGaps} />
             </div>
@@ -365,10 +365,10 @@ export default function DashboardPage() {
             {/* Evidence Locker */}
             <div className="card">
               <h3 className="text-xl font-semibold text-slate-800 mb-1">
-                External Context Signals
+                {t('dashboard.externalContextSignals')}
               </h3>
               <p className="text-sm text-slate-500 mb-4">
-                Corporate claims cross-referenced with news, Wikipedia, and carbon benchmarks
+                {t('dashboard.externalContextDesc')}
               </p>
               <EvidenceLocker evidence={safeAuditData.evidenceLocker} />
             </div>
@@ -382,11 +382,11 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-6 gap-4">
                 <h2 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
                   <FileText className="w-5 h-5 text-emerald-600" />
-                  Correction List
+                  {t('dashboard.correctionList')}
                 </h2>
                 {remediationCount > 0 && (
                   <span className="text-sm text-slate-500">
-                    {remediationCount} item{remediationCount !== 1 ? 's' : ''} to review
+                    {remediationCount} {t('dashboard.itemsToReview')}
                   </span>
                 )}
               </div>
@@ -403,10 +403,10 @@ export default function DashboardPage() {
                 <div className="text-center py-12">
                   <CheckCircle className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
                   <p className="text-lg text-slate-700 font-medium">
-                    No critical remediation items identified
+                    {t('dashboard.noRemediationItems')}
                   </p>
                   <p className="text-slate-500 mt-2 text-sm">
-                    No critical areas requiring immediate review were identified in this preliminary assessment.
+                    {t('dashboard.noRemediationDesc')}
                   </p>
                 </div>
               )}
@@ -414,17 +414,12 @@ export default function DashboardPage() {
 
             {/* Next Steps */}
             <div className="card bg-gradient-to-br from-emerald-50 to-slate-50 border-emerald-200">
-              <h3 className="text-lg font-semibold text-slate-800 mb-3">Next Steps</h3>
+              <h3 className="text-lg font-semibold text-slate-800 mb-3">{t('dashboard.nextSteps')}</h3>
               <ul className="space-y-2.5 text-sm text-slate-700">
-                {[
-                  'Review each remediation item and implement suggested changes',
-                  'Ensure all mandatory ESRS disclosures are included',
-                  'Verify claims with Life Cycle Assessment (LCA) documentation',
-                  'Re-run audit after implementing changes',
-                ].map((step, i) => (
+                {['nextStep1', 'nextStep2', 'nextStep3', 'nextStep4'].map((key, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <CheckCircle className="w-4.5 h-4.5 text-emerald-600 mt-0.5 flex-shrink-0" />
-                    <span>{step}</span>
+                    <span>{t(`dashboard.${key}`)}</span>
                   </li>
                 ))}
               </ul>

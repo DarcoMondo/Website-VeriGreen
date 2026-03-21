@@ -5,28 +5,34 @@ import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Cl
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
 
-const INDUSTRIES = [
-  'Automotive',
-  'Agriculture & Food',
-  'Banking & Finance',
-  'Chemicals',
-  'Construction & Real Estate',
-  'Consumer Goods',
-  'Energy & Utilities',
-  'Fashion & Textiles',
-  'Healthcare & Pharma',
-  'Insurance',
-  'Manufacturing',
-  'Mining & Metals',
-  'Oil & Gas',
-  'Retail & E-commerce',
-  'Technology & Software',
-  'Telecommunications',
-  'Transportation & Logistics',
-  'Travel & Hospitality',
-  'Waste Management',
-  'Other',
+const INDUSTRY_KEYS = [
+  'automotive', 'agricultureFood', 'bankingFinance', 'chemicals', 'constructionRealEstate',
+  'consumerGoods', 'energyUtilities', 'fashionTextiles', 'healthcarePharma', 'insurance',
+  'manufacturing', 'miningMetals', 'oilGas', 'retailEcommerce', 'technologySoftware',
+  'telecommunications', 'transportationLogistics', 'travelHospitality', 'wasteManagement', 'other',
 ]
+const INDUSTRY_API_VALUES = {
+  automotive: 'Automotive',
+  agricultureFood: 'Agriculture & Food',
+  bankingFinance: 'Banking & Finance',
+  chemicals: 'Chemicals',
+  constructionRealEstate: 'Construction & Real Estate',
+  consumerGoods: 'Consumer Goods',
+  energyUtilities: 'Energy & Utilities',
+  fashionTextiles: 'Fashion & Textiles',
+  healthcarePharma: 'Healthcare & Pharma',
+  insurance: 'Insurance',
+  manufacturing: 'Manufacturing',
+  miningMetals: 'Mining & Metals',
+  oilGas: 'Oil & Gas',
+  retailEcommerce: 'Retail & E-commerce',
+  technologySoftware: 'Technology & Software',
+  telecommunications: 'Telecommunications',
+  transportationLogistics: 'Transportation & Logistics',
+  travelHospitality: 'Travel & Hospitality',
+  wasteManagement: 'Waste Management',
+  other: 'Other',
+}
 
 export default function UploadPage() {
   const { t, i18n } = useTranslation()
@@ -141,7 +147,7 @@ export default function UploadPage() {
       setUploadData(formData)
       navigate('/scanning')
     } catch (err) {
-      setError('Failed to prepare upload. Please try again.')
+      setError(t('upload.prepareFailed'))
     }
   }
 
@@ -216,8 +222,8 @@ export default function UploadPage() {
                         required
                       >
                         <option value="" disabled>{t('upload.selectIndustry')}</option>
-                        {INDUSTRIES.map(ind => (
-                          <option key={ind} value={ind}>{ind}</option>
+                        {INDUSTRY_KEYS.map(key => (
+                          <option key={key} value={INDUSTRY_API_VALUES[key]}>{t(`industries.${key}`)}</option>
                         ))}
                       </select>
                       <ChevronRight className="absolute right-3 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-slate-400 pointer-events-none" />

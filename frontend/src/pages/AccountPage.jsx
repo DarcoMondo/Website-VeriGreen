@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { User, Lock, Trash2, AlertTriangle, CheckCircle2, Shield, Mail, Key } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../components/Toast'
 import api from '../utils/axiosConfig'
 
 export default function AccountPage() {
+  const { t } = useTranslation()
   const { user, changePassword, deleteAccount, signOut } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
@@ -35,31 +37,31 @@ export default function AccountPage() {
     setPasswordError('')
 
     if (!oldPassword || !newPassword || !confirmPassword) {
-      setPasswordError('All fields are required')
+      setPasswordError(t('account.allFieldsRequired'))
       return
     }
     if (newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters long')
+      setPasswordError(t('account.passwordMinLength'))
       return
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('New passwords do not match')
+      setPasswordError(t('account.passwordsNoMatch'))
       return
     }
     if (oldPassword === newPassword) {
-      setPasswordError('New password must be different from the old password')
+      setPasswordError(t('account.passwordSameAsOld'))
       return
     }
 
     setPasswordLoading(true)
     try {
       await changePassword(oldPassword, newPassword)
-      toast.success('Password changed successfully!')
+      toast.success(t('account.passwordChanged'))
       setOldPassword('')
       setNewPassword('')
       setConfirmPassword('')
     } catch (err) {
-      setPasswordError(err.message || 'Failed to change password.')
+      setPasswordError(err.message || t('account.changePasswordFailed'))
     } finally {
       setPasswordLoading(false)
     }
@@ -70,7 +72,7 @@ export default function AccountPage() {
     setDeleteError('')
 
     if (!deletePassword) {
-      setDeleteError('Please enter your password to confirm')
+      setDeleteError(t('account.enterPasswordConfirm'))
       return
     }
 
@@ -80,7 +82,7 @@ export default function AccountPage() {
       signOut()
       navigate('/')
     } catch (err) {
-      setDeleteError(err.message || 'Failed to delete account.')
+      setDeleteError(err.message || t('account.deleteFailed'))
       setDeleteLoading(false)
     }
   }
@@ -92,10 +94,10 @@ export default function AccountPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-slate-900 mb-1 flex items-center gap-3">
             <User className="w-7 h-7 text-emerald-600" />
-            Account Settings
+            {t('account.title')}
           </h1>
           <p className="text-slate-500">
-            Manage your profile and security preferences
+            {t('account.subtitle')}
           </p>
         </div>
 
@@ -104,7 +106,7 @@ export default function AccountPage() {
           <div className="card">
             <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Shield className="w-5 h-5 text-emerald-600" />
-              Profile
+              {t('account.profile')}
             </h2>
             <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
               <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center">
@@ -126,17 +128,17 @@ export default function AccountPage() {
               <div className="grid grid-cols-3 gap-3 mt-4">
                 <div className="text-center p-3 bg-slate-50 rounded-lg">
                   <p className="text-2xl font-bold text-slate-900">{stats.totalAudits}</p>
-                  <p className="text-xs text-slate-500">Audits</p>
+                  <p className="text-xs text-slate-500">{t('account.audits')}</p>
                 </div>
                 <div className="text-center p-3 bg-slate-50 rounded-lg">
                   <p className="text-2xl font-bold text-slate-900">
                     {stats.averageScore !== null ? stats.averageScore : '—'}
                   </p>
-                  <p className="text-xs text-slate-500">Avg. Score</p>
+                  <p className="text-xs text-slate-500">{t('account.avgScore')}</p>
                 </div>
                 <div className="text-center p-3 bg-slate-50 rounded-lg">
                   <p className="text-2xl font-bold text-slate-900">{stats.riskDistribution?.low || 0}</p>
-                  <p className="text-xs text-slate-500">Low Risk</p>
+                  <p className="text-xs text-slate-500">{t('history.lowRisk')}</p>
                 </div>
               </div>
             )}
@@ -146,11 +148,11 @@ export default function AccountPage() {
           <div className="card">
             <h2 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
               <Key className="w-5 h-5 text-emerald-600" />
-              Change Password
+              {t('account.changePassword')}
             </h2>
             <form onSubmit={handleChangePassword} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Current Password</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.currentPassword')}</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
@@ -158,7 +160,7 @@ export default function AccountPage() {
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
                     className="input-field pl-10"
-                    placeholder="Enter current password"
+                    placeholder={t('account.currentPasswordPlaceholder')}
                     required
                   />
                 </div>
@@ -166,25 +168,25 @@ export default function AccountPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">New Password</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.newPassword')}</label>
                   <input
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="input-field"
-                    placeholder="Min 8 characters"
+                    placeholder={t('account.newPasswordPlaceholder')}
                     required
                     minLength={8}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirm New Password</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.confirmPassword')}</label>
                   <input
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="input-field"
-                    placeholder="Confirm password"
+                    placeholder={t('account.confirmPasswordPlaceholder')}
                     required
                     minLength={8}
                   />
@@ -203,7 +205,7 @@ export default function AccountPage() {
                 disabled={passwordLoading}
                 className="btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               >
-                {passwordLoading ? 'Changing...' : 'Change Password'}
+                {passwordLoading ? t('account.changing') : t('account.changePassword')}
               </button>
             </form>
           </div>
@@ -212,10 +214,10 @@ export default function AccountPage() {
           <div className="card border-red-200 bg-red-50/20">
             <h2 className="text-lg font-semibold text-red-800 mb-2 flex items-center gap-2">
               <Trash2 className="w-5 h-5 text-red-600" />
-              Danger Zone
+              {t('account.dangerZone')}
             </h2>
             <p className="text-sm text-slate-600 mb-4">
-              Once you delete your account, there is no going back. All your audit data will be permanently removed.
+              {t('account.deleteWarning')}
             </p>
 
             {!showDeleteConfirm ? (
@@ -223,20 +225,20 @@ export default function AccountPage() {
                 onClick={() => setShowDeleteConfirm(true)}
                 className="px-4 py-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 font-medium rounded-lg transition-colors text-sm"
               >
-                Delete My Account
+                {t('account.deleteAccount')}
               </button>
             ) : (
               <form onSubmit={handleDeleteAccount} className="space-y-4 p-4 bg-white rounded-xl border border-red-200">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Enter your password to confirm
+                    {t('account.enterPasswordConfirm')}
                   </label>
                   <input
                     type="password"
                     value={deletePassword}
                     onChange={(e) => setDeletePassword(e.target.value)}
                     className="input-field"
-                    placeholder="Enter your password"
+                    placeholder={t('account.enterPasswordPlaceholder')}
                     required
                   />
                 </div>
@@ -258,14 +260,14 @@ export default function AccountPage() {
                     }}
                     className="btn-secondary text-sm"
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="submit"
                     disabled={deleteLoading}
                     className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 text-sm"
                   >
-                    {deleteLoading ? 'Deleting...' : 'Confirm Deletion'}
+                    {deleteLoading ? t('account.deleting') : t('account.confirmDeletion')}
                   </button>
                 </div>
               </form>

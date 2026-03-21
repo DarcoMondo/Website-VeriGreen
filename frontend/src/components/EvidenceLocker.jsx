@@ -1,11 +1,14 @@
 import { AlertTriangle, CheckCircle, HelpCircle, ExternalLink, Newspaper, Globe, BarChart3 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function EvidenceLocker({ evidence }) {
+  const { t } = useTranslation()
+
   // Handle both null/undefined and empty data
   if (!evidence) {
     return (
       <div className="text-center py-8 text-slate-600">
-        <p>No contextual information comparisons available</p>
+        <p>{t('evidenceLocker.noContext')}</p>
       </div>
     )
   }
@@ -15,7 +18,7 @@ export default function EvidenceLocker({ evidence }) {
     if (evidence.length === 0) {
       return (
         <div className="text-center py-8 text-slate-600">
-          <p>No contextual information comparisons available</p>
+          <p>{t('evidenceLocker.noContext')}</p>
         </div>
       )
     }
@@ -41,7 +44,7 @@ export default function EvidenceLocker({ evidence }) {
   if (!hasNews && !hasWiki && !hasBenchmark) {
     return (
       <div className="text-center py-8 text-slate-600">
-        <p>No contextual information comparisons available</p>
+        <p>{t('evidenceLocker.noContext')}</p>
       </div>
     )
   }
@@ -53,9 +56,9 @@ export default function EvidenceLocker({ evidence }) {
         <div className="p-5 rounded-lg border-2 border-blue-200 bg-blue-50">
           <div className="flex items-center gap-2 mb-4">
             <Newspaper className="w-5 h-5 text-blue-600" />
-            <h4 className="font-semibold text-slate-900">Recent News Articles</h4>
+            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.recentNews')}</h4>
             <span className="ml-auto px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-              {newsArticles.length} article{newsArticles.length !== 1 ? 's' : ''} found
+              {newsArticles.length} {newsArticles.length === 1 ? t('evidenceLocker.articlesFound') : t('evidenceLocker.articlesFound_other')}
             </span>
           </div>
           <div className="space-y-3">

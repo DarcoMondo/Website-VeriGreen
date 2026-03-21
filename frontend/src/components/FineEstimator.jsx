@@ -1,11 +1,13 @@
-import { AlertTriangle, Euro } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function FineEstimator({ turnover, riskData }) {
+  const { t, i18n } = useTranslation()
   const maxFine = turnover * 0.05 // 5% of turnover per CSRD Article 51
   const theoreticalMaximumExposure = maxFine * (riskData?.confidenceIndicator || 0.5)
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-EU', {
+    return new Intl.NumberFormat(i18n.language?.startsWith('it') ? 'it-IT' : 'en-EU', {
       style: 'currency',
       currency: 'EUR',
       minimumFractionDigits: 0,
@@ -17,7 +19,7 @@ export default function FineEstimator({ turnover, riskData }) {
     <div>
       <h3 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
         <AlertTriangle className="w-5 h-5 text-red-600" />
-        Illustrative Maximum Exposure
+        {t('dashboard.illustrativeMaxExposure')}
       </h3>
       <div className="space-y-4">
         <div className="p-6 bg-gradient-to-br from-red-50 to-red-100 rounded-lg border-2 border-red-200">
@@ -26,26 +28,26 @@ export default function FineEstimator({ turnover, riskData }) {
               {formatCurrency(theoreticalMaximumExposure)}
             </div>
             <p className="text-sm text-red-600">
-              Illustrative maximum exposure if issues remain unaddressed
+              {t('dashboard.illustrativeMaxExposureNote')}
             </p>
           </div>
         </div>
 
         <div className="space-y-2 text-sm">
           <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">Annual Turnover:</span>
+            <span className="text-slate-700">{t('dashboard.annualTurnover')}</span>
             <span className="font-semibold text-slate-900">
               {formatCurrency(turnover)}
             </span>
           </div>
           <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">Maximum Fine (5% of turnover):</span>
+            <span className="text-slate-700">{t('dashboard.maxFine')}</span>
             <span className="font-semibold text-slate-900">
               {formatCurrency(maxFine)}
             </span>
           </div>
           <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">Confidence Indicator:</span>
+            <span className="text-slate-700">{t('dashboard.confidenceIndicator')}</span>
             <span className="font-semibold text-slate-900">
               {((riskData?.confidenceIndicator || 0) * 100).toFixed(1)}%
             </span>
@@ -54,10 +56,7 @@ export default function FineEstimator({ turnover, riskData }) {
 
         <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
           <p className="text-xs text-yellow-800">
-            <strong>Note:</strong> This is an illustrative calculation for pre-audit purposes only. 
-            Maximum exposure under CSRD Article 51 can reach up to 5% of annual turnover. 
-            This estimate is based on preliminary risk signals and does not constitute a legal 
-            determination. Final assessment must be performed by qualified professionals.
+            {t('dashboard.fineEstimatorNote')}
           </p>
         </div>
       </div>

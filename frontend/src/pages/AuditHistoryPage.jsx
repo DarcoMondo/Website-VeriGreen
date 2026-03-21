@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   History, Shield, AlertTriangle, CheckCircle, Clock,
   Trash2, ExternalLink, TrendingUp, BarChart3, FileText,
@@ -51,14 +52,14 @@ function StatCard({ icon: Icon, label, value, color = 'emerald' }) {
   )
 }
 
-function CustomTooltip({ active, payload }) {
+function CustomTooltip({ active, payload, t, locale }) {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
       <div className="bg-white rounded-lg shadow-xl border border-slate-200 p-3">
         <p className="text-sm font-semibold text-slate-900">{data.company}</p>
-        <p className="text-xs text-slate-500">{new Date(data.date).toLocaleDateString()}</p>
-        <p className="text-sm font-bold text-emerald-600 mt-1">Score: {data.score}/100</p>
+        <p className="text-xs text-slate-500">{new Date(data.date).toLocaleDateString(locale)}</p>
+        <p className="text-sm font-bold text-emerald-600 mt-1">{t('history.score')}: {data.score}/100</p>
       </div>
     )
   }
@@ -66,6 +67,7 @@ function CustomTooltip({ active, payload }) {
 }
 
 export default function AuditHistoryPage() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { setAuditData } = useAuditContext()
   const toast = useToast()
@@ -92,7 +94,7 @@ export default function AuditHistoryPage() {
       setAudits(auditsRes.data.audits || [])
       setStats(statsRes.data)
     } catch (err) {
-      setError('Failed to load audit history')
+      setError(t('history.loadFailed'))
       console.error(err)
     } finally {
       setLoading(false)
@@ -110,21 +112,21 @@ export default function AuditHistoryPage() {
       })
       navigate('/dashboard')
     } catch (err) {
-      toast.error('Failed to load audit')
+      toast.error(t('history.loadAuditFailed'))
     }
   }
 
   const handleDelete = async (auditId) => {
-    if (!window.confirm('Are you sure you want to delete this audit?')) return
+    if (!window.confirm(t('history.deleteConfirm'))) return
     setDeletingId(auditId)
     try {
       await api.delete(`/api/audits/${auditId}`)
       setAudits(prev => prev.filter(a => a.id !== auditId))
-      toast.success('Audit deleted')
+      toast.success(t('history.auditDeleted'))
       const statsRes = await api.get('/api/stats')
       setStats(statsRes.data)
     } catch (err) {
-      toast.error('Failed to delete audit')
+      toast.error(t('history.deleteFailed'))
     } finally {
       setDeletingId(null)
     }
@@ -153,7 +155,7 @@ export default function AuditHistoryPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-10 h-10 text-emerald-600 animate-spin mx-auto mb-4" />
-          <p className="text-slate-500 text-sm">Loading your audit history...</p>
+          <p className="text-slate-500 text-sm">{t('history.loadingHistory')}</p>
         </div>
       </div>
     )
@@ -166,10 +168,10 @@ export default function AuditHistoryPage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-slate-900 mb-1 flex items-center gap-3">
             <History className="w-7 h-7 text-emerald-600" />
-            Audit History
+            {t('history.title')}
           </h1>
           <p className="text-slate-500">
-            Track your compliance progress and review past audits
+            {t('history.subtitle')}
           </p>
         </div>
 
@@ -182,10 +184,10 @@ export default function AuditHistoryPage() {
         {/* Stats Cards */}
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-            <StatCard icon={FileText} label="Total Audits" value={stats.totalAudits} color="blue" />
-            <StatCard icon={BarChart3} label="Avg. Score" value={stats.averageScore !== null ? `${stats.averageScore}/100` : '—'} color="emerald" />
-            <StatCard icon={AlertTriangle} label="High Risk" value={stats.riskDistribution?.high || 0} color="red" />
-            <StatCard icon={CheckCircle} label="Low Risk" value={stats.riskDistribution?.low || 0} color="emerald" />
+            <StatCard icon={FileText} label={t('history.totalAudits')} value={stats.totalAudits} color="blue" />
+            <StatCard icon={BarChart3} label={t('history.avgScore')} value={stats.averageScore !== null ? `${stats.averageScore}/100` : '—'} color="emerald" />
+            <StatCard icon={AlertTriangle} label={t('history.highRisk')} value={stats.riskDistribution?.high || 0} color="red" />
+            <StatCard icon={CheckCircle} label={t('history.lowRisk')} value={stats.riskDistribution?.low || 0} color="emerald" />
           </div>
         )}
 
@@ -194,7 +196,7 @@ export default function AuditHistoryPage() {
           <div className="bg-white rounded-xl border border-slate-200 p-5 mb-6">
             <h2 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-emerald-600" />
-              Compliance Score Trend
+              {t('history.scoreTrend')}
             </h2>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -208,12 +210,12 @@ export default function AuditHistoryPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                   <XAxis
                     dataKey="date"
-                    tickFormatter={(d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    tickFormatter={(d) => new Date(d).toLocaleDateString(i18n.language?.startsWith('it') ? 'it-IT' : 'en-GB', { day: '2-digit', month: 'short' })}
                     stroke="#94a3b8"
                     fontSize={11}
                   />
                   <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip content={(props) => <CustomTooltip {...props} t={t} locale={i18n.language?.startsWith('it') ? 'it-IT' : 'en-GB'} />} />
                   <Area
                     type="monotone"
                     dataKey="score"
@@ -237,7 +239,7 @@ export default function AuditHistoryPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by company or industry..."
+                placeholder={t('history.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
@@ -248,7 +250,7 @@ export default function AuditHistoryPage() {
               className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-600 px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors"
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
-              {sortOrder === 'desc' ? 'Newest first' : 'Oldest first'}
+              {sortOrder === 'desc' ? t('history.newestFirst') : t('history.oldestFirst')}
             </button>
           </div>
 
@@ -256,10 +258,10 @@ export default function AuditHistoryPage() {
             <div className="p-12 text-center">
               <FileText className="w-14 h-14 text-slate-200 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-slate-700 mb-1">
-                {audits.length === 0 ? 'No audits yet' : 'No results found'}
+                {audits.length === 0 ? t('history.noAudits') : t('history.noResults')}
               </h3>
               <p className="text-sm text-slate-500 mb-6">
-                {audits.length === 0 ? 'Upload your first sustainability report to get started.' : 'Try a different search term.'}
+                {audits.length === 0 ? t('history.noAuditsDesc') : t('history.noResultsDesc')}
               </p>
               {audits.length === 0 && (
                 <button
@@ -267,7 +269,7 @@ export default function AuditHistoryPage() {
                   className="btn-primary inline-flex items-center gap-2 text-sm"
                 >
                   <Upload className="w-4 h-4" />
-                  Start Your First Audit
+                  {t('history.startFirstAudit')}
                 </button>
               )}
             </div>
@@ -305,10 +307,10 @@ export default function AuditHistoryPage() {
                             <span>{audit.industry}</span>
                             <span className="flex items-center gap-1">
                               <Clock className="w-3 h-3" />
-                              {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              {date.toLocaleDateString(i18n.language?.startsWith('it') ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </span>
                             {audit.filePages && <span>{audit.filePages}p</span>}
-                            {audit.remediationCount > 0 && <span>{audit.remediationCount} fixes</span>}
+                            {audit.remediationCount > 0 && <span>{audit.remediationCount} {t('history.fixes')}</span>}
                           </div>
                         </div>
 
@@ -319,7 +321,7 @@ export default function AuditHistoryPage() {
                             className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">View</span>
+                            <span className="hidden sm:inline">{t('history.view')}</span>
                           </button>
                           <button
                             onClick={() => handleDelete(audit.id)}
@@ -343,7 +345,7 @@ export default function AuditHistoryPage() {
               {totalPages > 1 && (
                 <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
                   <p className="text-xs text-slate-400">
-                    Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filteredAudits.length)} of {filteredAudits.length}
+                    {t('history.showing', { from: (page - 1) * PAGE_SIZE + 1, to: Math.min(page * PAGE_SIZE, filteredAudits.length), total: filteredAudits.length })}
                   </p>
                   <div className="flex items-center gap-1.5">
                     <button

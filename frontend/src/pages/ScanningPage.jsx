@@ -60,9 +60,7 @@ export default function ScanningPage() {
           setProgressPercent(targetPercent)
         }
 
-        const response = await api.post('/api/upload', uploadData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        })
+        const response = await api.post('/api/upload', uploadData)
 
         if (response.data) {
           if (!response.data.regulatoryExposureIndicator) {
@@ -83,7 +81,9 @@ export default function ScanningPage() {
           setError('LIMIT_EXCEEDED')
           return
         }
-        setError(data?.error || 'Failed to complete audit. Please try again.')
+        const serverError = data?.error || err.message
+        setError(serverError || 'Failed to complete audit. Please try again.')
+        console.error('Audit error:', err.response?.status, data, err)
       }
     }
 
