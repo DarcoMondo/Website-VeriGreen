@@ -4,6 +4,19 @@
 # Copy to /etc/nginx/sites-available/verigreen and symlink to sites-enabled/
 # Then run: sudo certbot --nginx -d verigreen.ddns.net -d api.verigreen.ddns.net
 # Certbot will automatically add HTTPS blocks.
+#
+# IMPORTANTE: Dopo certbot, assicurati che il server block HTTPS (listen 443) per
+# api.verigreen.ddns.net contenga le stesse direttive CORS e il blocco if OPTIONS.
+# Puoi copiare le direttive CORS dal blocco api sotto.
+
+# CORS: origini consentite (deve stare in http context, prima dei server blocks)
+map $http_origin $cors_origin {
+    "https://verigreen.ddns.net" "https://verigreen.ddns.net";
+    "http://verigreen.ddns.net" "http://verigreen.ddns.net";
+    "http://localhost:5173" "http://localhost:5173";
+    "http://127.0.0.1:5173" "http://127.0.0.1:5173";
+    default "";
+}
 
 # --- Frontend: verigreen.ddns.net ---
 server {
@@ -47,11 +60,27 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # CORS — so preflight and error responses always have headers
+    add_header Access-Control-Allow-Origin $cors_origin always;
+    add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "Content-Type, Authorization, Accept" always;
+    add_header Access-Control-Max-Age 86400 always;
+
     # Gzip compression
     gzip on;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript;
     gzip_min_length 256;
     gzip_vary on;
+
+    # Preflight: respond immediately, do not proxy
+    if ($request_method = OPTIONS) {
+        add_header Access-Control-Allow-Origin $cors_origin;
+        add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS";
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization, Accept";
+        add_header Access-Control-Max-Age 86400;
+        add_header Content-Length 0;
+        return 204;
+    }
 
     location / {
         proxy_pass http://127.0.0.1:5001;
