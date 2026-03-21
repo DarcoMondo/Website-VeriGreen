@@ -51,6 +51,7 @@ os.makedirs(UPLOAD_FOLDER_ABS, exist_ok=True)
 init_db(app)
 
 # Import models AFTER db init
+from sqlalchemy.orm import defer
 from models import Audit, User
 
 logger = logging.getLogger(__name__)
@@ -294,14 +295,15 @@ def list_audits():
         user_sub = request.user.get('sub')
         if not user_sub:
             return jsonify({"error": "User sub missing"}), 401
-        audits = Audit.query.filter_by(
+        # Defer results to avoid loading huge JSON blobs (causes psycopg2 sync error)
+        audits = Audit.query.options(defer(Audit.results)).filter_by(
             user_sub=user_sub
         ).order_by(Audit.created_at.desc()).all()
 
         summaries = []
         for a in audits:
             try:
-                summaries.append(a.to_summary())
+                summaries.append(a.to_summary(include_results=False))
             except Exception as ex:
                 logger.exception("Error serializing audit %s: %s", a.id, ex)
                 summaries.append({
@@ -371,7 +373,7 @@ def delete_audit(audit_id):
 def user_stats():
     """Get aggregated stats for the current user."""
     try:
-        audits = Audit.query.filter_by(
+        audits = Audit.query.options(defer(Audit.results)).filter_by(
             user_sub=request.user['sub']
         ).order_by(Audit.created_at.desc()).all()
 
