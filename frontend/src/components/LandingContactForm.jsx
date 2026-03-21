@@ -91,7 +91,7 @@ export default function LandingContactForm() {
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <Mail className="w-4 h-4 text-emerald-600" />
-          <span>Response time: usually within 24–48 hours.</span>
+          <span>{t('contact.responseTime')}</span>
         </div>
       </div>
 
