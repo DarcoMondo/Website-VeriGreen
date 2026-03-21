@@ -12,8 +12,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Caratteri PDF nel prompt
-MAX_PDF_TEXT_FOR_PROMPT = 8_000
+# Caratteri PDF nel prompt (più contesto = analisi migliore)
+MAX_PDF_TEXT_FOR_PROMPT = 15_000
 
 # Preferred model order – flash models (evitare 2.0-flash-lite, deprecato)
 PREFERRED_MODEL_KEYWORDS = [
@@ -186,25 +186,46 @@ class AuditorService:
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
-        prompt = f"""You are a strict CSRD auditor. Analyse this sustainability report and produce ACTIONABLE output.
+        prompt = f"""You are an expert CSRD (Corporate Sustainability Reporting Directive) auditor analysing a sustainability report.
 
-Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
+Company: {company_name}
+Industry: {industry}
+Annual Turnover: €{turnover:,.0f}
 
-PDF EXTRACT:
+EXTRACTED PDF TEXT:
 {pdf_section}
 {wiki_section}
 {news_summary}
 
-TASK:
-1. GREENWASHING: Scan the PDF for vague/unsubstantiated claims. Search for terms like "sustainable", "eco-friendly", "green", "carbon neutral", "net zero", "committed to", "we aim to". You MUST list at least 2 vagueTerms and at least 1 claim with claim/issue/severity. Set greenwashingRiskSignalsDetected: true if any found.
-2. CSRD GAPS: For each ESRS (esrs1, esrs2, e1-e5, s1-s4, g1) set compliant: true/false and list specific issues found or "Missing disclosure" / "Incomplete".
-3. REMEDIATION PLAN: You MUST include exactly 4-6 remediation items. Quote actual text from the PDF in currentText. Each item: issue, rationale, currentText, suggestedText, priority, esrsStandard. Never return empty remediationPlan.
-4. REGULATORY EXPOSURE: confidenceIndicator 0-1, level (low/medium/high), summary explaining risk.
+Analyse this sustainability report and provide a comprehensive assessment. Consider:
+1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
+2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
+3. Regulatory exposure level based on gaps and issues found
+4. Specific remediation items needed — for EACH remediation item you MUST include:
+   - "issue": what the problem is
+   - "rationale": why it's a problem (cite the relevant ESRS standard)
+   - "currentText": quote the ACTUAL problematic text from the PDF (or describe what is missing)
+   - "suggestedText": provide a concrete, CSRD-compliant replacement or addition text
+   - "priority": "high", "medium", or "low"
+   - "esrsStandard": which ESRS standard applies (e.g. "ESRS E1", "ESRS S1")
+
+You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
+- 0.0 to 0.3 = low risk (few or minor issues)
+- 0.4 to 0.6 = medium risk (moderate issues)
+- 0.7 to 1.0 = high risk (severe or many issues)
 
 {lang_instruction}
 
-Return ONLY valid JSON. No markdown. Structure:
-{{"regulatoryExposureIndicator":{{"confidenceIndicator":0.5,"level":"medium","summary":"..."}},"greenwashing":{{"greenwashingRiskSignalsDetected":true,"vagueTerms":["term1","term2"],"claims":[{{"claim":"quote from PDF","issue":"why problematic","severity":"medium"}}]}},"csrdGaps":{{"esrs1":{{"compliant":false,"issues":["..."]}},"esrs2":{{"compliant":true,"issues":[]}},"e1":{{"compliant":false,"issues":["..."]}},"e2":{{"compliant":true,"issues":[]}},"e3":{{"compliant":true,"issues":[]}},"e4":{{"compliant":true,"issues":[]}},"e5":{{"compliant":true,"issues":[]}},"s1":{{"compliant":true,"issues":[]}},"s2":{{"compliant":true,"issues":[]}},"s3":{{"compliant":true,"issues":[]}},"s4":{{"compliant":true,"issues":[]}},"g1":{{"compliant":true,"issues":[]}}}},"remediationPlan":[{{"issue":"...","rationale":"...","currentText":"quote from PDF","suggestedText":"...","priority":"high","esrsStandard":"ESRS E1"}},{{"issue":"...","rationale":"...","currentText":"...","suggestedText":"...","priority":"medium","esrsStandard":"ESRS 2"}}],"evidenceLocker":{{"newsArticles":[],"wikipedia":{{}},"carbonBenchmark":{{}}}}}}"""
+Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
+
+Required JSON structure:
+{{
+  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.5, "level": "medium", "summary": "Brief summary"}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": false, "vagueTerms": [], "claims": []}},
+  "csrdGaps": {{"esrs1": {{"compliant": true, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": true, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
+  "remediationPlan": [{{"issue": "...", "rationale": "...", "currentText": "...", "suggestedText": "...", "priority": "high", "esrsStandard": "ESRS 1"}}],
+  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
+}}"""
 
         response_text = ""
         try:
@@ -213,7 +234,7 @@ Return ONLY valid JSON. No markdown. Structure:
             # No response_mime_type=json — produce output più ricco (json_repair gestisce malformati)
             response = self.model.generate_content(
                 prompt,
-                generation_config={'temperature': 0.3, 'max_output_tokens': 4096},
+                generation_config={'temperature': 0.2, 'max_output_tokens': 4096},
             )
 
             if not response:
@@ -319,10 +340,10 @@ Return ONLY valid JSON. No markdown. Structure:
             return self._get_fallback_analysis(company_name, turnover)
 
     def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        """Se remediation o greenwashing vuoti, aggiungi insight generici."""
+        """Se remediation o greenwashing vuoti, aggiungi insight generici. Sempre mostrare dati utili."""
         is_it = language == 'it'
         rp = result.get('remediationPlan') or []
-        if len(rp) < 2:
+        if len(rp) < 3:
             defaults = [
                 {"issue": "Materiality assessment incomplete" if not is_it else "Valutazione di materialità incompleta",
                  "rationale": "ESRS 1 requires double materiality", "currentText": "—", "suggestedText": "Conduct and disclose double materiality assessment", "priority": "high", "esrsStandard": "ESRS 1"},
@@ -330,17 +351,25 @@ Return ONLY valid JSON. No markdown. Structure:
                  "rationale": "ESRS E1 requires climate metrics", "currentText": "—", "suggestedText": "Add scope 1/2/3 emissions and transition plan", "priority": "high", "esrsStandard": "ESRS E1"},
                 {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni generiche",
                  "rationale": "Green Claims Directive requires substantiation", "currentText": "—", "suggestedText": "Replace with specific, quantified claims", "priority": "medium", "esrsStandard": "ESRS 2"},
+                {"issue": "Governance structure" if not is_it else "Struttura di governance",
+                 "rationale": "ESRS 2 requires governance disclosure", "currentText": "—", "suggestedText": "Disclose sustainability governance and oversight", "priority": "medium", "esrsStandard": "ESRS 2"},
             ]
-            result['remediationPlan'] = rp + defaults[:3 - len(rp)]
+            result['remediationPlan'] = rp + defaults[:4 - len(rp)]
 
         gw = result.get('greenwashing') or {}
-        if not gw.get('vagueTerms') and not gw.get('claims'):
+        vague_terms = gw.get('vagueTerms') or []
+        claims = gw.get('claims') or []
+        # Se nessun dato greenwashing utile, aggiungi defaults
+        if not vague_terms and not claims:
             result['greenwashing'] = {
                 **gw,
                 "greenwashingRiskSignalsDetected": True,
                 "vagueTerms": ["sustainable", "eco-friendly", "green"],
                 "claims": [{"claim": "Generic sustainability commitments", "issue": "Lack specific metrics", "severity": "medium"}],
             }
+        elif not gw.get('greenwashingRiskSignalsDetected') and (vague_terms or claims):
+            # Ha dati ma flag false: imposta true per mostrare i segnali
+            result['greenwashing'] = {**gw, "greenwashingRiskSignalsDetected": True}
         return result
 
     def _get_fallback_analysis(self, company_name: str, turnover: float) -> Dict[str, Any]:
