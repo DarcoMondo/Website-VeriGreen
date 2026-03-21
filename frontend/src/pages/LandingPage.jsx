@@ -182,13 +182,18 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <button onClick={() => scrollToSection('stats')} className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 text-white/50 hover:text-white transition-colors">
-            <ChevronDown className="w-8 h-8 animate-bounce" />
-          </button>
         </section>
 
         {/* ========== STATS ========== */}
         <section id="stats" className="relative -mt-12 z-20">
+          {/* Arrow: inside stats section so it layers above the card (z-30 > card) */}
+          <button
+            onClick={() => scrollToSection('stats')}
+            className="absolute -top-14 left-1/2 -translate-x-1/2 z-30 text-white/70 hover:text-white transition-colors drop-shadow-lg"
+            aria-label="Scroll to stats"
+          >
+            <ChevronDown className="w-10 h-10 animate-bounce" />
+          </button>
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <AnimatedSection>
               <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
