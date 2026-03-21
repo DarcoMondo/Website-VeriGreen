@@ -185,39 +185,32 @@ class AuditorService:
 
         pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
 
-        prompt = f"""PURPOSE: This tool helps companies rewrite their sustainability reports to comply with EU Green Claims Directive and CSRD. For each remediation item, the user MUST see: (1) the EXACT problematic text from their document, (2) how it should be rewritten correctly.
+        prompt = f"""PURPOSE: Help companies rewrite sustainability reports for EU Green Claims + CSRD.
 
-Company: {company_name}
-Industry: {industry}
-Annual Turnover: €{turnover:,.0f}
+Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
-=== DOCUMENT TEXT (search here for text to quote) ===
+=== DOCUMENT TEXT ===
 {pdf_section}
 {wiki_section}
 {news_summary}
-=== END DOCUMENT ===
+=== END ===
 
-TASK 1 — greenwashing.claims: For EACH vague/unsubstantiated statement in the document:
-- claim: COPY THE EXACT SENTENCE from the document (verbatim)
-- issue: SPECIFIC problem — e.g. "Dichiarazione generica senza metriche" / "Claim lacks quantitative data" / "No LCA or evidence cited"
-- severity: "high" | "medium" | "low"
-Also fill vagueTerms with problematic terms found (e.g. "sostenibile", "eco-friendly", "impegnati").
+CRITICAL — remediationPlan: EVERY item MUST have:
+- currentText: EXACT sentence copied from document above (the wrong text)
+- suggestedText: CORRECTED version (how it should be written)
 
-TASK 2 — remediationPlan: For EACH problematic passage:
-- currentText: COPY THE EXACT SENTENCE from the document
-- suggestedText: REWRITE it correctly — specific metrics, evidence, ESRS-compliant language
+Example: currentText: "We are committed to sustainable growth" / suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020. 65% renewable energy. See Appendix 3."
 
-EXAMPLE greenwashing claim: claim: "Siamo impegnati nella crescita sostenibile" — issue: "Dichiarazione generica senza dati quantitativi né riferimenti a obiettivi misurabili" — severity: "medium"
-EXAMPLE remediation: currentText: "We are committed to sustainable growth" — suggestedText: "We reduced Scope 1+2 emissions by 18% vs 2020 baseline. 65% renewable energy. See Annex 3."
+greenwashing.claims: claim=exact quote, issue=specific problem, severity.
 
-Produce 4-6 remediation items. At least 2-4 greenwashing claims with exact quotes. No paraphrasing.
+Produce 4-6 remediation items. currentText and suggestedText MUST NOT be empty. Quote real text from the document.
 
 {lang_instruction}
 
-Return ONLY valid JSON. Structure:
+Return ONLY valid JSON:
 {{
   "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "..."}},
-  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": ["term1", "term2"], "claims": [{{"claim": "EXACT QUOTE FROM DOCUMENT", "issue": "Specific problem (why it violates Green Claims)", "severity": "medium"}}]}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": [{{"claim": "exact quote", "issue": "problem", "severity": "medium"}}]}},
   "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{}}, "e1": {{}}, "e2": {{}}, "e3": {{}}, "e4": {{}}, "e5": {{}}, "s1": {{}}, "s2": {{}}, "s3": {{}}, "s4": {{}}, "g1": {{}}}},
   "remediationPlan": [
     {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2"}}
@@ -342,20 +335,38 @@ Return ONLY valid JSON. Structure:
         is_it = language == 'it'
         rp = result.get('remediationPlan') or []
 
-        # Fallback solo se ZERO item — Gemini non ha estratto. Suggerimenti generici utili.
-        if len(rp) == 0:
-            result['remediationPlan'] = [
+        # Normalizza ogni item: chiavi snake_case, claim->currentText, riempi vuoti
+        norm = []
+        for item in rp:
+            if not isinstance(item, dict):
+                continue
+            i = dict(item)
+            i['currentText'] = i.get('currentText') or i.get('current_text') or i.get('claim') or ''
+            i['suggestedText'] = i.get('suggestedText') or i.get('suggested_text') or ''
+            # Se currentText/suggestedText vuoti ma abbiamo issue, usa placeholder utile
+            if not i['currentText'] and i.get('issue'):
+                i['currentText'] = f"[Lacuna: {i['issue']}]" if is_it else f"[Gap: {i['issue']}]"
+            if not i['suggestedText'] and i.get('rationale'):
+                i['suggestedText'] = i['rationale']
+            if not i['suggestedText']:
+                i['suggestedText'] = "Aggiungere disclosure specifica con metriche e riferimenti." if is_it else "Add specific disclosure with metrics and references."
+            norm.append(i)
+        result['remediationPlan'] = norm
+
+        if len(norm) < 3:
+            defaults = [
                 {"issue": "Vague sustainability claims" if not is_it else "Dichiarazioni di sostenibilità vaghe",
                  "rationale": "Green Claims Directive requires substantiated claims.",
-                 "currentText": "Cerca nel report frasi come 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati a supporto." if is_it else "Search the report for phrases like 'committed to', 'sustainable', 'eco-friendly' without supporting data.",
-                 "suggestedText": "Sostituisci con metriche specifiche: es. 'Abbiamo ridotto le emissioni Scope 1 del X% vs baseline Y. Fonte: Appendice Z.'" if is_it else "Replace with specific metrics: e.g. 'We reduced Scope 1 emissions by X% vs Y baseline. Source: Appendix Z.'",
+                 "currentText": "Cerca frasi come 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati." if is_it else "Search for 'committed to', 'sustainable', 'eco-friendly' without data.",
+                 "suggestedText": "Sostituisci con: 'Abbiamo ridotto emissioni Scope 1 del X% vs baseline Y. Fonte: Allegato Z.'" if is_it else "Replace with: 'We reduced Scope 1 emissions by X% vs Y baseline. Source: Appendix Z.'",
                  "priority": "high", "esrsStandard": "ESRS 2"},
                 {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3",
                  "rationale": "ESRS E1 requires value chain emissions.",
-                 "currentText": "Verifica se il report include emissioni Scope 3 (catena del valore)." if is_it else "Check if the report includes Scope 3 emissions (value chain).",
-                 "suggestedText": "Aggiungi emissioni Scope 3 per categoria (acquisti, viaggi, ecc.) con metodologia." if is_it else "Add Scope 3 emissions by category (purchases, travel, etc.) with methodology.",
+                 "currentText": "Verifica disclosure emissioni Scope 3 nel report." if is_it else "Check Scope 3 emissions disclosure in the report.",
+                 "suggestedText": "Aggiungi Scope 3 per categoria (acquisti, viaggi) con metodologia." if is_it else "Add Scope 3 by category (purchases, travel) with methodology.",
                  "priority": "high", "esrsStandard": "ESRS E1"},
             ]
+            result['remediationPlan'] = norm + defaults[:3 - len(norm)]
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):

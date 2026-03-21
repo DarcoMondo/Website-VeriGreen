@@ -70,8 +70,8 @@ export default function RemediationItem({ item, index }) {
         </div>
       </button>
 
-      {/* Expanded content */}
-      {expanded && (currentText || suggestedText) && (
+      {/* Expanded content - sempre mostra i box testo incriminato / come dovrebbe essere */}
+      {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* Testo incriminato - esattamente com'è nel documento */}
