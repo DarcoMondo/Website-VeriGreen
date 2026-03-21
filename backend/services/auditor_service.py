@@ -12,8 +12,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
-MAX_PDF_TEXT_FOR_PROMPT = 8_000
+# Maximum characters of PDF text to include in the Gemini prompt
+MAX_PDF_TEXT_FOR_PROMPT = 10_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 PREFERRED_MODEL_KEYWORDS = [
@@ -216,9 +216,16 @@ You MUST return a valid JSON object with this structure. The confidenceIndicator
 
 {lang_instruction}
 
-Return ONLY valid JSON, no markdown. Structure:
-{{"regulatoryExposureIndicator":{{"confidenceIndicator":0.5,"level":"medium","summary":"..."}},"greenwashing":{{"greenwashingRiskSignalsDetected":false,"vagueTerms":[],"claims":[]}},"csrdGaps":{{"esrs1":{{"compliant":true,"issues":[]}},...}},"remediationPlan":[{{"issue":"...","rationale":"...","currentText":"...","suggestedText":"...","priority":"high","esrsStandard":"ESRS 1"}}],"evidenceLocker":{{"newsArticles":[],"wikipedia":{{}},"carbonBenchmark":{{}}}}}}
-Max 5 remediation items. confidenceIndicator 0=low risk, 1=high risk."""
+Return ONLY the JSON object, no markdown code blocks, no explanations. Start with {{ and end with }}.
+
+Required JSON structure:
+{{
+  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.5, "level": "medium", "summary": "Brief summary"}},
+  "greenwashing": {{"greenwashingRiskSignalsDetected": false, "vagueTerms": [], "claims": []}},
+  "csrdGaps": {{"esrs1": {{"compliant": true, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": true, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
+  "remediationPlan": [{{"issue": "...", "rationale": "...", "currentText": "...", "suggestedText": "...", "priority": "high", "esrsStandard": "ESRS 1"}}],
+  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
+}}"""
 
         response_text = ""
         try:
@@ -229,7 +236,7 @@ Max 5 remediation items. confidenceIndicator 0=low risk, 1=high risk."""
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.2,
-                    'max_output_tokens': 2048,
+                    'max_output_tokens': 4096,
                 }
             except Exception:
                 pass

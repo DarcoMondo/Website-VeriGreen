@@ -4,12 +4,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Tables are slow — skip them for speed (text only)
-MAX_FULL_PAGES = 0
-# Max pages to process (fewer = faster)
-MAX_TEXT_ONLY_PAGES = 15
-# Max chars (prompt uses 8k)
-MAX_CHARS = 20_000
+# First N pages: text + tables. Rest: text only.
+MAX_FULL_PAGES = 5
+# Max pages to process
+MAX_TEXT_ONLY_PAGES = 20
+# Max chars (prompt uses 10k)
+MAX_CHARS = 25_000
 
 
 class PDFExtractor:
