@@ -15,13 +15,11 @@ logger = logging.getLogger(__name__)
 # Caratteri PDF nel prompt (meno = più veloce)
 MAX_PDF_TEXT_FOR_PROMPT = 6_000
 
-# Preferred model order – lite/fast first
+# Preferred model order – flash models (evitare 2.0-flash-lite, deprecato)
 PREFERRED_MODEL_KEYWORDS = [
-    'gemini-2.0-flash-lite',
+    'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
     'gemini-2.0-flash',
-    'gemini-2.5-flash',
-    'gemini-flash-lite-latest',
     'gemini-flash-latest',
     'gemini-1.5-flash',
     'gemini-2.5-pro',
