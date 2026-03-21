@@ -17,6 +17,7 @@ i18n
       caches: ['localStorage'],
       lookupLocalStorage: 'verigreen_lang',
     },
+    react: { useSuspense: false },
   })
 
 export default i18n

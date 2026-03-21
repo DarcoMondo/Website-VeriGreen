@@ -51,7 +51,19 @@
       "badge": "Features",
       "title": "Everything You Need for {{highlight}}",
       "titleHighlight": "Full Compliance",
-      "subtitle": "A complete compliance toolkit powered by AI. From detection to remediation, every angle covered."
+      "subtitle": "A complete compliance toolkit powered by AI. From detection to remediation, every angle covered.",
+      "f1Title": "AI-Powered Greenwashing Detection",
+      "f1Desc": "Our AI engine scans your sustainability reports against CSRD and Green Claims Directive standards, flagging vague, misleading, or unsubstantiated environmental claims.",
+      "f2Title": "CSRD Gap Analysis",
+      "f2Desc": "Identifies missing ESRS disclosures, incomplete metrics, and non-compliant sections. Get a gap-by-gap breakdown mapped to the 12 European Sustainability Reporting Standards.",
+      "f3Title": "Smart Remediation Engine",
+      "f3Desc": "Don't just find problems — fix them. The AI generates precise text rewrites, suggests data sources, and provides a prioritized action plan to close compliance gaps.",
+      "f4Title": "Regulatory Fine Estimator",
+      "f4Desc": "Calculate your potential exposure under CSRD Article 51 penalties (up to 5% of annual turnover). Understand your financial risk before submitting your report.",
+      "f5Title": "Evidence Locker",
+      "f5Desc": "Cross-references your claims against real-world data — news articles, Wikipedia entries, and industry carbon benchmarks — to verify or challenge every statement in your report.",
+      "f6Title": "Confidence Scoring",
+      "f6Desc": "A transparent 0–100 confidence score shows how compliant your report is, with visual breakdowns by category and ESRS standard so you know exactly where to focus."
     },
     "howItWorks": {
       "badge": "How It Works",
@@ -95,11 +107,89 @@
       "title": "Send us your request"
     },
     "finalCta": {
+      "badge": "Upload, scan, and fix — all in one platform",
       "title": "Ready to Audit Your {{highlight}}?",
       "titleHighlight": "Sustainability Report?",
       "authenticated": "Upload your sustainability report and receive a full CSRD compliance analysis with remediation guidance.",
       "anonymous": "Create an account, upload your PDF, and receive a full CSRD compliance analysis with remediation guidance — no credit card needed.",
-      "createAccount": "Create Your Account"
+      "createAccount": "Create Your Account",
+      "signIn": "Sign In"
+    },
+    "regulationBullets": {
+      "csrdTitle": "CSRD applies to 50,000+ EU companies",
+      "csrdDesc": "From FY2024, large companies must report under the 12 European Sustainability Reporting Standards (ESRS), with SMEs following from 2026.",
+      "greenClaimsTitle": "Green Claims Directive bans vague language",
+      "greenClaimsDesc": "Terms like \"eco-friendly\", \"green\", or \"climate neutral\" are prohibited without robust scientific evidence and third-party verification.",
+      "penaltiesTitle": "Penalties up to 5% of annual turnover",
+      "penaltiesDesc": "CSRD Article 51 empowers Member States to impose financial penalties proportionate to turnover for non-compliant reporting."
+    },
+    "regulationExample": {
+      "label": "Example: Greenwash Claim Detected",
+      "claim": "\"Our carbon footprint was reduced by 50%\"",
+      "issue": "No baseline year, methodology, or third-party verification provided"
+    },
+    "heroBadges": {
+      "complianceScore": "Compliance Score",
+      "complianceScale": "0–100 Scale",
+      "autoRemediation": "Auto-Remediation",
+      "aiFixes": "AI-Generated Fixes"
+    },
+    "pricingFeatures": {
+      "free1": "3 documents / day",
+      "free2": "3 scans / day",
+      "free3": "ESRS & Green Claims report",
+      "free4": "PDF export",
+      "pro1": "50 documents / day",
+      "pro2": "50 scans / day",
+      "pro3": "Everything in Free",
+      "pro4": "Priority processing",
+      "pro5": "Extended audit history",
+      "business1": "200 documents / day",
+      "business2": "200 scans / day",
+      "business3": "Everything in Pro",
+      "business4": "Dedicated technical support",
+      "business5": "Custom onboarding",
+      "enterprise1": "Unlimited documents",
+      "enterprise2": "Unlimited scans",
+      "enterprise3": "Everything in Business",
+      "enterprise4": "Dedicated account manager",
+      "enterprise5": "SLA & custom integrations"
+    },
+    "trustCards": {
+      "fastTitle": "Fast audit output",
+      "fastDesc": "Upload your report and get instant compliance insights: score, risk level, gaps, and remediation guidance.",
+      "evidenceTitle": "Evidence locker",
+      "evidenceDesc": "Claims are cross-referenced so you can verify what stands and what needs stronger support.",
+      "pdfTitle": "PDFs are cleaned up",
+      "pdfDesc": "After analysis, the uploaded file is removed from the server. Your audit results remain linked to your account.",
+      "upgradeTitle": "Upgrade when you need it",
+      "upgradeDesc": "Daily limits depend on your plan. When you hit them, you'll be prompted to contact us for an upgrade."
+    },
+    "faq": {
+      "fileTypesQ": "Which file types are supported?",
+      "fileTypesA": "Only PDF files, up to 100MB per upload.",
+      "creditCardQ": "Do I need a credit card to try?",
+      "creditCardA": "No credit card needed. Start with Free and upload your first report.",
+      "limitPopupQ": "What triggers the limit popup?",
+      "limitPopupA": "When daily document/scan limits are reached, the upload returns LIMIT_EXCEEDED and you'll get an upgrade CTA.",
+      "afterAuditQ": "What do I receive after the audit?",
+      "afterAuditA": "A compliance overview with scoring, detected gaps, and a prioritized remediation plan you can use in your report."
+    },
+    "why": {
+      "badge": "What you get",
+      "title": "Actionable compliance insights",
+      "desc": "VeriGreen doesn't just flag issues. It generates a remediation plan with clear mapping to ESRS, plus evidence to support your claims.",
+      "bullet1": "Covers all 12 ESRS standards (E1–E5, S1–S4, G1, ESRS 1 & 2)",
+      "bullet2": "Cross-references claims against real-world news and data",
+      "bullet3": "AI-generated text rewrites for non-compliant sections",
+      "bullet4": "Prioritized remediation plan with ESRS standard mapping"
+    },
+    "footer": {
+      "tagline": "AI-powered CSRD compliance auditing. Detect greenwashing, identify regulatory gaps, and generate remediation plans — all in one platform.",
+      "poweredBy": "Powered by AI",
+      "navigation": "Navigation",
+      "regulation": "Regulation",
+      "copyright": "© {{year}} VeriGreen. All rights reserved."
     }
   },
   "upload": {

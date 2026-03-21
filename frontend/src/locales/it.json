@@ -51,7 +51,19 @@
       "badge": "Funzionalità",
       "title": "Tutto ciò che serve per la {{highlight}}",
       "titleHighlight": "piena conformità",
-      "subtitle": "Un toolkit completo per la conformità con AI. Dal rilevamento al rimedio, ogni aspetto coperto."
+      "subtitle": "Un toolkit completo per la conformità con AI. Dal rilevamento al rimedio, ogni aspetto coperto.",
+      "f1Title": "Rilevamento greenwashing con AI",
+      "f1Desc": "Il motore AI analizza i report di sostenibilità rispetto a CSRD e Green Claims Directive, segnalando dichiarazioni vaghe, fuorvianti o non supportate.",
+      "f2Title": "Gap analysis CSRD",
+      "f2Desc": "Individua disclosure ESRS mancanti, metriche incomplete e sezioni non conformi. Breakdown gap-by-gap sui 12 standard ESRS.",
+      "f3Title": "Motore di rimedio intelligente",
+      "f3Desc": "Non solo problemi: anche le soluzioni. L'AI genera riscritture precise, suggerisce fonti e fornisce un piano d'azione prioritizzato.",
+      "f4Title": "Stima sanzioni normative",
+      "f4Desc": "Calcola l'esposizione potenziale alle sanzioni dell'Art. 51 CSRD (fino al 5% del fatturato). Valuta il rischio prima di pubblicare.",
+      "f5Title": "Evidence Locker",
+      "f5Desc": "Confronta le tue dichiarazioni con dati reali — notizie, Wikipedia, benchmark settoriali — per verificare ogni affermazione.",
+      "f6Title": "Confidence Scoring",
+      "f6Desc": "Un punteggio 0–100 mostra il livello di conformità con breakdown visivi per categoria e standard ESRS."
     },
     "howItWorks": {
       "badge": "Come funziona",
@@ -95,11 +107,89 @@
       "title": "Inviaci la tua richiesta"
     },
     "finalCta": {
+      "badge": "Upload, scansione e correzione — tutto in una piattaforma",
       "title": "Pronto ad auditare il tuo {{highlight}}?",
       "titleHighlight": "report di sostenibilità?",
       "authenticated": "Carica il report di sostenibilità e ricevi un'analisi completa di conformità CSRD con indicazioni di rimedio.",
       "anonymous": "Crea un account, carica il PDF e ricevi un'analisi completa di conformità CSRD — senza carta di credito.",
-      "createAccount": "Crea il tuo account"
+      "createAccount": "Crea il tuo account",
+      "signIn": "Accedi"
+    },
+    "regulationBullets": {
+      "csrdTitle": "Il CSRD si applica a 50.000+ aziende UE",
+      "csrdDesc": "Dal FY2024, le grandi aziende devono rendicontare secondo i 12 standard ESRS, con le PMI dal 2026.",
+      "greenClaimsTitle": "La Green Claims Directive vieta termini vaghi",
+      "greenClaimsDesc": "Termini come \"eco-friendly\", \"verde\" o \"climate neutral\" sono vietati senza prove scientifiche e verifica terza parte.",
+      "penaltiesTitle": "Sanzioni fino al 5% del fatturato annuale",
+      "penaltiesDesc": "L'Art. 51 CSRD autorizza gli Stati membri a imporre sanzioni finanziarie proporzionali al fatturato."
+    },
+    "regulationExample": {
+      "label": "Esempio: dichiarazione greenwash rilevata",
+      "claim": "\"La nostra impronta carbonica è stata ridotta del 50%\"",
+      "issue": "Nessun anno base, metodologia o verifica terza parte forniti"
+    },
+    "heroBadges": {
+      "complianceScore": "Punteggio conformità",
+      "complianceScale": "Scala 0–100",
+      "autoRemediation": "Auto-rimedio",
+      "aiFixes": "Correzioni AI"
+    },
+    "pricingFeatures": {
+      "free1": "3 documenti / giorno",
+      "free2": "3 scansioni / giorno",
+      "free3": "Report ESRS & Green Claims",
+      "free4": "Esportazione PDF",
+      "pro1": "50 documenti / giorno",
+      "pro2": "50 scansioni / giorno",
+      "pro3": "Tutto di Free",
+      "pro4": "Elaborazione prioritaria",
+      "pro5": "Cronologia audit estesa",
+      "business1": "200 documenti / giorno",
+      "business2": "200 scansioni / giorno",
+      "business3": "Tutto di Pro",
+      "business4": "Supporto tecnico dedicato",
+      "business5": "Onboarding personalizzato",
+      "enterprise1": "Documenti illimitati",
+      "enterprise2": "Scansioni illimitate",
+      "enterprise3": "Tutto di Business",
+      "enterprise4": "Account manager dedicato",
+      "enterprise5": "SLA e integrazioni su misura"
+    },
+    "trustCards": {
+      "fastTitle": "Output audit veloce",
+      "fastDesc": "Carica il report e ottieni subito insight di conformità: punteggio, livello di rischio, gap e indicazioni di rimedio.",
+      "evidenceTitle": "Evidence locker",
+      "evidenceDesc": "Le dichiarazioni sono incrociate per verificare cosa regge e cosa richiede supporto più solido.",
+      "pdfTitle": "I PDF vengono eliminati",
+      "pdfDesc": "Dopo l'analisi, il file caricato viene rimosso dal server. I risultati restano collegati al tuo account.",
+      "upgradeTitle": "Passa di piano quando serve",
+      "upgradeDesc": "I limiti giornalieri dipendono dal piano. Quando li raggiungi, ti verrà chiesto di contattarci per l'upgrade."
+    },
+    "faq": {
+      "fileTypesQ": "Quali formati sono supportati?",
+      "fileTypesA": "Solo PDF, fino a 100MB per upload.",
+      "creditCardQ": "Serve una carta di credito per provare?",
+      "creditCardA": "Nessuna carta richiesta. Inizia con Free e carica il tuo primo report.",
+      "limitPopupQ": "Cosa attiva il popup dei limiti?",
+      "limitPopupA": "Quando raggiungi i limiti giornalieri di documenti/scansioni, l'upload restituisce LIMIT_EXCEEDED e vedrai un CTA per l'upgrade.",
+      "afterAuditQ": "Cosa ricevo dopo l'audit?",
+      "afterAuditA": "Un riepilogo di conformità con punteggio, gap rilevati e piano di rimedio prioritizzato da usare nel report."
+    },
+    "why": {
+      "badge": "Cosa ottieni",
+      "title": "Insight di conformità azionabili",
+      "desc": "VeriGreen non si limita a segnalare problemi. Genera un piano di rimedio con mappatura ESRS e evidenze per supportare le tue dichiarazioni.",
+      "bullet1": "Copre tutti i 12 standard ESRS (E1–E5, S1–S4, G1, ESRS 1 & 2)",
+      "bullet2": "Incrocia le dichiarazioni con notizie e dati reali",
+      "bullet3": "Riscritture AI per le sezioni non conformi",
+      "bullet4": "Piano di rimedio prioritizzato con mappatura ESRS"
+    },
+    "footer": {
+      "tagline": "Audit di conformità CSRD con AI. Rileva greenwashing, identifica gap normativi e genera piani di rimedio — tutto in una piattaforma.",
+      "poweredBy": "Powered by AI",
+      "navigation": "Navigazione",
+      "regulation": "Normativa",
+      "copyright": "© {{year}} VeriGreen. Tutti i diritti riservati."
     }
   },
   "upload": {

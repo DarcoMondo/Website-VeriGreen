@@ -60,72 +60,26 @@ const UNSPLASH = {
   compliance: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80',
 }
 
-const features = [
-  {
-    icon: Shield,
-    title: 'AI-Powered Greenwashing Detection',
-    description: 'Our AI engine scans your sustainability reports against CSRD and Green Claims Directive standards, flagging vague, misleading, or unsubstantiated environmental claims.',
-    color: 'emerald',
-  },
-  {
-    icon: FileSearch,
-    title: 'CSRD Gap Analysis',
-    description: 'Identifies missing ESRS disclosures, incomplete metrics, and non-compliant sections. Get a gap-by-gap breakdown mapped to the 12 European Sustainability Reporting Standards.',
-    color: 'blue',
-  },
-  {
-    icon: Wrench,
-    title: 'Smart Remediation Engine',
-    description: 'Don\'t just find problems — fix them. The AI generates precise text rewrites, suggests data sources, and provides a prioritized action plan to close compliance gaps.',
-    color: 'violet',
-  },
-  {
-    icon: Scale,
-    title: 'Regulatory Fine Estimator',
-    description: 'Calculate your potential exposure under CSRD Article 51 penalties (up to 5% of annual turnover). Understand your financial risk before submitting your report.',
-    color: 'amber',
-  },
-  {
-    icon: Eye,
-    title: 'Evidence Locker',
-    description: 'Cross-references your claims against real-world data — news articles, Wikipedia entries, and industry carbon benchmarks — to verify or challenge every statement in your report.',
-    color: 'rose',
-  },
-  {
-    icon: BarChart3,
-    title: 'Confidence Scoring',
-    description: 'A transparent 0–100 confidence score shows how compliant your report is, with visual breakdowns by category and ESRS standard so you know exactly where to focus.',
-    color: 'cyan',
-  },
+const FEATURE_KEYS = [
+  { key: 'f1', color: 'emerald', icon: Shield },
+  { key: 'f2', color: 'blue', icon: FileSearch },
+  { key: 'f3', color: 'violet', icon: Wrench },
+  { key: 'f4', color: 'amber', icon: Scale },
+  { key: 'f5', color: 'rose', icon: Eye },
+  { key: 'f6', color: 'cyan', icon: BarChart3 },
 ]
 
-const steps = [
-  {
-    step: '01',
-    title: 'Upload Your Report',
-    description: 'Drag and drop your sustainability report as a PDF. We support files up to 100MB.',
-    icon: Upload,
-  },
-  {
-    step: '02',
-    title: 'AI Analyzes Everything',
-    description: 'Our AI engine reads every claim, cross-references EU regulations, and checks external data sources.',
-    icon: Cpu,
-  },
-  {
-    step: '03',
-    title: 'Get Actionable Results',
-    description: 'Receive a detailed compliance dashboard with scores, identified gaps, risk levels, and a step-by-step remediation plan.',
-    icon: CheckCircle2,
-  },
+const STEP_KEYS = [
+  { step: '01', key: 'step1', icon: Upload },
+  { step: '02', key: 'step2', icon: Cpu },
+  { step: '03', key: 'step3', icon: CheckCircle2 },
 ]
 
-// Only real, verifiable facts
-const stats = [
-  { value: '50,000+', label: 'Companies affected by CSRD', icon: Building2 },
-  { value: '12', label: 'ESRS Standards Covered', icon: Globe },
-  { value: '5%', label: 'Max Turnover Fine (Art. 51)', icon: AlertTriangle },
-  { value: '100MB', label: 'Max Report Size Supported', icon: Upload },
+const STAT_KEYS = [
+  { value: '50,000+', labelKey: 'landing.stats.companies', icon: Building2 },
+  { value: '12', labelKey: 'landing.stats.esrs', icon: Globe },
+  { value: '5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
+  { value: '100MB', labelKey: 'landing.stats.size', icon: Upload },
 ]
 
 export default function LandingPage() {
@@ -361,19 +315,17 @@ export default function LandingPage() {
               {/* Badge */}
               <div className="landing-fade-in inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
                 <Leaf className="w-4 h-4 text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-200">CSRD & Green Claims Directive Compliance</span>
+                <span className="text-sm font-medium text-emerald-200">{t('landing.badge')}</span>
               </div>
 
               {/* Headline */}
               <h1 className="landing-fade-in-delay-1 text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-[1.08] tracking-tight">
-                Stop
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-emerald-500"> Greenwashing </span>
-                Before It Stops You
+                {t('landing.heroTitle', { highlight: t('landing.heroHighlight') })}
               </h1>
 
               {/* Subtitle */}
               <p className="landing-fade-in-delay-2 text-xl text-slate-300 leading-relaxed max-w-xl">
-                AI-powered compliance auditing that scans your sustainability reports, detects misleading claims, and generates a remediation plan — all in one upload.
+                {t('landing.heroSubtitle')}
               </p>
 
               {/* CTA Buttons — session-aware */}
@@ -384,14 +336,14 @@ export default function LandingPage() {
                       to="/upload"
                       className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
                     >
-                      Upload New Report
+                      {t('landing.uploadNewReport')}
                       <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                     </Link>
                     <Link
                       to="/history"
                       className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
                     >
-                      Audit History
+                      {t('landing.auditHistory')}
                       <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </>
@@ -401,14 +353,14 @@ export default function LandingPage() {
                       to="/signup"
                       className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
                     >
-                      Start Your Audit
+                      {t('landing.startAudit')}
                       <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                     </Link>
                     <button
                       onClick={() => scrollToSection('how-it-works')}
                       className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
                     >
-                      See How It Works
+                      {t('landing.seeHowItWorks')}
                       <ChevronDown className="w-5 h-5 transition-transform group-hover:translate-y-1" />
                     </button>
                   </>
@@ -420,17 +372,17 @@ export default function LandingPage() {
                 {isAuthenticated ? (
                   <div className="flex items-center gap-2">
                     <User className="w-5 h-5 text-emerald-400" />
-                    <span className="text-sm text-slate-300">Logged in as <strong className="text-white">{user?.email}</strong></span>
+                    <span className="text-sm text-slate-300">{t('landing.loggedInAs')} <strong className="text-white">{user?.email}</strong></span>
                   </div>
                 ) : (
                   <>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <span className="text-sm text-slate-300">No credit card required</span>
+                      <span className="text-sm text-slate-300">{t('landing.noCreditCard')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Zap className="w-5 h-5 text-emerald-400" />
-                      <span className="text-sm text-slate-300">Powered by AI</span>
+                      <span className="text-sm text-slate-300">{t('landing.poweredByAI')}</span>
                     </div>
                   </>
                 )}
@@ -454,8 +406,8 @@ export default function LandingPage() {
                       <Shield className="w-5 h-5 text-emerald-600" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-900">Compliance Score</div>
-                      <div className="text-xs text-emerald-600 font-semibold">0–100 Scale</div>
+                      <div className="text-sm font-bold text-slate-900">{t('landing.heroBadges.complianceScore')}</div>
+                      <div className="text-xs text-emerald-600 font-semibold">{t('landing.heroBadges.complianceScale')}</div>
                     </div>
                   </div>
                   {/* Another floating badge */}
@@ -464,8 +416,8 @@ export default function LandingPage() {
                       <Wrench className="w-5 h-5 text-amber-600" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-900">Auto-Remediation</div>
-                      <div className="text-xs text-amber-600 font-semibold">AI-Generated Fixes</div>
+                      <div className="text-sm font-bold text-slate-900">{t('landing.heroBadges.autoRemediation')}</div>
+                      <div className="text-xs text-amber-600 font-semibold">{t('landing.heroBadges.aiFixes')}</div>
                     </div>
                   </div>
                 </div>
@@ -490,7 +442,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection>
             <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 grid grid-cols-2 md:grid-cols-4 gap-8">
-              {stats.map((stat, i) => {
+              {STAT_KEYS.map((stat, i) => {
                 const Icon = stat.icon
                 return (
                   <div key={i} className="text-center">
@@ -498,7 +450,7 @@ export default function LandingPage() {
                       <Icon className="w-6 h-6 text-emerald-600" />
                     </div>
                     <div className="text-3xl font-extrabold text-slate-900">{stat.value}</div>
-                    <div className="text-sm text-slate-500 mt-1">{stat.label}</div>
+                    <div className="text-sm text-slate-500 mt-1">{t(stat.labelKey)}</div>
                   </div>
                 )
               })}
@@ -514,14 +466,13 @@ export default function LandingPage() {
             <div className="max-w-3xl mx-auto text-center mb-20">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-red-50 text-red-600 text-sm font-semibold rounded-full mb-6">
                 <AlertTriangle className="w-4 h-4" />
-                The Regulatory Landscape
+                {t('landing.regulation.badge')}
               </span>
               <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                EU Sustainability Reporting
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500"> Is Now Mandatory</span>
+                {t('landing.regulation.title', { highlight: t('landing.regulation.titleHighlight') })}
               </h2>
               <p className="text-xl text-slate-600 leading-relaxed">
-                The <strong className="text-slate-900">Corporate Sustainability Reporting Directive (CSRD)</strong> and the proposed <strong className="text-slate-900">Green Claims Directive</strong> are transforming how companies report on sustainability. Non-compliance carries penalties of up to <strong className="text-slate-900">5% of annual turnover</strong> under Article 51.
+                {t('landing.regulation.intro')}
               </p>
             </div>
           </AnimatedSection>
@@ -539,10 +490,10 @@ export default function LandingPage() {
                   <div className="bg-white/95 backdrop-blur-sm rounded-xl p-4">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-                      <span className="text-sm font-semibold text-red-600">Example: Greenwash Claim Detected</span>
+                      <span className="text-sm font-semibold text-red-600">{t('landing.regulationExample.label')}</span>
                     </div>
                     <p className="text-sm text-slate-600">
-                      "Our carbon footprint was reduced by 50%" — <span className="text-red-600 font-medium">No baseline year, methodology, or third-party verification provided</span>
+                      {t('landing.regulationExample.claim')} — <span className="text-red-600 font-medium">{t('landing.regulationExample.issue')}</span>
                     </p>
                   </div>
                 </div>
@@ -552,24 +503,9 @@ export default function LandingPage() {
             <AnimatedSection delay={200}>
               <div className="space-y-6">
                 {[
-                  {
-                    icon: BookOpen,
-                    color: 'red',
-                    title: 'CSRD applies to 50,000+ EU companies',
-                    desc: 'From FY2024, large companies must report under the 12 European Sustainability Reporting Standards (ESRS), with SMEs following from 2026.',
-                  },
-                  {
-                    icon: FileText,
-                    color: 'amber',
-                    title: 'Green Claims Directive bans vague language',
-                    desc: 'Terms like "eco-friendly", "green", or "climate neutral" are prohibited without robust scientific evidence and third-party verification.',
-                  },
-                  {
-                    icon: Scale,
-                    color: 'emerald',
-                    title: 'Penalties up to 5% of annual turnover',
-                    desc: 'CSRD Article 51 empowers Member States to impose financial penalties proportionate to turnover for non-compliant reporting.',
-                  },
+                  { icon: BookOpen, color: 'red', titleKey: 'landing.regulationBullets.csrdTitle', descKey: 'landing.regulationBullets.csrdDesc' },
+                  { icon: FileText, color: 'amber', titleKey: 'landing.regulationBullets.greenClaimsTitle', descKey: 'landing.regulationBullets.greenClaimsDesc' },
+                  { icon: Scale, color: 'emerald', titleKey: 'landing.regulationBullets.penaltiesTitle', descKey: 'landing.regulationBullets.penaltiesDesc' },
                 ].map((item, i) => {
                   const Icon = item.icon
                   const colorClasses = {
@@ -583,8 +519,8 @@ export default function LandingPage() {
                         <Icon className="w-6 h-6" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-slate-900 mb-1">{item.title}</h3>
-                        <p className="text-sm text-slate-500">{item.desc}</p>
+                        <h3 className="font-bold text-slate-900 mb-1">{t(item.titleKey)}</h3>
+                        <p className="text-sm text-slate-500">{t(item.descKey)}</p>
                       </div>
                     </div>
                   )
@@ -602,20 +538,19 @@ export default function LandingPage() {
             <div className="max-w-3xl mx-auto text-center mb-20">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
                 <Zap className="w-4 h-4" />
-                Features
+                {t('landing.features.badge')}
               </span>
               <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                Everything You Need for
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> Full Compliance</span>
+                {t('landing.features.title', { highlight: t('landing.features.titleHighlight') })}
               </h2>
               <p className="text-xl text-slate-600 leading-relaxed">
-                A complete compliance toolkit powered by AI. From detection to remediation, every angle covered.
+                {t('landing.features.subtitle')}
               </p>
             </div>
           </AnimatedSection>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, i) => {
+            {FEATURE_KEYS.map((feature, i) => {
               const Icon = feature.icon
               const colorMap = {
                 emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-600', border: 'hover:border-emerald-200' },
@@ -633,8 +568,8 @@ export default function LandingPage() {
                     <div className={`w-14 h-14 ${colors.bg} rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110`}>
                       <Icon className={`w-7 h-7 ${colors.icon}`} />
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
-                    <p className="text-slate-500 leading-relaxed">{feature.description}</p>
+                    <h3 className="text-xl font-bold text-slate-900 mb-3">{t(`landing.features.${feature.key}Title`)}</h3>
+                    <p className="text-slate-500 leading-relaxed">{t(`landing.features.${feature.key}Desc`)}</p>
                   </div>
                 </AnimatedSection>
               )
@@ -650,14 +585,13 @@ export default function LandingPage() {
             <div className="max-w-3xl mx-auto text-center mb-20">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
                 <Cpu className="w-4 h-4" />
-                How It Works
+                {t('landing.howItWorks.badge')}
               </span>
               <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                From Upload to Compliance
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> in 3 Steps</span>
+                {t('landing.howItWorks.title', { highlight: t('landing.howItWorks.titleHighlight') })}
               </h2>
               <p className="text-xl text-slate-600 leading-relaxed">
-                No complex setup. No consultants. Upload your report and get instant, actionable compliance insights.
+                {t('landing.howItWorks.subtitle')}
               </p>
             </div>
           </AnimatedSection>
@@ -666,7 +600,7 @@ export default function LandingPage() {
             {/* Connecting line */}
             <div className="hidden md:block absolute top-24 left-[20%] right-[20%] h-0.5 bg-gradient-to-r from-emerald-200 via-emerald-400 to-emerald-200" />
 
-            {steps.map((step, i) => {
+            {STEP_KEYS.map((step, i) => {
               const Icon = step.icon
               return (
                 <AnimatedSection key={i} delay={i * 150}>
@@ -679,8 +613,8 @@ export default function LandingPage() {
                     <div className="absolute -top-2 -right-2 md:right-auto md:left-1/2 md:translate-x-6 w-8 h-8 bg-slate-900 text-white text-sm font-bold rounded-full flex items-center justify-center z-20">
                       {step.step}
                     </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-3">{step.title}</h3>
-                    <p className="text-slate-500 leading-relaxed max-w-xs mx-auto">{step.description}</p>
+                    <h3 className="text-xl font-bold text-slate-900 mb-3">{t(`landing.howItWorks.${step.key}`)}</h3>
+                    <p className="text-slate-500 leading-relaxed max-w-xs mx-auto">{t(`landing.howItWorks.${step.key}Desc`)}</p>
                   </div>
                 </AnimatedSection>
               )
@@ -689,10 +623,10 @@ export default function LandingPage() {
 
           <div className="mt-12 text-center">
             <h3 className="text-2xl font-extrabold text-slate-900">
-              Ready to get your audit?
+              {t('landing.howItWorks.readyCta')}
             </h3>
             <p className="text-slate-600 mt-2 max-w-2xl mx-auto">
-              Upload your PDF and receive compliance insights with a clear remediation plan.
+              {t('landing.howItWorks.readyDesc')}
             </p>
             <div className="mt-6 flex items-center justify-center">
               <Link
@@ -714,14 +648,13 @@ export default function LandingPage() {
             <div className="max-w-3xl mx-auto text-center mb-16">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
                 <CreditCard className="w-4 h-4" />
-                Plans
+                {t('landing.pricing.badge')}
               </span>
               <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-                Choose the plan
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700"> that fits you</span>
+                {t('landing.pricing.title', { highlight: t('landing.pricing.titleHighlight') })}
               </h2>
               <p className="text-xl text-slate-600 leading-relaxed">
-                From first steps in compliance to enterprise use. Limits adjustable on request.
+                {t('landing.pricing.subtitle')}
               </p>
             </div>
           </AnimatedSection>
@@ -734,33 +667,23 @@ export default function LandingPage() {
                   <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
                     <Sparkles className="w-5 h-5 text-slate-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Free</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.free')}</h3>
                 </div>
                 <p className="text-3xl font-extrabold text-slate-900 mb-1">€0</p>
-                <p className="text-sm text-slate-500 mb-6">/month</p>
+                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
                 <ul className="space-y-3 mb-6 flex-1">
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    3 documents / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    3 scans / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    ESRS & Green Claims report
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    PDF export
-                  </li>
+                  {['free1', 'free2', 'free3', 'free4'].map((k) => (
+                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      {t(`landing.pricingFeatures.${k}`)}
+                    </li>
+                  ))}
                 </ul>
                 <Link
                   to={isAuthenticated ? '/upload' : '/signup'}
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
                 >
-                  Get started
+                  {t('landing.pricing.getStarted')}
                 </Link>
               </div>
             </AnimatedSection>
@@ -768,42 +691,28 @@ export default function LandingPage() {
             {/* Pro */}
             <AnimatedSection delay={100}>
               <div className="relative h-full flex flex-col bg-white rounded-2xl border-2 border-emerald-200 p-6 lg:p-6 shadow-lg hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
-                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">Popular</div>
+                <div className="absolute top-4 right-4 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">{t('landing.pricing.popular')}</div>
                 <div className="flex items-center gap-2 mb-4">
                   <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
                     <Zap className="w-5 h-5 text-emerald-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Pro</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.pro')}</h3>
                 </div>
                 <p className="text-3xl font-extrabold text-slate-900 mb-1">€20</p>
-                <p className="text-sm text-slate-500 mb-6">/month</p>
+                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
                 <ul className="space-y-3 mb-6 flex-1">
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    50 documents / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    50 scans / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Everything in Free
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Priority processing
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Extended audit history
-                  </li>
+                  {['pro1', 'pro2', 'pro3', 'pro4', 'pro5'].map((k) => (
+                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      {t(`landing.pricingFeatures.${k}`)}
+                    </li>
+                  ))}
                 </ul>
                 <Link
                   to="/contact?plan=Pro"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Start Pro
+                  {t('landing.pricing.startPro')}
                 </Link>
               </div>
             </AnimatedSection>
@@ -815,37 +724,23 @@ export default function LandingPage() {
                   <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
                     <Building className="w-5 h-5 text-violet-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Business</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t('landing.pricing.business')}</h3>
                 </div>
                 <p className="text-3xl font-extrabold text-slate-900 mb-1">€50</p>
-                <p className="text-sm text-slate-500 mb-6">/month</p>
+                <p className="text-sm text-slate-500 mb-6">{t('landing.pricing.perMonth')}</p>
                 <ul className="space-y-3 mb-6 flex-1">
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    200 documents / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    200 scans / day
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Everything in Pro
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Dedicated technical support
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    Custom onboarding
-                  </li>
+                  {['business1', 'business2', 'business3', 'business4', 'business5'].map((k) => (
+                    <li key={k} className="flex items-center gap-2 text-sm text-slate-600">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      {t(`landing.pricingFeatures.${k}`)}
+                    </li>
+                  ))}
                 </ul>
                 <Link
                   to="/contact?plan=Business"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors"
                 >
-                  Start Business
+                  {t('landing.pricing.startBusiness')}
                 </Link>
               </div>
             </AnimatedSection>
@@ -857,37 +752,23 @@ export default function LandingPage() {
                   <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
                     <Shield className="w-5 h-5 text-emerald-400" />
                   </div>
-                  <h3 className="text-lg font-bold text-white">Enterprise</h3>
+                  <h3 className="text-lg font-bold text-white">{t('landing.pricing.enterprise')}</h3>
                 </div>
-                <p className="text-3xl font-extrabold text-white mb-1">Custom pricing</p>
-                <p className="text-sm text-slate-400 mb-6">tailored</p>
+                <p className="text-3xl font-extrabold text-white mb-1">{t('landing.pricing.customPricing')}</p>
+                <p className="text-sm text-slate-400 mb-6">{t('landing.pricing.tailored')}</p>
                 <ul className="space-y-3 mb-6 flex-1">
-                  <li className="flex items-center gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Unlimited documents
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Unlimited scans
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Everything in Business
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    Dedicated account manager
-                  </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    SLA & custom integrations
-                  </li>
+                  {['enterprise1', 'enterprise2', 'enterprise3', 'enterprise4', 'enterprise5'].map((k) => (
+                    <li key={k} className="flex items-center gap-2 text-sm text-slate-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      {t(`landing.pricingFeatures.${k}`)}
+                    </li>
+                  ))}
                 </ul>
                 <Link
                   to="/contact?plan=Enterprise"
                   className="block w-full text-center py-3.5 rounded-xl font-semibold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors"
                 >
-                  Start Enterprise
+                  {t('landing.pricing.startEnterprise')}
                 </Link>
               </div>
             </AnimatedSection>
@@ -901,109 +782,62 @@ export default function LandingPage() {
           <div className="max-w-3xl mx-auto text-center mb-16">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
               <Shield className="w-4 h-4" />
-              Trust & clarity
+              {t('landing.trust.badge')}
             </span>
             <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
-              Everything you need to move forward
+              {t('landing.trust.title')}
             </h2>
             <p className="text-xl text-slate-600 leading-relaxed">
-              Clear limits, evidence-backed outputs, and a simple upgrade path.
+              {t('landing.trust.subtitle')}
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6">
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-emerald-50 rounded-xl">
-                  <Cpu className="w-5 h-5 text-emerald-600" />
+            {[
+              { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
+              { icon: Eye, titleKey: 'landing.trustCards.evidenceTitle', descKey: 'landing.trustCards.evidenceDesc' },
+              { icon: FileText, titleKey: 'landing.trustCards.pdfTitle', descKey: 'landing.trustCards.pdfDesc' },
+              { icon: Headphones, titleKey: 'landing.trustCards.upgradeTitle', descKey: 'landing.trustCards.upgradeDesc' },
+            ].map((card, i) => {
+              const Icon = card.icon
+              return (
+                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 bg-emerald-50 rounded-xl">
+                      <Icon className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-lg">{t(card.titleKey)}</h3>
+                      <p className="text-sm text-slate-600 mt-2">{t(card.descKey)}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-lg">Fast audit output</h3>
-                  <p className="text-sm text-slate-600 mt-2">
-                    Upload your report and get instant compliance insights: score, risk level, gaps, and remediation guidance.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-emerald-50 rounded-xl">
-                  <Eye className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-lg">Evidence locker</h3>
-                  <p className="text-sm text-slate-600 mt-2">
-                    Claims are cross-referenced so you can verify what stands and what needs stronger support.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-emerald-50 rounded-xl">
-                  <FileText className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-lg">PDFs are cleaned up</h3>
-                  <p className="text-sm text-slate-600 mt-2">
-                    After analysis, the uploaded file is removed from the server. Your audit results remain linked to your account.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 h-full">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-emerald-50 rounded-xl">
-                  <Headphones className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-lg">Upgrade when you need it</h3>
-                  <p className="text-sm text-slate-600 mt-2">
-                    Daily limits depend on your plan. When you hit them, you&apos;ll be prompted to contact us for an upgrade.
-                  </p>
-                </div>
-              </div>
-            </div>
+              )
+            })}
           </div>
 
           <div className="mt-14 grid md:grid-cols-2 gap-6">
             {[
-              {
-                q: 'Which file types are supported?',
-                a: 'Only PDF files, up to 100MB per upload.',
-                icon: FileSearch,
-              },
-              {
-                q: 'Do I need a credit card to try?',
-                a: 'No credit card needed. Start with Free and upload your first report.',
-                icon: CreditCard,
-              },
-              {
-                q: 'What triggers the limit popup?',
-                a: 'When daily document/scan limits are reached, the upload returns LIMIT_EXCEEDED and you&apos;ll get an upgrade CTA.',
-                icon: AlertTriangle,
-              },
-              {
-                q: 'What do I receive after the audit?',
-                a: 'A compliance overview with scoring, detected gaps, and a prioritized remediation plan you can use in your report.',
-                icon: Sparkles,
-              },
-            ].map((item, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-emerald-50 rounded-xl">
-                    <item.icon className="w-5 h-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">{item.q}</h3>
-                    <p className="text-sm text-slate-600 mt-2">{item.a}</p>
+              { qKey: 'landing.faq.fileTypesQ', aKey: 'landing.faq.fileTypesA', icon: FileSearch },
+              { qKey: 'landing.faq.creditCardQ', aKey: 'landing.faq.creditCardA', icon: CreditCard },
+              { qKey: 'landing.faq.limitPopupQ', aKey: 'landing.faq.limitPopupA', icon: AlertTriangle },
+              { qKey: 'landing.faq.afterAuditQ', aKey: 'landing.faq.afterAuditA', icon: Sparkles },
+            ].map((item, i) => {
+              const Icon = item.icon
+              return (
+                <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 bg-emerald-50 rounded-xl">
+                      <Icon className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">{t(item.qKey)}</h3>
+                      <p className="text-sm text-slate-600 mt-2">{t(item.aKey)}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>
@@ -1027,26 +861,21 @@ export default function LandingPage() {
               <div className="space-y-8">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full">
                   <Shield className="w-4 h-4" />
-                  What you get
+                  {t('landing.why.badge')}
                 </span>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                  Actionable compliance insights
+                  {t('landing.why.title')}
                 </h2>
                 <p className="text-lg text-slate-600 leading-relaxed">
-                  VeriGreen doesn&apos;t just flag issues. It generates a remediation plan with clear mapping to ESRS, plus evidence to support your claims.
+                  {t('landing.why.desc')}
                 </p>
                 <div className="space-y-4">
-                  {[
-                    'Covers all 12 ESRS standards (E1–E5, S1–S4, G1, ESRS 1 & 2)',
-                    'Cross-references claims against real-world news and data',
-                    'AI-generated text rewrites for non-compliant sections',
-                    'Prioritized remediation plan with ESRS standard mapping',
-                  ].map((item, i) => (
+                  {['bullet1', 'bullet2', 'bullet3', 'bullet4'].map((k, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div className="w-6 h-6 bg-emerald-100 rounded-full flex items-center justify-center shrink-0 mt-0.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       </div>
-                      <span className="text-slate-700 font-medium">{item}</span>
+                      <span className="text-slate-700 font-medium">{t(`landing.why.${k}`)}</span>
                     </div>
                   ))}
                 </div>
@@ -1080,17 +909,13 @@ export default function LandingPage() {
           <AnimatedSection>
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20 mb-8">
               <Zap className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-medium text-emerald-200">Upload, scan, and fix — all in one platform</span>
+              <span className="text-sm font-medium text-emerald-200">{t('landing.finalCta.badge')}</span>
             </div>
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-8">
-              Ready to Audit Your
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-emerald-500"> Sustainability Report?</span>
+              {t('landing.finalCta.title', { highlight: t('landing.finalCta.titleHighlight') })}
             </h2>
             <p className="text-xl text-slate-300 leading-relaxed mb-12 max-w-2xl mx-auto">
-              {isAuthenticated
-                ? 'Upload your sustainability report and receive a full CSRD compliance analysis with remediation guidance.'
-                : 'Create an account, upload your PDF, and receive a full CSRD compliance analysis with remediation guidance — no credit card needed.'
-              }
+              {isAuthenticated ? t('landing.finalCta.authenticated') : t('landing.finalCta.anonymous')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {isAuthenticated ? (
@@ -1098,7 +923,7 @@ export default function LandingPage() {
                   to="/upload"
                   className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
                 >
-                  Upload New Report
+                  {t('landing.uploadNewReport')}
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               ) : (
@@ -1107,14 +932,14 @@ export default function LandingPage() {
                     to="/signup"
                     className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-400/40 hover:-translate-y-0.5"
                   >
-                    Create Your Account
+                    {t('landing.finalCta.createAccount')}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Link>
                   <Link
                     to="/login"
                     className="group inline-flex items-center justify-center gap-2 px-10 py-5 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold text-lg rounded-xl transition-all duration-300 border border-white/20"
                   >
-                    Sign In
+                    {t('landing.finalCta.signIn')}
                     <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </>
@@ -1130,10 +955,10 @@ export default function LandingPage() {
           <div className="max-w-3xl mx-auto text-center mb-10">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 text-sm font-semibold rounded-full mb-6">
               <Mail className="w-4 h-4" />
-              Contact
+              {t('landing.contact.badge')}
             </span>
             <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
-              Send us your request
+              {t('landing.contact.title')}
             </h2>
           </div>
 
@@ -1156,55 +981,55 @@ export default function LandingPage() {
                 </span>
               </div>
               <p className="text-slate-400 leading-relaxed max-w-md mb-6">
-                AI-powered CSRD compliance auditing. Detect greenwashing, identify regulatory gaps, and generate remediation plans — all in one platform.
+                {t('landing.footer.tagline')}
               </p>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 rounded-lg">
                   <Cpu className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs text-slate-400">Powered by AI</span>
+                  <span className="text-xs text-slate-400">{t('landing.footer.poweredBy')}</span>
                 </div>
               </div>
             </div>
 
             {/* Navigation Links — session-aware */}
             <div>
-              <h4 className="text-white font-semibold mb-4">Navigation</h4>
+              <h4 className="text-white font-semibold mb-4">{t('landing.footer.navigation')}</h4>
               <ul className="space-y-3">
                 <li>
                   <button onClick={() => scrollToSection('features')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Features
+                    {t('nav.features')}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => scrollToSection('how-it-works')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    How It Works
+                    {t('nav.howItWorks')}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => scrollToSection('pricing')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Pricing
+                    {t('nav.pricing')}
                   </button>
                 </li>
                 <li>
                   <button onClick={() => scrollToSection('regulation')} className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Regulation
+                    {t('landing.footer.regulation')}
                   </button>
                 </li>
                 {isAuthenticated ? (
                   <>
                     <li>
                       <Link to="/upload" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        New Audit
+                        {t('nav.newAudit')}
                       </Link>
                     </li>
                     <li>
                       <Link to="/history" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        Audit History
+                        {t('landing.auditHistory')}
                       </Link>
                     </li>
                     <li>
                       <Link to="/account" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        Account
+                        {t('nav.account')}
                       </Link>
                     </li>
                   </>
@@ -1212,19 +1037,19 @@ export default function LandingPage() {
                   <>
                     <li>
                       <Link to="/login" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                        Sign In
+                        {t('common.signIn')}
                       </Link>
                     </li>
-<li>
-                  <Link to="/signup" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Create Account
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
-                    Contact us
-                  </Link>
-                </li>
+                    <li>
+                      <Link to="/signup" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
+                        {t('nav.createAccount')}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/contact" className="text-slate-400 hover:text-emerald-400 transition-colors text-sm">
+                        {t('common.contactUs')}
+                      </Link>
+                    </li>
                   </>
                 )}
               </ul>
@@ -1233,7 +1058,7 @@ export default function LandingPage() {
 
           <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-sm text-slate-500">
-              © {new Date().getFullYear()} VeriGreen. All rights reserved.
+              {t('landing.footer.copyright', { year: new Date().getFullYear() })}
             </p>
           </div>
         </div>
