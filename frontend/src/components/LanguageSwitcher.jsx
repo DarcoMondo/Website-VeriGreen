@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
 
 const LANGUAGES = [
-  { code: 'en', flag: '🇬🇧', label: 'English' },
-  { code: 'it', flag: '🇮🇹', label: 'Italiano' },
+  { code: 'en', flagUrl: 'https://flagcdn.com/w40/gb.png', label: 'English' },
+  { code: 'it', flagUrl: 'https://flagcdn.com/w40/it.png', label: 'Italiano' },
 ]
 
 export default function LanguageSwitcher({ variant = 'default', className = '' }) {
@@ -30,21 +30,25 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
   }
 
   const baseClasses = variant === 'compact'
-    ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors'
-    : 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors'
+    ? 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors'
+    : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors'
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`${baseClasses} text-slate-600 hover:text-emerald-600 hover:bg-emerald-50`}
-        title="Select language"
-        aria-label="Select language"
+        className={`${baseClasses} text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200`}
+        title="Seleziona lingua"
+        aria-label="Seleziona lingua"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span className="text-lg leading-none" aria-hidden>{currentLang.flag}</span>
+        <img
+          src={currentLang.flagUrl}
+          alt=""
+          className="w-5 h-4 object-cover rounded-sm"
+        />
         <span>{currentLang.label}</span>
         <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -52,7 +56,7 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 mt-1.5 min-w-[140px] py-1 bg-white rounded-xl shadow-lg border border-slate-200 z-50"
+          className="absolute right-0 mt-1.5 min-w-[160px] py-1 bg-white rounded-xl shadow-xl border border-slate-200 z-[100]"
         >
           {LANGUAGES.map((lang) => (
             <button
@@ -60,13 +64,17 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
               role="option"
               aria-selected={currentLang.code === lang.code}
               onClick={() => handleSelect(lang)}
-              className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm transition-colors ${
+              className={`w-full flex items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
                 currentLang.code === lang.code
                   ? 'bg-emerald-50 text-emerald-700 font-medium'
                   : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <span className="text-lg leading-none">{lang.flag}</span>
+              <img
+                src={lang.flagUrl}
+                alt=""
+                className="w-6 h-5 object-cover rounded-sm"
+              />
               <span>{lang.label}</span>
             </button>
           ))}

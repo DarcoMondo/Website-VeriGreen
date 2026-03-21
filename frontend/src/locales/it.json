@@ -250,7 +250,39 @@
     "sendAnother": "Invia un altro messaggio"
   },
   "scanning": {
-    "analyzing": "Analisi di {{company}}"
+    "analyzing": "Analisi di {{company}}",
+    "title": "Pre-audit preliminare",
+    "analyzingReport": "Analisi di",
+    "yourReport": "il tuo report",
+    "preparing": "Preparazione audit...",
+    "preparingWorkflow": "Preparazione workflow audit...",
+    "step1Label": "Estrazione dichiarazioni aziendali...",
+    "step1Detail": "Uso di pdfplumber per analizzare testo, tabelle e dati strutturati",
+    "step2Label": "Confronto con database ambientali...",
+    "step2Detail": "Verifica benchmark carbonio e dati di settore",
+    "step3Label": "Scansione notizie per rischi di conformità...",
+    "step3Detail": "Ricerca nella stampa recente per segnali reputazionali",
+    "step4Label": "Calcolo esposizione normativa...",
+    "step4Detail": "Analisi CSRD Art. 51 e Green Claims tramite Gemini AI",
+    "done": "Fatto",
+    "step": "Step {{current}} / {{total}}",
+    "noDataReceived": "Audit completato ma nessun dato ricevuto",
+    "auditFailed": "Audit fallito. Riprova.",
+    "dailyLimitReached": "Limite giornaliero raggiunto",
+    "dailyLimitMessage": "Hai usato tutte le scansioni disponibili oggi per il tuo piano. Contattaci per l'upgrade.",
+    "contactToUpgrade": "Contattaci per l'upgrade",
+    "backToUpload": "Torna a Upload",
+    "analysisFailed": "Analisi fallita",
+    "didYouKnow": "Lo sapevi?",
+    "tips": [
+      "Il CSRD richiede alle aziende di rendicontare secondo gli standard europei ESRS.",
+      "La Double Materiality Assessment è obbligatoria — impatto e materialità finanziaria vanno affrontati.",
+      "La Green Claims Directive 2026 richiede che le dichiarazioni ambientali siano supportate da dati LCA.",
+      "La non conformità al CSRD può comportare multe fino al 5% del fatturato annuale (Art. 51).",
+      "Le emissioni Scope 3 (filiera) sono spesso la fonte principale dell'impronta carbonica aziendale.",
+      "L'EU Taxonomy Regulation richiede la disclosure di ricavi, CapEx e OpEx allineati alla tassonomia.",
+      "L'ESRS copre 12 standard: 2 trasversali, 5 ambientali, 4 sociali e 1 di governance."
+    ]
   },
   "limitModal": {
     "title": "Limite giornaliero raggiunto",

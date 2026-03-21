@@ -72,8 +72,10 @@ export default function Navbar() {
                 </Link>
               )
             })}
-            <div className="w-px h-6 bg-slate-200 mx-1.5" />
-            <LanguageSwitcher variant="compact" />
+            <div className="w-px h-6 bg-slate-200 mx-1.5 shrink-0" />
+            <div className="shrink-0">
+              <LanguageSwitcher variant="compact" />
+            </div>
             {user?.email && (
               <span className="text-xs text-slate-400 mr-1.5 hidden lg:block max-w-[140px] truncate">
                 {user.email}

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
-import heroVerigreen from '../hero-verigreen.jpeg'
 import LandingContactForm from '../components/LandingContactForm'
 import SeoHead from '../components/SeoHead'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -396,7 +395,7 @@ export default function LandingPage() {
                 <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 rounded-2xl blur-2xl" />
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2 shadow-2xl">
                   <img
-                    src={heroVerigreen}
+                    src="/hero-verigreen.jpeg"
                     alt="Compliance analytics dashboard"
                     className="rounded-xl w-full h-auto"
                   />

@@ -250,7 +250,39 @@
     "sendAnother": "Send another message"
   },
   "scanning": {
-    "analyzing": "Analyzing {{company}}"
+    "analyzing": "Analyzing {{company}}",
+    "title": "Pre-Audit Screening",
+    "analyzingReport": "Analyzing",
+    "yourReport": "your report",
+    "preparing": "Preparing audit...",
+    "preparingWorkflow": "Preparing audit workflow...",
+    "step1Label": "Extracting Corporate Claims...",
+    "step1Detail": "Using pdfplumber to parse text, tables, and structured data",
+    "step2Label": "Cross-referencing Environmental Databases...",
+    "step2Detail": "Checking carbon benchmarks and industry data",
+    "step3Label": "Scanning News for Compliance Risks...",
+    "step3Detail": "Searching recent press for reputational signals",
+    "step4Label": "Calculating Regulatory Exposure...",
+    "step4Detail": "Running CSRD Article 51 & Green Claims analysis via Gemini AI",
+    "done": "Done",
+    "step": "Step {{current}} / {{total}}",
+    "noDataReceived": "Audit completed but no data received",
+    "auditFailed": "Failed to complete audit. Please try again.",
+    "dailyLimitReached": "Daily limit reached",
+    "dailyLimitMessage": "You've used all scans available today for your plan. Contact us to upgrade.",
+    "contactToUpgrade": "Contact us to upgrade",
+    "backToUpload": "Back to Upload",
+    "analysisFailed": "Analysis failed",
+    "didYouKnow": "Did you know?",
+    "tips": [
+      "CSRD requires companies to report using European Sustainability Reporting Standards (ESRS).",
+      "Double Materiality Assessment is mandatory — both impact and financial materiality must be addressed.",
+      "The Green Claims Directive 2026 requires all environmental claims to be backed by Life Cycle Assessment data.",
+      "Non-compliance with CSRD can result in fines up to 5% of annual turnover under Article 51.",
+      "Scope 3 emissions (value chain) are often the largest source of a company's carbon footprint.",
+      "The EU Taxonomy Regulation requires companies to disclose taxonomy-aligned revenue, CapEx, and OpEx.",
+      "ESRS covers 12 standards: 2 cross-cutting, 5 environmental, 4 social, and 1 governance."
+    ]
   },
   "limitModal": {
     "title": "Daily limit reached",
