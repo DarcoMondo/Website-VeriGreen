@@ -51,7 +51,7 @@ os.makedirs(UPLOAD_FOLDER_ABS, exist_ok=True)
 init_db(app)
 
 # Import models AFTER db init
-from sqlalchemy.orm import defer
+from sqlalchemy import text
 from models import Audit, User
 
 logger = logging.getLogger(__name__)
@@ -63,7 +63,7 @@ def allowed_file(filename):
 
 def get_or_create_user(user_sub):
     """Get user by sub, or create with default limits (Free: 3 docs, 3 scans/day)."""
-    user = User.query.filter_by(user_sub=user_sub).first()
+    user = db.session.get(User, user_sub)
     if not user:
         user = User(user_sub=user_sub, document_limit=3, scans_limit=3)
         db.session.add(user)
@@ -74,10 +74,11 @@ def get_or_create_user(user_sub):
 def count_audits_today(user_sub):
     """Count audits created today (UTC) for this user."""
     start_of_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    return Audit.query.filter(
-        Audit.user_sub == user_sub,
-        Audit.created_at >= start_of_day
-    ).count()
+    r = db.session.execute(
+        text("SELECT COUNT(*) FROM audits WHERE user_sub = :sub AND created_at >= :start"),
+        {"sub": user_sub, "start": start_of_day}
+    ).scalar()
+    return r or 0
 
 
 # ============================================================
@@ -92,7 +93,7 @@ def health():
 def health_db():
     """Check database connectivity (no auth, for debugging)."""
     try:
-        User.query.limit(1).first()
+        db.session.execute(text("SELECT 1"))
         return jsonify({"status": "ok", "database": "connected"}), 200
     except Exception as e:
         logger.exception("health_db: %s", e)
@@ -295,30 +296,34 @@ def list_audits():
         user_sub = request.user.get('sub')
         if not user_sub:
             return jsonify({"error": "User sub missing"}), 401
-        # Defer results to avoid loading huge JSON blobs (causes psycopg2 sync error)
-        audits = Audit.query.options(defer(Audit.results)).filter_by(
-            user_sub=user_sub
-        ).order_by(Audit.created_at.desc()).all()
+        # Raw SQL to avoid ORM/psycopg2 issues with huge results column
+        stmt = text("""
+            SELECT id, uuid, company_name, industry, turnover, file_name, file_pages,
+                   confidence_score, risk_level, created_at
+            FROM audits WHERE user_sub = :user_sub ORDER BY created_at DESC
+        """)
+        rows = db.session.execute(stmt, {"user_sub": user_sub}).fetchall()
 
         summaries = []
-        for a in audits:
-            try:
-                summaries.append(a.to_summary(include_results=False))
-            except Exception as ex:
-                logger.exception("Error serializing audit %s: %s", a.id, ex)
-                summaries.append({
-                    'id': a.id,
-                    'uuid': getattr(a, 'uuid', ''),
-                    'companyName': a.company_name or '',
-                    'industry': a.industry or '',
-                    'createdAt': a.created_at.isoformat() if a.created_at else None,
-                    'remediationCount': 0,
-                    'greenwashingDetected': False,
-                })
+        for r in rows:
+            summaries.append({
+                'id': r.id,
+                'uuid': r.uuid or '',
+                'companyName': r.company_name or '',
+                'industry': r.industry or '',
+                'turnover': r.turnover if r.turnover is not None else 0,
+                'fileName': r.file_name or '',
+                'filePages': r.file_pages,
+                'confidenceScore': r.confidence_score,
+                'riskLevel': r.risk_level or 'medium',
+                'createdAt': r.created_at.isoformat() if r.created_at else None,
+                'remediationCount': 0,
+                'greenwashingDetected': False,
+            })
 
         return jsonify({
             "audits": summaries,
-            "total": len(audits)
+            "total": len(summaries)
         }), 200
     except Exception as e:
         db.session.rollback()
@@ -373,11 +378,17 @@ def delete_audit(audit_id):
 def user_stats():
     """Get aggregated stats for the current user."""
     try:
-        audits = Audit.query.options(defer(Audit.results)).filter_by(
-            user_sub=request.user['sub']
-        ).order_by(Audit.created_at.desc()).all()
+        user_sub = request.user.get('sub')
+        if not user_sub:
+            return jsonify({"error": "User sub missing"}), 401
 
-        if not audits:
+        stmt = text("""
+            SELECT confidence_score, risk_level, created_at, company_name
+            FROM audits WHERE user_sub = :user_sub ORDER BY created_at DESC
+        """)
+        rows = db.session.execute(stmt, {"user_sub": user_sub}).fetchall()
+
+        if not rows:
             return jsonify({
                 "totalAudits": 0,
                 "averageScore": None,
@@ -386,35 +397,36 @@ def user_stats():
                 "scoreTrend": [],
             }), 200
 
-        scores = [a.confidence_score for a in audits if a.confidence_score is not None]
+        scores = [r.confidence_score for r in rows if r.confidence_score is not None]
         avg_score = sum(scores) / len(scores) if scores else None
 
         risk_dist = {"low": 0, "medium": 0, "high": 0}
-        for a in audits:
-            level = a.risk_level or 'medium'
+        for r in rows:
+            level = r.risk_level or 'medium'
             if level in risk_dist:
                 risk_dist[level] += 1
 
-        # Score trend (last 20 audits, oldest first for chart)
-        trend_audits = list(reversed(audits[:20]))
+        trend_rows = list(reversed(rows[:20]))
         score_trend = [
             {
-                "date": a.created_at.isoformat() if a.created_at else None,
-                "score": round((1 - a.confidence_score) * 100) if a.confidence_score is not None else None,
-                "company": a.company_name,
-                "riskLevel": a.risk_level,
+                "date": r.created_at.isoformat() if r.created_at else None,
+                "score": round((1 - r.confidence_score) * 100) if r.confidence_score is not None else None,
+                "company": r.company_name,
+                "riskLevel": r.risk_level,
             }
-            for a in trend_audits
+            for r in trend_rows
         ]
 
         return jsonify({
-            "totalAudits": len(audits),
+            "totalAudits": len(rows),
             "averageScore": round((1 - avg_score) * 100) if avg_score is not None else None,
-            "lastAuditDate": audits[0].created_at.isoformat() if audits else None,
+            "lastAuditDate": rows[0].created_at.isoformat() if rows else None,
             "riskDistribution": risk_dist,
             "scoreTrend": score_trend,
         }), 200
     except Exception as e:
+        db.session.rollback()
+        logger.exception("user_stats: %s", e)
         return jsonify({"error": str(e)}), 500
 
 
