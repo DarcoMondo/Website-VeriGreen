@@ -45,21 +45,22 @@ export default function ScanningPage() {
       setProgressPercent(0)
       setStatusMessage(t('scanning.preparingWorkflow'))
       try {
-        for (let i = 0; i < STEP_KEYS.length; i++) {
-          if (cancelled) return
-          setCurrentStep(i)
-          await new Promise(resolve => setTimeout(resolve, 2000))
-          if (cancelled) return
-          setCompletedSteps(prev => [...prev, i])
-          setStatusMessage(t(STEP_KEYS[i].labelKey))
-          const targetPercent = Math.min(100, ((i + 1) / STEP_KEYS.length) * 100)
-          setProgressPercent(targetPercent * 0.9)
-          await new Promise(resolve => setTimeout(resolve, 300))
-          setProgressPercent(targetPercent)
+        const apiPromise = api.post('/api/upload', uploadData)
+
+        const animate = async () => {
+          for (let i = 0; i < STEP_KEYS.length; i++) {
+            if (cancelled) return
+            setCurrentStep(i)
+            setCompletedSteps(prev => [...prev, i])
+            setStatusMessage(t(STEP_KEYS[i].labelKey))
+            setProgressPercent(((i + 1) / STEP_KEYS.length) * 95)
+            await new Promise(r => setTimeout(r, 400))
+          }
         }
+        animate()
 
         if (cancelled) return
-        const response = await api.post('/api/upload', uploadData)
+        const response = await apiPromise
 
         if (cancelled) return
         if (response.data) {

@@ -12,15 +12,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Caratteri PDF nel prompt (bilanciato qualità/velocità)
-MAX_PDF_TEXT_FOR_PROMPT = 12_000
+# Caratteri PDF nel prompt (meno = più veloce)
+MAX_PDF_TEXT_FOR_PROMPT = 6_000
 
-# Preferred model order – flash/lite variants are faster and cheaper
+# Preferred model order – lite/fast first
 PREFERRED_MODEL_KEYWORDS = [
+    'gemini-2.0-flash-lite',
     'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
     'gemini-2.5-flash',
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
+    'gemini-flash-latest',
     'gemini-1.5-flash',
     'gemini-2.5-pro',
     'gemini-1.5-pro',
@@ -237,7 +239,7 @@ Required JSON structure:
                         from google.generativeai.types import GenerationConfig
                         gc = GenerationConfig(
                             temperature=0.2,
-                            max_output_tokens=4096,
+                            max_output_tokens=2048,
                             response_mime_type='application/json',
                         )
                         return self.model.generate_content(prompt, generation_config=gc)
@@ -245,7 +247,7 @@ Required JSON structure:
                     logger.warning(f"JSON mime mode failed, retrying plain: {e}")
                 return self.model.generate_content(
                     prompt,
-                    generation_config={'temperature': 0.2, 'max_output_tokens': 4096},
+                    generation_config={'temperature': 0.2, 'max_output_tokens': 2048},
                 )
 
             try:
