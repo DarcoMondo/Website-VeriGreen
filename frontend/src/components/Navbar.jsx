@@ -23,9 +23,9 @@ export default function Navbar() {
 
   const { t } = useTranslation()
   const menuItems = [
-    { path: '/upload', labelKey: 'nav.newAudit', icon: Upload },
+    { path: '/upload', labelKey: 'nav.uploadReport', icon: Upload },
+    { path: '/dashboard', labelKey: 'nav.results', icon: BarChart3 },
     { path: '/history', labelKey: 'nav.history', icon: History },
-    { path: '/dashboard', labelKey: 'nav.dashboard', icon: BarChart3 },
     { path: '/account', labelKey: 'nav.account', icon: User },
   ]
 

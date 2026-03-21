@@ -24,6 +24,7 @@ export default function ScanningPage() {
   const [progressPercent, setProgressPercent] = useState(0)
   const [statusMessage, setStatusMessage] = useState('')
   const [currentTip, setCurrentTip] = useState(0)
+  const [isComplete, setIsComplete] = useState(false)
 
   // Rotate tips
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function ScanningPage() {
             setCurrentStep(i)
             setCompletedSteps(prev => [...prev, i])
             setStatusMessage(t(STEP_KEYS[i].labelKey))
-            setProgressPercent(((i + 1) / STEP_KEYS.length) * 95)
+            setProgressPercent(Math.round(((i + 1) / STEP_KEYS.length) * 90))
             await new Promise(r => setTimeout(r, 400))
           }
         }
@@ -72,6 +73,11 @@ export default function ScanningPage() {
             }
           }
           setAuditData(response.data)
+          setProgressPercent(100)
+          setStatusMessage(t('scanning.complete'))
+          setIsComplete(true)
+          await new Promise(r => setTimeout(r, 700))
+          if (cancelled) return
           navigate('/dashboard')
         } else {
           setError(t('scanning.noDataReceived'))
@@ -168,19 +174,25 @@ export default function ScanningPage() {
           {!error && (
             <div className="mt-6 space-y-2">
               <div className="relative w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                <div className="absolute inset-0 bg-emerald-500/10 animate-pulse" />
+                <div className={`absolute inset-0 ${isComplete ? 'bg-emerald-500/20' : 'bg-emerald-500/10 animate-pulse'}`} />
                 <div
                   className="relative h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-700 ease-out"
-                  style={{ width: `${progressPercent}%` }}
+                  style={{ width: `${Math.min(progressPercent, 100)}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1.5">
-                  <Loader2 className="w-3 h-3 animate-spin" />
+                  {isComplete ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  )}
                   {statusMessage}
                 </span>
                 <span className="font-medium">
-                  {t('scanning.step', { current: Math.min(currentStep + 1, STEP_KEYS.length), total: STEP_KEYS.length })}
+                  {isComplete
+                    ? `${STEP_KEYS.length}/${STEP_KEYS.length}`
+                    : t('scanning.step', { current: Math.min(currentStep + 1, STEP_KEYS.length), total: STEP_KEYS.length })}
                 </span>
               </div>
             </div>

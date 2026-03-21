@@ -137,7 +137,7 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-sm text-slate-400 mb-6">
-          <Link to="/upload" className="hover:text-emerald-600 transition-colors">{t('dashboard.audits')}</Link>
+          <Link to="/history" className="hover:text-emerald-600 transition-colors">{t('dashboard.audits')}</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>

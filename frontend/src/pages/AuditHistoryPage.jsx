@@ -78,6 +78,7 @@ export default function AuditHistoryPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [sortOrder, setSortOrder] = useState('desc')
   const [deletingId, setDeletingId] = useState(null)
+  const [openingId, setOpeningId] = useState(null)
   const [page, setPage] = useState(1)
 
   useEffect(() => {
@@ -102,6 +103,7 @@ export default function AuditHistoryPage() {
   }
 
   const handleOpenAudit = async (auditId) => {
+    setOpeningId(auditId)
     try {
       const res = await api.get(`/api/audits/${auditId}`)
       const audit = res.data
@@ -113,6 +115,7 @@ export default function AuditHistoryPage() {
       navigate('/dashboard')
     } catch (err) {
       toast.error(t('history.loadAuditFailed'))
+      setOpeningId(null)
     }
   }
 
@@ -318,10 +321,15 @@ export default function AuditHistoryPage() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => handleOpenAudit(audit.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                            disabled={openingId === audit.id}
+                            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-70 disabled:cursor-wait"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">{t('history.view')}</span>
+                            {openingId === audit.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            )}
+                            <span className="hidden sm:inline">{openingId === audit.id ? t('history.loading') : t('history.view')}</span>
                           </button>
                           <button
                             onClick={() => handleDelete(audit.id)}
