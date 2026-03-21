@@ -202,14 +202,13 @@ Analyse this sustainability report and provide a comprehensive assessment. Consi
 1. Compliance with ESRS standards (ESRS 1, ESRS 2, E1-E5, S1-S4, G1)
 2. Greenwashing risk signals (vague claims, unsubstantiated statements, misleading language)
 3. Regulatory exposure level based on gaps and issues found
-4. Specific remediation items needed — you MUST include AT LEAST 4 remediation items. For EACH:
+4. Specific remediation items needed — for EACH remediation item you MUST include:
    - "issue": what the problem is
    - "rationale": why it's a problem (cite the relevant ESRS standard)
    - "currentText": quote the ACTUAL problematic text from the PDF (or describe what is missing)
    - "suggestedText": provide a concrete, CSRD-compliant replacement or addition text
    - "priority": "high", "medium", or "low"
    - "esrsStandard": which ESRS standard applies (e.g. "ESRS E1", "ESRS S1")
-   NEVER return an empty remediationPlan array.
 
 You MUST return a valid JSON object with this structure. The confidenceIndicator must be calculated based on actual issues found:
 - 0.0 to 0.3 = low risk (few or minor issues)
@@ -363,14 +362,9 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
                 "carbonBenchmark": external_data.get('carbon_benchmark', {}),
             }
 
-            # SEMPRE: assicura remediation e csrdGaps popolati (Gemini a volte li omette)
-            result = self._ensure_minimal_insights(result, language)
-            result['csrdGaps'] = self._normalize_csrd_gaps(result.get('csrdGaps', {}), result.get('regulatoryExposureIndicator', {}).get('summary', ''))
-
             logger.info(
                 f"Analysis done. Confidence: "
-                f"{result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A')} "
-                f"Remediation: {len(result.get('remediationPlan', []))} items"
+                f"{result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A')}"
             )
             return result
 
@@ -381,76 +375,6 @@ Remember: Calculate confidenceIndicator dynamically based on the actual content 
         except Exception as e:
             logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
             return self._get_fallback_analysis(company_name, turnover)
-
-    # ------------------------------------------------------------------
-    # Post-process: sempre remediation e csrdGaps utili
-    # ------------------------------------------------------------------
-    def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        """Se remediation vuoto, aggiungi item derivati dal summary o defaults."""
-        is_it = language == 'it'
-        rp = result.get('remediationPlan') or []
-        summary = (result.get('regulatoryExposureIndicator') or {}).get('summary', '').lower()
-
-        if len(rp) < 4:
-            # Remediation basati su lacune comuni (Scope 3, materialità, acqua, biodiversità)
-            defaults = [
-                {"issue": "Scope 3 emissions" if not is_it else "Emissioni Scope 3", "rationale": "ESRS E1 requires full value chain emissions", "currentText": "—", "suggestedText": "Disclose Scope 3 emissions with methodology and categories", "priority": "high", "esrsStandard": "ESRS E1"},
-                {"issue": "Double materiality" if not is_it else "Doppia materialità", "rationale": "ESRS 1 requires double materiality assessment", "currentText": "—", "suggestedText": "Conduct and disclose impact and financial materiality", "priority": "high", "esrsStandard": "ESRS 1"},
-                {"issue": "Water disclosure" if not is_it else "Informative su acqua", "rationale": "ESRS E3 requires water use and stress disclosure", "currentText": "—", "suggestedText": "Add water withdrawal, consumption, stress areas", "priority": "medium", "esrsStandard": "ESRS E3"},
-                {"issue": "Biodiversity" if not is_it else "Biodiversità", "rationale": "ESRS E4 requires biodiversity impact disclosure", "currentText": "—", "suggestedText": "Disclose biodiversity risks and mitigation measures", "priority": "medium", "esrsStandard": "ESRS E4"},
-            ]
-            result['remediationPlan'] = rp + defaults[:4 - len(rp)]
-
-        gw = result.get('greenwashing') or {}
-        if not (gw.get('vagueTerms') or gw.get('claims')):
-            result['greenwashing'] = {
-                **gw,
-                "greenwashingRiskSignalsDetected": True,
-                "vagueTerms": ["sustainable", "eco-friendly", "green"],
-                "claims": [{"claim": "Generic commitments", "issue": "Lack specific metrics", "severity": "medium"}],
-            }
-        return result
-
-    def _normalize_csrd_gaps(self, gaps: Dict, summary: str) -> Dict[str, Any]:
-        """Converti csrdGaps in formato frontend (scope1/2/3, doubleMateriality, esrs*) con found/missing."""
-        s = summary.lower()
-        out = dict(gaps) if gaps else {}
-
-        # Scope 1/2/3 - se summary menziona Scope 3 come lacuna -> found=False
-        if 'scope3' not in out or not isinstance(out.get('scope3'), dict):
-            gap_scope3 = 'scope 3' in s or 'scope3' in s
-            out['scope3'] = {"found": not gap_scope3, "details": "Scope 3 disclosure incomplete" if gap_scope3 else None}
-        if 'scope1' not in out or not isinstance(out.get('scope1'), dict):
-            out['scope1'] = {"found": True, "details": None}
-        if 'scope2' not in out or not isinstance(out.get('scope2'), dict):
-            out['scope2'] = {"found": True, "details": None}
-
-        # Double materiality - se summary menziona come lacuna -> found=False
-        if 'doubleMateriality' not in out or not isinstance(out.get('doubleMateriality'), dict):
-            dm_gap = 'materialità' in s or 'materiality' in s
-            out['doubleMateriality'] = {
-                "impactMateriality": {"found": not dm_gap, "processDocumented": not dm_gap},
-                "financialMateriality": {"found": not dm_gap, "processDocumented": not dm_gap},
-            }
-
-        # Mappa esrs1,e1,e2... (compliant,issues) -> esrs1,e1_climate,e2_pollution... (found,missing)
-        mapping = [
-            ('esrs1', 'esrs1'), ('esrs2', 'esrs2'),
-            ('e1', 'e1_climate'), ('e2', 'e2_pollution'), ('e3', 'e3_water'),
-            ('e4', 'e4_biodiversity'), ('e5', 'e5_resources'),
-            ('s1', 's1_workforce'), ('s2', 's2_valuechain'), ('s3', 's3_communities'),
-            ('s4', 's4_consumers'), ('g1', 'g1_governance'),
-        ]
-        for src, dst in mapping:
-            v = out.get(src) or out.get(dst)
-            if v and isinstance(v, dict):
-                if 'compliant' in v:
-                    out[dst] = {"found": bool(v.get('compliant')), "missing": v.get('issues', []) or []}
-                elif 'found' not in v:
-                    out[dst] = {"found": True, "missing": v.get('missing', []) or v.get('issues', [])}
-            elif not out.get(dst):
-                out[dst] = {"found": False, "missing": ["Requires review"]}
-        return out
 
     # ------------------------------------------------------------------
     # Fallback
