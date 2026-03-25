@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Shield, AlertTriangle, CheckCircle, FileText } from 'lucide-react'
 import SanctionRiskGauge from './SanctionRiskGauge'
@@ -35,10 +35,16 @@ export default function PdfReport({ auditData, companyInfo }) {
     }
   }, [auditData])
 
-  useEffect(() => {
-    // Ensure checklist is expanded for PDF export
-    if (esrsChecklistRef.current?.expandAll) {
-      esrsChecklistRef.current.expandAll()
+  useLayoutEffect(() => {
+    const expand = () => esrsChecklistRef.current?.expandAll?.()
+    expand()
+    const raf = requestAnimationFrame(expand)
+    const t1 = setTimeout(expand, 50)
+    const t2 = setTimeout(expand, 350)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(t1)
+      clearTimeout(t2)
     }
   }, [])
 

@@ -109,7 +109,7 @@ export default function DashboardPage() {
       }
       const companyName = safeAuditData.companyName || companyInfo?.companyName || 'audit'
       const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
-      await saveAuditAsPdf(filename, { includeRemediation: true, auditData: safeAuditData })
+      await saveAuditAsPdf(filename, { auditData: safeAuditData, companyInfo })
       toast.success(t('dashboard.pdfDownloaded'))
     } catch (error) {
       toast.error(t('dashboard.pdfFailed'))

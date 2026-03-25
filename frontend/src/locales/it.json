@@ -434,6 +434,7 @@
     "riskSignalsIdentified": "Segnali di rischio identificati"
   },
   "pdf": {
+    "generatingBanner": "Preparazione PDF in corso… Potrebbe comparire questa schermata per qualche secondo.",
     "title": "Report Pre-Audit CSRD & Green Claims",
     "subtitle": "Generato da VeriGreen — panoramica con evidenze e guida alla remediation.",
     "company": "Azienda",
