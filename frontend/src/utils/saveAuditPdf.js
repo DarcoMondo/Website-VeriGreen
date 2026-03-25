@@ -2,8 +2,8 @@ import i18n from '../i18n'
 
 /**
  * Build PDF from a full audit report (Dashboard-like layout).
- * html2canvas (used by html2pdf) does NOT capture elements positioned off-screen
- * (e.g. left: -10000px) — result is a blank PDF. We render in a temporary on-screen overlay.
+ * html2canvas often rasterizes off-screen roots as blank. We mount off-screen (no visible UI),
+ * then use html2canvas `onclone` to reset position on the cloned node so capture is correct.
  */
 export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
   const { auditData = null, companyInfo = null } = options
@@ -26,16 +26,21 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
 
     overlay = document.createElement('div')
     overlay.setAttribute('data-pdf-export-overlay', 'true')
+    overlay.setAttribute('aria-hidden', 'true')
     overlay.style.cssText = [
       'position:fixed',
-      'inset:0',
-      'z-index:2147483646',
+      'left:-10000px',
+      'top:0',
+      'width:794px',
+      'max-width:794px',
+      'pointer-events:none',
+      'z-index:-1',
+      'overflow:visible',
       'background:#ffffff',
-      'overflow:auto',
-      '-webkit-overflow-scrolling:touch',
     ].join(';')
 
     const wrapper = document.createElement('div')
+    wrapper.setAttribute('data-pdf-wrapper', 'true')
     wrapper.style.cssText = [
       'width:min(100%, 56rem)',
       'max-width:56rem',
@@ -45,27 +50,9 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
       'box-sizing:border-box',
     ].join(';')
 
-    const banner = document.createElement('div')
-    banner.style.cssText = [
-      'position:sticky',
-      'top:0',
-      'z-index:2',
-      'padding:0.75rem 1rem',
-      'margin-bottom:1rem',
-      'background:#ecfdf5',
-      'border:1px solid #a7f3d0',
-      'border-radius:0.75rem',
-      'font-size:0.875rem',
-      'font-weight:600',
-      'color:#065f46',
-      'font-family:system-ui,-apple-system,sans-serif',
-    ].join(';')
-    banner.textContent = i18n.t('pdf.generatingBanner')
-
     const mountPoint = document.createElement('div')
     mountPoint.className = 'pdf-export-mount'
 
-    wrapper.appendChild(banner)
     wrapper.appendChild(mountPoint)
     overlay.appendChild(wrapper)
     document.body.appendChild(overlay)
@@ -85,10 +72,6 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
     await new Promise((r) => setTimeout(r, 400))
     await new Promise((r) => setTimeout(r, 800))
 
-    if (banner.parentNode) {
-      banner.parentNode.removeChild(banner)
-    }
-
     const opt = {
       margin: [10, 10, 14, 10],
       filename: `${filename}.pdf`,
@@ -104,6 +87,26 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
         windowWidth: wrapper.scrollWidth,
         windowHeight: wrapper.scrollHeight,
         logging: false,
+        onclone: (clonedDoc, clonedElement) => {
+          const node =
+            clonedElement?.closest?.('[data-pdf-wrapper]') ||
+            clonedDoc.querySelector('[data-pdf-wrapper]')
+          if (!node?.style) return
+          node.style.cssText = [
+            'width:794px',
+            'max-width:794px',
+            'margin:0',
+            'padding:1.5rem',
+            'background:#ffffff',
+            'box-sizing:border-box',
+            'position:relative',
+            'left:0',
+            'top:0',
+            'transform:none',
+            'opacity:1',
+            'visibility:visible',
+          ].join(';')
+        },
       },
       jsPDF: {
         unit: 'mm',
