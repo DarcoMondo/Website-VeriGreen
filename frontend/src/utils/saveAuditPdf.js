@@ -410,7 +410,7 @@ function buildPrintableHtml(auditData, includeRemediation) {
  * @param {object} options.auditData - Audit data to generate remediation section
  */
 export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
-  const { includeRemediation = false, auditData = null } = options
+  const { auditData = null } = options
 
   try {
     const html2pdfModule = await import('html2pdf.js')
@@ -419,35 +419,27 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
 
     if (!auditData) throw new Error('Missing auditData for PDF generation')
 
-    // Build a dedicated print DOM (do NOT screenshot current UI)
-    const wrapper = document.createElement('div')
-    wrapper.style.position = 'fixed'
-    wrapper.style.left = '-10000px'
-    wrapper.style.top = '0'
-    wrapper.style.width = '210mm'
-    wrapper.style.background = '#ffffff'
-    wrapper.style.zIndex = '-1'
+    // Render a dedicated React report that matches the site UI (Dashboard-like)
+    const ReactModule = await import('react')
+    const React = ReactModule.default || ReactModule
+    const ReactDOMClient = await import('react-dom/client')
+    const PdfReportModule = await import('../components/PdfReport.jsx')
+    const PdfReport = PdfReportModule.default
 
-    const html = buildPrintableHtml(auditData, includeRemediation)
+    const mount = document.createElement('div')
+    mount.style.position = 'fixed'
+    mount.style.left = '-10000px'
+    mount.style.top = '0'
+    mount.style.width = '1100px'
+    mount.style.background = '#ffffff'
+    mount.style.zIndex = '-1'
+    document.body.appendChild(mount)
 
-    const iframe = document.createElement('iframe')
-    iframe.style.width = '210mm'
-    iframe.style.height = '297mm'
-    iframe.style.border = '0'
-    wrapper.appendChild(iframe)
-    document.body.appendChild(wrapper)
+    const root = ReactDOMClient.createRoot(mount)
+    root.render(React.createElement(PdfReport, { auditData, companyInfo: null }))
 
-    await new Promise((resolve) => {
-      iframe.onload = resolve
-      iframe.srcdoc = html
-    })
-
-    // Give fonts/layout one tick
-    await new Promise(r => setTimeout(r, 150))
-
-    const doc = iframe.contentDocument || iframe.contentWindow?.document
-    const el = doc?.body
-    if (!el) throw new Error('Could not render printable document')
+    // Wait for React render + expanded checklist to paint
+    await new Promise(r => setTimeout(r, 1100))
 
     const opt = {
       margin: [10, 10, 12, 10],
@@ -475,7 +467,7 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
 
     await html2pdf()
       .set(opt)
-      .from(el)
+      .from(mount)
       .toPdf()
       .get('pdf')
       .then((pdf) => {
@@ -494,7 +486,8 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
       })
       .save()
 
-    if (wrapper.parentElement) wrapper.parentElement.removeChild(wrapper)
+    root.unmount()
+    if (mount.parentElement) mount.parentElement.removeChild(mount)
   } catch (error) {
     console.error('Error generating PDF:', error)
     alert('Error saving PDF: ' + (error.message || error))
