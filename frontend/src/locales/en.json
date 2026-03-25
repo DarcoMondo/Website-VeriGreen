@@ -452,6 +452,11 @@
     "sectionMissing": "Section missing from the report.",
     "noSuggestedText": "No suggested text available.",
     "remediationItem": "Remediation Item",
+    "remediationPriority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
     "exposureIndicator": "Exposure Indicator",
     "regulatoryExposureIndicatorTitle": "Regulatory Exposure Indicator",
     "regulatoryExposureIndicatorDesc": "Preliminary assessment based on CSRD Article 51 risk signals",

@@ -166,10 +166,15 @@ class AuditorService:
             return self._get_fallback_analysis(company_name, turnover)
 
         lang_instruction = (
-            "CRITICAL: Output the ENTIRE JSON response in Italian. "
-            "currentText = testo incriminato (citazione ESATTA dal PDF). suggestedText = come dovrebbe essere (versione corretta)." if language == 'it' else
-            "CRITICAL: Output the ENTIRE JSON response in English. "
-            "currentText = incriminated text (EXACT quote from PDF). suggestedText = how it should be (corrected version)."
+            "CRITICAL — LANGUAGE ITALIAN: Every human-readable string in the JSON MUST be in Italian: "
+            "regulatoryExposureIndicator.summary, greenwashing.vagueTerms, greenwashing.claims[].claim and .issue, "
+            "remediationPlan[].issue (titolo breve), remediationPlan[].rationale (sottotitolo/spiegazione), "
+            "and all csrdGaps issues text if present. "
+            "ONLY currentText and suggestedText inside remediationPlan must follow the rules below (quote vs correction); "
+            "if the PDF is in another language, keep currentText as the exact document quote, but write issue and rationale in Italian."
+            if language == 'it' else
+            "CRITICAL — LANGUAGE ENGLISH: Output all narrative fields (summaries, issue titles, rationale, greenwashing issues) in English. "
+            "currentText = EXACT quote from PDF. suggestedText = corrected compliance wording."
         )
 
         # ----- Build prompt -----
@@ -190,6 +195,8 @@ class AuditorService:
 
 Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
+{lang_instruction}
+
 === DOCUMENT TEXT ===
 {pdf_section}
 {wiki_section}
@@ -197,12 +204,12 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 === END ===
 
 REMEDIATION: For each item provide:
+- issue: Short title for the UI (same language as required above).
+- rationale: One or two sentences explaining why (same language as required above).
 - currentText: EXACT sentence from document above (copy word-for-word). Search for "sustainable", "committed to", "eco-friendly", "we aim", etc.
 - suggestedText: Corrected version with metrics, evidence, ESRS-compliant language.
 
 Produce 4-6 remediation items. Quote real text when found. If no exact match, describe the gap.
-
-{lang_instruction}
 
 Return ONLY valid JSON:
 {{

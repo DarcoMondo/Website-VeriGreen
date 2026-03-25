@@ -198,9 +198,7 @@ export default function PdfReport({ auditData, companyInfo }) {
           {remediationCount > 0 ? (
             <div className="space-y-4">
               {safeAuditData.remediationPlan.map((item, index) => (
-                <div key={index}>
-                  <RemediationItem item={item} index={index + 1} />
-                </div>
+                <RemediationItem key={index} item={item} index={index + 1} forPdf />
               ))}
             </div>
           ) : (

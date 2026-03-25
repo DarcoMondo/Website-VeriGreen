@@ -452,6 +452,11 @@
     "sectionMissing": "Sezione mancante dal report.",
     "noSuggestedText": "Nessun testo suggerito disponibile.",
     "remediationItem": "Elemento di rimedio",
+    "remediationPriority": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Bassa"
+    },
     "exposureIndicator": "Indicatore esposizione",
     "regulatoryExposureIndicatorTitle": "Indicatore esposizione normativa",
     "regulatoryExposureIndicatorDesc": "Valutazione preliminare basata sui segnali di rischio Art. 51 CSRD",

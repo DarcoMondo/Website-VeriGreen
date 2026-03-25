@@ -193,3 +193,18 @@
   opacity: 0;
   animation: stagger-in 0.4s ease-out forwards;
 }
+
+/* PDF export: remediation blocks full width, readable text, avoid ugly splits */
+.pdf-report .pdf-remediation-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pdf-report .pdf-remediation-item p,
+.pdf-report .pdf-remediation-item h4 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
