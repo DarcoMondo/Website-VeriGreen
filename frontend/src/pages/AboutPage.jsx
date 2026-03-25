@@ -1,9 +1,37 @@
-import { Shield, Target, FileText, AlertCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Shield, Target, FileText, AlertCircle, ArrowLeft } from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
+import LanguageSwitcher from '../components/LanguageSwitcher'
+import SeoHead from '../components/SeoHead'
 
 export default function AboutPage() {
+  const { t } = useTranslation()
+  const { isAuthenticated } = useAuth()
+
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-4xl mx-auto">
+    <>
+      <SeoHead
+        path="/about"
+        title={t('seo.about.title')}
+        description={t('seo.about.description')}
+      />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
+        {!isAuthenticated ? (
+          <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+            <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-600 font-medium text-sm transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                {t('contact.backToHome')}
+              </Link>
+              <LanguageSwitcher variant="compact" />
+            </div>
+          </header>
+        ) : null}
+        <main className="max-w-4xl mx-auto p-4 sm:p-6">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-slate-900 mb-2 flex items-center gap-3">
             <Shield className="w-10 h-10 text-emerald-600" />
@@ -129,8 +157,9 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </div>
+    </>
   )
 }
 

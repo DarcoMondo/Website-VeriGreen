@@ -89,7 +89,7 @@ export default function LandingPage() {
   const primaryCta = isAuthenticated ? '/upload' : '/signup'
   const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
 
-  const baseUrl = import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net'
+  const baseUrl = (import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net').replace(/\/$/, '')
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -100,7 +100,13 @@ export default function LandingPage() {
 
   return (
     <>
-      <SeoHead path="/" jsonLd={jsonLd} />
+      <SeoHead
+        path="/"
+        title={t('seo.home.title')}
+        description={t('seo.home.description')}
+        keywords={t('seo.home.keywords')}
+        jsonLd={jsonLd}
+      />
       <main className="min-h-screen bg-white overflow-x-hidden">
 
         {/* ========== NAV ========== */}

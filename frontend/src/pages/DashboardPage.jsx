@@ -1,11 +1,10 @@
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
-import ESRSChecklist from '../components/ESRSChecklist'
 import ESRSDetailedChecklist from '../components/ESRSDetailedChecklist'
 import EvidenceLocker from '../components/EvidenceLocker'
 import FineEstimator from '../components/FineEstimator'
@@ -23,7 +22,6 @@ export default function DashboardPage() {
   const [riskLocked, setRiskLocked] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard')
   const [deleting, setDeleting] = useState(false)
-  const esrsChecklistRef = useRef(null)
 
   // Build safe data with defaults
   const safeAuditData = useMemo(() => {
@@ -103,10 +101,6 @@ export default function DashboardPage() {
 
   const handleDownload = async () => {
     try {
-      if (esrsChecklistRef.current) {
-        esrsChecklistRef.current.expandAll()
-        await new Promise(resolve => setTimeout(resolve, 300))
-      }
       const companyName = safeAuditData.companyName || companyInfo?.companyName || 'audit'
       const filename = `audit-report-${companyName.replace(/\s+/g, '-').toLowerCase()}`
       await saveAuditAsPdf(filename, { auditData: safeAuditData, companyInfo })
@@ -361,7 +355,7 @@ export default function DashboardPage() {
               <p className="text-sm text-slate-500 mb-4">
                 {t('dashboard.esrsChecklistDesc')}
               </p>
-              <ESRSDetailedChecklist ref={esrsChecklistRef} csrdGaps={safeAuditData.csrdGaps} />
+              <ESRSDetailedChecklist csrdGaps={safeAuditData.csrdGaps} />
             </div>
 
             {/* Evidence Locker */}

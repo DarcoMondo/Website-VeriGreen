@@ -14,6 +14,29 @@
     "close": "Close",
     "toggleMenu": "Toggle menu"
   },
+  "seo": {
+    "home": {
+      "title": "VeriGreen | AI-Powered CSRD Compliance Auditing",
+      "description": "AI-powered CSRD and Green Claims Directive compliance auditing. Scan sustainability reports, detect greenwashing, and get actionable remediation plans — all in one upload.",
+      "keywords": "CSRD, Green Claims Directive, sustainability compliance, greenwashing detection, ESRS, EU compliance, sustainability report audit"
+    },
+    "login": {
+      "title": "Sign in | VeriGreen CSRD compliance auditing",
+      "description": "Sign in to VeriGreen to upload sustainability reports, run CSRD and ESRS compliance audits, and view remediation plans."
+    },
+    "signup": {
+      "title": "Create account | VeriGreen",
+      "description": "Create a free VeriGreen account to audit sustainability reports for CSRD, greenwashing risk, and Green Claims Directive alignment."
+    },
+    "contact": {
+      "title": "Contact VeriGreen | Plans & support",
+      "description": "Contact VeriGreen for demos, pricing, and support. Ask about CSRD compliance auditing, ESRS gap analysis, and enterprise plans."
+    },
+    "about": {
+      "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
+      "description": "VeriGreen is an AI-assisted CSRD and greenwashing risk pre-audit tool: early-warning screening for sustainability reports, ESRS gaps, and EU regulatory context."
+    }
+  },
   "nav": {
     "home": "Home",
     "features": "Features",
@@ -21,6 +44,7 @@
     "pricing": "Pricing",
     "csrdGreenClaims": "CSRD & Green Claims",
     "faq": "FAQ",
+    "about": "About",
     "contact": "Contact",
     "newAudit": "New Audit",
     "uploadReport": "Upload Report",

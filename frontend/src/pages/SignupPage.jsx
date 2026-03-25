@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import AuthNav from '../components/AuthNav'
+import SeoHead from '../components/SeoHead'
 
 export default function SignupPage() {
   const { t } = useTranslation()
@@ -64,8 +65,14 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-        <AuthNav />
+      <>
+        <SeoHead
+          path="/signup"
+          title={t('seo.signup.title')}
+          description={t('seo.signup.description')}
+        />
+        <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
+          <AuthNav />
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
@@ -92,12 +99,19 @@ export default function SignupPage() {
           </div>
         </div>
       </div>
+      </>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-      <AuthNav />
+    <>
+      <SeoHead
+        path="/signup"
+        title={t('seo.signup.title')}
+        description={t('seo.signup.description')}
+      />
+      <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
+        <AuthNav />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
@@ -147,5 +161,6 @@ export default function SignupPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

@@ -20,7 +20,7 @@ import { ToastProvider } from './components/Toast'
 function AppLayout() {
   const location = useLocation()
   // Hide the app Navbar on landing, login, and signup pages
-  const hideNavbar = ['/', '/login', '/signup', '/contact'].includes(location.pathname)
+  const hideNavbar = ['/', '/login', '/signup', '/contact', '/about'].includes(location.pathname)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
@@ -31,6 +31,7 @@ function AppLayout() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/about" element={<AboutPage />} />
         {/* Protected routes */}
         <Route
           path="/upload"
@@ -77,14 +78,6 @@ function AppLayout() {
           element={
             <ProtectedRoute>
               <AccountPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/about"
-          element={
-            <ProtectedRoute>
-              <AboutPage />
             </ProtectedRoute>
           }
         />

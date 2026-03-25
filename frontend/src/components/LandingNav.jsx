@@ -81,6 +81,12 @@ export default function LandingNav({ solid = false, onMobileMenuChange }) {
             {NAV_LINKS.map((item) => (
               <NavLink key={item.hash} item={item} />
             ))}
+            <Link
+              to="/about"
+              className={`text-sm font-medium hover:text-emerald-500 transition-colors ${solid ? 'text-slate-600' : 'text-white/90'}`}
+            >
+              {t('nav.about')}
+            </Link>
             <LanguageSwitcher variant="compact" light={!solid} />
             <Link
               to={primaryCta}
@@ -117,6 +123,13 @@ export default function LandingNav({ solid = false, onMobileMenuChange }) {
             {NAV_LINKS.map((item) => (
               <NavLink key={item.hash} item={item} mobile />
             ))}
+            <Link
+              to="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-left py-3 border-b border-slate-100 text-sm font-medium text-slate-700 hover:text-emerald-600"
+            >
+              {t('nav.about')}
+            </Link>
             <Link
               to={primaryCta}
               onClick={() => setMobileMenuOpen(false)}

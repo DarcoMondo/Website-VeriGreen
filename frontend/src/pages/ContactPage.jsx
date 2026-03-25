@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Mail, Send, Shield, ArrowLeft, User, MessageSquare } from 'lucide-react'
 import api from '../utils/axiosConfig'
 import LanguageSwitcher from '../components/LanguageSwitcher'
+import SeoHead from '../components/SeoHead'
 
 const PLAN_OPTIONS = ['Free', 'Pro', 'Business', 'Enterprise']
 const PLAN_KEYS = { Free: 'landing.pricing.free', Pro: 'landing.pricing.pro', Business: 'landing.pricing.business', Enterprise: 'landing.pricing.enterprise' }
@@ -48,7 +49,13 @@ export default function ContactPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
+      <>
+        <SeoHead
+          path="/contact"
+          title={t('seo.contact.title')}
+          description={t('seo.contact.description')}
+        />
+        <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
         <div className="absolute top-4 right-4">
           <LanguageSwitcher variant="compact" />
         </div>
@@ -64,11 +71,18 @@ export default function ContactPage() {
           </Link>
         </div>
       </div>
+      </>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
+    <>
+      <SeoHead
+        path="/contact"
+        title={t('seo.contact.title')}
+        description={t('seo.contact.description')}
+      />
+      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
       <div className="absolute top-4 right-4">
         <LanguageSwitcher variant="compact" />
       </div>
@@ -129,5 +143,6 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

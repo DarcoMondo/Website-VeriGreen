@@ -1,3 +1,6 @@
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { I18nextProvider } from 'react-i18next'
 import i18n from '../i18n'
 
 /**
@@ -17,10 +20,6 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
     if (!html2pdf) throw new Error('html2pdf.js is not available')
     if (!auditData) throw new Error('Missing auditData for PDF generation')
 
-    const ReactModule = await import('react')
-    const React = ReactModule.default || ReactModule
-    const ReactDOMClient = await import('react-dom/client')
-    const { I18nextProvider } = await import('react-i18next')
     const PdfReportModule = await import('../components/PdfReport.jsx')
     const PdfReport = PdfReportModule.default
 
@@ -57,7 +56,7 @@ export async function saveAuditAsPdf(filename = 'audit-report', options = {}) {
     overlay.appendChild(wrapper)
     document.body.appendChild(overlay)
 
-    root = ReactDOMClient.createRoot(mountPoint)
+    root = createRoot(mountPoint)
     root.render(
       React.createElement(
         I18nextProvider,
