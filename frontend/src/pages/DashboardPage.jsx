@@ -31,7 +31,7 @@ export default function DashboardPage() {
       regulatoryExposureIndicator: auditData.regulatoryExposureIndicator || {
         confidenceIndicator: 0.5,
         level: 'medium',
-        summary: 'Using default values'
+        usingDefaults: true,
       },
       greenwashing: auditData.greenwashing || {
         greenwashingRiskSignalsDetected: false,
@@ -272,7 +272,7 @@ export default function DashboardPage() {
                   {t('dashboard.regulatoryExposureIndicator')}
                 </h2>
                 <div className={`px-4 py-1.5 rounded-lg border-2 font-semibold text-sm ${getRiskColor(riskLevel)}`}>
-                  {riskLevel.toUpperCase()} {t('dashboard.exposure')}
+                  {t(`dashboard.riskExposure.${riskLevel}`, { defaultValue: riskLevel })} {t('dashboard.exposure')}
                 </div>
               </div>
               <SanctionRiskGauge riskData={safeAuditData.regulatoryExposureIndicator} />
