@@ -107,11 +107,12 @@ class AuditorService:
     # ------------------------------------------------------------------
     # External data helpers
     # ------------------------------------------------------------------
-    def fetch_carbon_benchmark(self, industry: str) -> Dict[str, Any]:
+    def fetch_carbon_benchmark(self, industry: str, language: str = 'en') -> Dict[str, Any]:
         try:
+            it = (language or 'en').lower().startswith('it')
             return {
                 "sector_average": 2.5,
-                "unit": "tCO2e per €1M revenue",
+                "unit": "tCO2e per €1M di fatturato" if it else "tCO2e per €1M revenue",
                 "source": "Carbon Interface",
                 "industry": industry,
             }
@@ -119,14 +120,20 @@ class AuditorService:
             logger.error(f"Error fetching carbon benchmark: {e}")
             return {"sector_average": None, "error": str(e)}
 
-    def fetch_news_articles(self, company_name: str) -> List[Dict[str, Any]]:
+    def fetch_news_articles(self, company_name: str, language: str = 'en') -> List[Dict[str, Any]]:
         if not self.news_api_key:
             return []
         try:
             url = "https://newsapi.org/v2/everything"
+            it = (language or 'en').lower().startswith('it')
+            query = (
+                f"{company_name} sostenibilità ambiente normativa multe"
+                if it else
+                f"{company_name} environmental regulatory action"
+            )
             params = {
-                "q": f"{company_name} environmental regulatory action",
-                "language": "en",
+                "q": query,
+                "language": "it" if it else "en",
                 "sortBy": "relevancy",
                 "pageSize": 5,
                 "apiKey": self.news_api_key,
@@ -139,20 +146,25 @@ class AuditorService:
             logger.error(f"News API Error for {company_name}: {e}")
             return []
 
-    def fetch_wikipedia_info(self, company_name: str) -> Dict[str, Any]:
-        try:
-            url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + company_name.replace(" ", "_")
-            response = requests.get(url, timeout=6)
-            if response.status_code == 200:
-                data = response.json()
-                return {
-                    "summary": data.get('extract', ''),
-                    "url": data.get('content_urls', {}).get('desktop', {}).get('page', ''),
-                }
-            return {}
-        except Exception as e:
-            logger.error(f"Wikipedia API Error: {e}")
-            return {}
+    def fetch_wikipedia_info(self, company_name: str, language: str = 'en') -> Dict[str, Any]:
+        title = company_name.replace(" ", "_")
+        it = (language or 'en').lower().startswith('it')
+        urls = []
+        if it:
+            urls.append(f"https://it.wikipedia.org/api/rest_v1/page/summary/{title}")
+        urls.append(f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}")
+        for url in urls:
+            try:
+                response = requests.get(url, timeout=6)
+                if response.status_code == 200:
+                    data = response.json()
+                    return {
+                        "summary": data.get('extract', ''),
+                        "url": data.get('content_urls', {}).get('desktop', {}).get('page', ''),
+                    }
+            except Exception as e:
+                logger.warning(f"Wikipedia fetch failed ({url}): {e}")
+        return {}
 
     # ------------------------------------------------------------------
     # Gemini analysis
@@ -163,24 +175,29 @@ class AuditorService:
 
         if not self.model:
             logger.error("Cannot run analysis: Model not initialised.")
-            return self._get_fallback_analysis(company_name, turnover)
+            return self._get_fallback_analysis(company_name, turnover, language)
 
+        is_it = (language or 'en').lower().startswith('it')
         lang_instruction = (
-            "CRITICAL — LANGUAGE ITALIAN: Every human-readable string in the JSON MUST be in Italian: "
-            "regulatoryExposureIndicator.summary, greenwashing.vagueTerms, greenwashing.claims[].claim and .issue, "
-            "remediationPlan[].issue (titolo breve), remediationPlan[].rationale (sottotitolo/spiegazione), "
-            "and all csrdGaps issues text if present. "
-            "ONLY currentText and suggestedText inside remediationPlan must follow the rules below (quote vs correction); "
-            "if the PDF is in another language, keep currentText as the exact document quote, but write issue and rationale in Italian."
-            if language == 'it' else
-            "CRITICAL — LANGUAGE ENGLISH: Output all narrative fields (summaries, issue titles, rationale, greenwashing issues) in English. "
-            "currentText = EXACT quote from PDF. suggestedText = corrected compliance wording."
+            "CRITICAL — OUTPUT LANGUAGE ITALIAN: Every human-readable string in the JSON MUST be in Italian, including:\n"
+            "- regulatoryExposureIndicator.summary and regulatoryExposureIndicator.reasons (each bullet in Italian);\n"
+            "- greenwashing.vagueTerms, greenwashing.claims[].claim, greenwashing.claims[].issue;\n"
+            "- remediationPlan[].issue, remediationPlan[].rationale;\n"
+            "- remediationPlan[].suggestedText: write the compliance correction in professional Italian "
+            "(even when currentText is a verbatim quote in another language);\n"
+            "- any narrative inside csrdGaps (issues[], missing[], details fields) and doubleMateriality if present.\n"
+            "ONLY remediationPlan[].currentText must stay the EXACT verbatim quote from the PDF when quoting the source; "
+            "if you cannot quote, use a short Italian placeholder like [Citazione non trovata nel testo fornito]."
+            if is_it else
+            "CRITICAL — OUTPUT LANGUAGE ENGLISH: All narrative fields in English. "
+            "remediationPlan[].currentText = EXACT quote from PDF when possible; suggestedText = corrected compliance wording in English."
         )
 
         # ----- Build prompt -----
         news_summary = ""
         if external_data.get('news_articles'):
-            news_summary = "\n\nRecent News:\n"
+            news_header = "Notizie recenti:" if is_it else "Recent News:"
+            news_summary = f"\n\n{news_header}\n"
             for article in external_data['news_articles'][:3]:
                 news_summary += f"- {article.get('title', 'N/A')}: {article.get('description', 'N/A')[:120]}\n"
 
@@ -189,7 +206,10 @@ class AuditorService:
         if wiki_text:
             wiki_section = f"\n\nWIKI:\n{wiki_text[:350]}"
 
-        pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT] if pdf_text else "No text extracted"
+        if pdf_text:
+            pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT]
+        else:
+            pdf_section = "Nessun testo estratto" if is_it else "No text extracted"
 
         prompt = f"""You are a CSRD/Green Claims auditor. Output goes to a tool: LEFT box = wrong text from PDF (verbatim quote), RIGHT box = compliance correction.
 
@@ -204,16 +224,16 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 === END ===
 
 REMEDIATION: For each item provide:
-- issue: Short title for the UI (same language as required above).
-- rationale: One or two sentences explaining why (same language as required above).
-- currentText: EXACT sentence from document above (copy word-for-word). Search for "sustainable", "committed to", "eco-friendly", "we aim", etc.
-- suggestedText: Corrected version with metrics, evidence, ESRS-compliant language.
+- issue: Short UI title (same language as required above).
+- rationale: One or two sentences (same language as required above).
+- currentText: EXACT sentence from document when possible; otherwise a clear placeholder in the output language.
+- suggestedText: ESRS / Green-Claims compliant rewrite in the output language (Italian if Italian requested).
 
-Produce 4-6 remediation items. Quote real text when found. If no exact match, describe the gap.
+Produce 4-6 remediation items. Quote real text when found. If no exact match, explain the gap in the output language.
 
 Return ONLY valid JSON:
 {{
-  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "..."}},
+  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "...", "reasons": []}},
   "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": [{{"claim": "exact quote", "issue": "problem", "severity": "medium"}}]}},
   "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": false, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
   "remediationPlan": [
@@ -240,7 +260,7 @@ Return ONLY valid JSON:
 
             if not response:
                 logger.error("Gemini API returned empty response")
-                return self._get_fallback_analysis(company_name, turnover)
+                return self._get_fallback_analysis(company_name, turnover, language)
 
             # Extract text from response
             if hasattr(response, 'text'):
@@ -255,14 +275,14 @@ Return ONLY valid JSON:
                     response_text = candidate.text.strip()
             else:
                 logger.error(f"Unexpected response format: {type(response)}")
-                return self._get_fallback_analysis(company_name, turnover)
+                return self._get_fallback_analysis(company_name, turnover, language)
 
             if not response_text:
                 logger.error("Gemini returned empty text")
                 # Check for safety blocking
                 if hasattr(response, 'prompt_feedback'):
                     logger.error(f"Prompt feedback: {response.prompt_feedback}")
-                return self._get_fallback_analysis(company_name, turnover)
+                return self._get_fallback_analysis(company_name, turnover, language)
 
             logger.info(f"Received Gemini response ({len(response_text)} chars)")
 
@@ -315,7 +335,11 @@ Return ONLY valid JSON:
             }
 
             result = self._ensure_minimal_insights(result, language)
-            result['csrdGaps'] = self._normalize_csrd_gaps(result.get('csrdGaps', {}), result.get('regulatoryExposureIndicator', {}).get('summary', ''))
+            result['csrdGaps'] = self._normalize_csrd_gaps(
+                result.get('csrdGaps', {}),
+                result.get('regulatoryExposureIndicator', {}).get('summary', ''),
+                language,
+            )
 
             logger.info(
                 f"Analysis done. Confidence: "
@@ -327,10 +351,10 @@ Return ONLY valid JSON:
         except json.JSONDecodeError as je:
             logger.error(f"Gemini returned invalid JSON: {je}")
             logger.error(f"Response (first 500): {response_text[:500]}")
-            return self._get_fallback_analysis(company_name, turnover)
+            return self._get_fallback_analysis(company_name, turnover, language)
         except Exception as e:
             logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
-            return self._get_fallback_analysis(company_name, turnover)
+            return self._get_fallback_analysis(company_name, turnover, language)
 
     # ------------------------------------------------------------------
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
@@ -370,18 +394,25 @@ Return ONLY valid JSON:
             result['greenwashing'] = {
                 **gw,
                 "greenwashingRiskSignalsDetected": True,
-                "vagueTerms": ["sustainable", "eco-friendly", "committed to"],
+                "vagueTerms": (
+                    ["sostenibile", "eco-friendly", "ci impegniamo"]
+                    if is_it else
+                    ["sustainable", "eco-friendly", "committed to"]
+                ),
                 "claims": [{"claim": "Cerca nel report frasi tipo 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati" if is_it else "Search report for phrases like 'committed to', 'sustainable', 'eco-friendly' without data", "issue": "Green Claims richiede metriche e evidenze specifiche" if is_it else "Green Claims requires specific metrics and evidence", "severity": "medium"}],
             }
         return result
 
-    def _normalize_csrd_gaps(self, gaps: Dict, summary: str) -> Dict[str, Any]:
+    def _normalize_csrd_gaps(self, gaps: Dict, summary: str, language: str = 'en') -> Dict[str, Any]:
+        it = (language or 'en').lower().startswith('it')
         s = summary.lower()
         out = dict(gaps) if gaps else {}
+        req = "Richiede revisione" if it else "Requires review"
+        scope3_msg = "Disclosure Scope 3 incompleta" if it else "Scope 3 disclosure incomplete"
 
         if 'scope3' not in out or not isinstance(out.get('scope3'), dict):
             gap_scope3 = 'scope 3' in s or 'scope3' in s
-            out['scope3'] = {"found": not gap_scope3, "details": "Scope 3 disclosure incomplete" if gap_scope3 else None}
+            out['scope3'] = {"found": not gap_scope3, "details": scope3_msg if gap_scope3 else None}
         if 'scope1' not in out or not isinstance(out.get('scope1'), dict):
             out['scope1'] = {"found": True, "details": None}
         if 'scope2' not in out or not isinstance(out.get('scope2'), dict):
@@ -409,18 +440,23 @@ Return ONLY valid JSON:
                 elif 'found' not in v:
                     out[dst] = {"found": True, "missing": v.get('missing', []) or v.get('issues', [])}
             elif not out.get(dst):
-                out[dst] = {"found": False, "missing": ["Requires review"]}
+                out[dst] = {"found": False, "missing": [req]}
         return out
 
     # ------------------------------------------------------------------
     # Fallback
     # ------------------------------------------------------------------
-    def _get_fallback_analysis(self, company_name: str, turnover: float) -> Dict[str, Any]:
+    def _get_fallback_analysis(self, company_name: str, turnover: float, language: str = 'en') -> Dict[str, Any]:
+        it = (language or 'en').lower().startswith('it')
         return {
             "regulatoryExposureIndicator": {
                 "confidenceIndicator": 0.5,
                 "level": "medium",
-                "summary": "Analysis could not be completed – using default values. Check backend logs.",
+                "summary": (
+                    "Analisi non completata — valori predefiniti. Controllare i log del backend."
+                    if it else
+                    "Analysis could not be completed – using default values. Check backend logs."
+                ),
             },
             "greenwashing": {
                 "greenwashingRiskSignalsDetected": False,
@@ -430,7 +466,7 @@ Return ONLY valid JSON:
             "csrdGaps": {},
             "remediationPlan": [],
             "evidenceLocker": {},
-            "error": "Analysis failed, check logs.",
+            "error": "Analisi fallita, consultare i log." if it else "Analysis failed, check logs.",
         }
 
     # ------------------------------------------------------------------
@@ -438,6 +474,7 @@ Return ONLY valid JSON:
     # ------------------------------------------------------------------
     def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str,
                   language: str = 'en') -> Dict[str, Any]:
+        it = str(language or 'en').lower().startswith('it')
         try:
             logger.info(f"Starting audit for {company_name} in {industry}…")
 
@@ -447,8 +484,13 @@ Return ONLY valid JSON:
                     "companyName": company_name,
                     "industry": industry,
                     "turnover": turnover,
-                    "error": "PDF text extraction failed or document is too short",
-                    **self._get_fallback_analysis(company_name, turnover),
+                    "outputLanguage": "it" if it else "en",
+                    "error": (
+                        "Estrazione PDF fallita o documento troppo breve"
+                        if it else
+                        "PDF text extraction failed or document is too short"
+                    ),
+                    **self._get_fallback_analysis(company_name, turnover, language),
                 }
 
             # Collect external data in parallel (saves ~10–20s)
@@ -457,9 +499,9 @@ Return ONLY valid JSON:
             try:
                 with ThreadPoolExecutor(max_workers=3) as executor:
                     futures = {
-                        executor.submit(self.fetch_news_articles, company_name): "news_articles",
-                        executor.submit(self.fetch_wikipedia_info, company_name): "wikipedia",
-                        executor.submit(self.fetch_carbon_benchmark, industry): "carbon_benchmark",
+                        executor.submit(self.fetch_news_articles, company_name, language): "news_articles",
+                        executor.submit(self.fetch_wikipedia_info, company_name, language): "wikipedia",
+                        executor.submit(self.fetch_carbon_benchmark, industry, language): "carbon_benchmark",
                     }
                     for future in as_completed(futures, timeout=8):
                         key = futures[future]
@@ -480,7 +522,7 @@ Return ONLY valid JSON:
             # Run AI analysis
             if not self.model:
                 logger.error("Model not initialised – returning fallback")
-                analysis_result = self._get_fallback_analysis(company_name, turnover)
+                analysis_result = self._get_fallback_analysis(company_name, turnover, language)
             else:
                 logger.info(f"Running AI analysis with {self._model_name_used}…")
                 try:
@@ -494,7 +536,7 @@ Return ONLY valid JSON:
                     )
                 except Exception as e:
                     logger.error(f"Error in AI analysis: {e}", exc_info=True)
-                    analysis_result = self._get_fallback_analysis(company_name, turnover)
+                    analysis_result = self._get_fallback_analysis(company_name, turnover, language)
 
             # Combine results
             audit_result = {
@@ -504,13 +546,18 @@ Return ONLY valid JSON:
                 "auditDate": datetime.now(timezone.utc).isoformat(),
                 **analysis_result,
             }
+            audit_result["outputLanguage"] = "it" if it else "en"
 
             # Ensure all required top-level keys exist
             defaults = {
                 "regulatoryExposureIndicator": {
                     "confidenceIndicator": 0.5,
                     "level": "medium",
-                    "summary": "Analysis completed with default values",
+                    "summary": (
+                        "Analisi completata con valori predefiniti."
+                        if it else
+                        "Analysis completed with default values"
+                    ),
                 },
                 "greenwashing": {
                     "greenwashingRiskSignalsDetected": False,
@@ -541,11 +588,17 @@ Return ONLY valid JSON:
 
         except Exception as e:
             logger.error(f"Critical error in run_audit: {e}", exc_info=True)
+            it_err = str(language or 'en').lower().startswith('it')
             return {
                 "companyName": company_name,
                 "industry": industry,
                 "turnover": turnover,
                 "auditDate": datetime.now(timezone.utc).isoformat(),
-                "error": f"Critical error during audit: {str(e)}",
-                **self._get_fallback_analysis(company_name, turnover),
+                "outputLanguage": "it" if it_err else "en",
+                "error": (
+                    f"Errore critico durante l'audit: {str(e)}"
+                    if it_err else
+                    f"Critical error during audit: {str(e)}"
+                ),
+                **self._get_fallback_analysis(company_name, turnover, language),
             }

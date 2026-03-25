@@ -12,7 +12,8 @@
     "error": "Errore",
     "required": "Obbligatorio",
     "close": "Chiudi",
-    "toggleMenu": "Apri/chiudi menu"
+    "toggleMenu": "Apri/chiudi menu",
+    "notAvailable": "N/d"
   },
   "seo": {
     "home": {

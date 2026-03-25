@@ -43,6 +43,10 @@ export default function UploadPage() {
   const [turnover, setTurnover] = useState('')
   const [analysisLanguage, setAnalysisLanguage] = useState(() => (i18n.language?.startsWith('it') ? 'it' : 'en'))
   const [file, setFile] = useState(null)
+
+  useEffect(() => {
+    setAnalysisLanguage(i18n.language?.startsWith('it') ? 'it' : 'en')
+  }, [i18n.language])
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState('')
   const [recentAudits, setRecentAudits] = useState([])

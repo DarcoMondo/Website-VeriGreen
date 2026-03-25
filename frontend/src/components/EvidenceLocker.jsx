@@ -222,7 +222,7 @@ function EvidenceItem({ item }) {
             {t('evidenceLocker.corporateClaim')}
           </h5>
           <p className="text-sm text-slate-700 italic">
-            &ldquo;{item.corporateClaim || 'N/A'}&rdquo;
+            &ldquo;{item.corporateClaim || t('common.notAvailable')}&rdquo;
           </p>
         </div>
         <div className="p-4 bg-white rounded-lg border border-slate-200">

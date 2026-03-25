@@ -12,7 +12,8 @@
     "error": "Error",
     "required": "Required",
     "close": "Close",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "notAvailable": "N/A"
   },
   "seo": {
     "home": {
