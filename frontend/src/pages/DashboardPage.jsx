@@ -125,6 +125,7 @@ export default function DashboardPage() {
   const displayScore = Math.round((1 - score) * 100)
   const remediationCount = safeAuditData.remediationPlan?.length || 0
   const greenwashingDetected = safeAuditData.greenwashing?.greenwashingRiskSignalsDetected
+  const scoreDrivers = Array.isArray(safeAuditData.scoreDrivers) ? safeAuditData.scoreDrivers : []
 
   return (
     <div className="min-h-screen p-4 sm:p-6 page-enter">
@@ -183,6 +184,35 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {activeTab === 'dashboard' && scoreDrivers.length > 0 && (
+          <div className="mb-6 bg-white rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <h2 className="text-sm font-semibold text-slate-900">{t('dashboard.scoreDriversTitle')}</h2>
+              <span className="text-xs text-slate-500">{t('dashboard.scoreDriversSubtitle')}</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {scoreDrivers.slice(0, 6).map((d, i) => (
+                <div key={i} className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold text-slate-900 leading-snug">{d.title || t('common.notAvailable')}</p>
+                    {d.severity ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-white text-slate-700">
+                        {t(`dashboard.remediationImpact.${String(d.severity).toLowerCase()}`, { defaultValue: String(d.severity) })}
+                      </span>
+                    ) : null}
+                  </div>
+                  {d.evidence ? (
+                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{d.evidence}</p>
+                  ) : null}
+                  {d.esrsStandard ? (
+                    <p className="text-[10px] text-slate-500 mt-2">{d.esrsStandard}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Header & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
@@ -391,7 +421,7 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                   {safeAuditData.remediationPlan.map((item, index) => (
                     <div key={index} className="stagger-item" style={{ animationDelay: `${index * 80}ms` }}>
-                      <RemediationItem item={item} index={index + 1} />
+                      <RemediationItem item={item} index={index + 1} auditId={safeAuditData.auditId || auditData?.auditId || null} showWorkflow />
                     </div>
                   ))}
                 </div>

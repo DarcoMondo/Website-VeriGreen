@@ -211,6 +211,14 @@ class AuditorService:
         else:
             pdf_section = "Nessun testo estratto" if is_it else "No text extracted"
 
+        # Low-budget but credibility-boosting: official reference pack (static)
+        reference_pack = (
+            "OFFICIAL REFERENCES (use these for citations when relevant):\n"
+            "- CSRD (Directive (EU) 2022/2464): https://eur-lex.europa.eu/eli/dir/2022/2464/oj\n"
+            "- ESRS (EFRAG standards portal): https://www.efrag.org/en/projects/esrs\n"
+            "- Green Claims Initiative (EU): https://environment.ec.europa.eu/topics/circular-economy/green-claims_en\n"
+        )
+
         prompt = f"""You are a CSRD/Green Claims auditor. Output goes to a tool: LEFT box = wrong text from PDF (verbatim quote), RIGHT box = compliance correction.
 
 Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
@@ -223,21 +231,29 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 {news_summary}
 === END ===
 
+{reference_pack}
+
 REMEDIATION: For each item provide:
 - issue: Short UI title (same language as required above).
 - rationale: One or two sentences (same language as required above).
 - currentText: EXACT sentence from document when possible; otherwise a clear placeholder in the output language.
 - suggestedText: ESRS / Green-Claims compliant rewrite in the output language (Italian if Italian requested).
+- impact: high|medium|low (business/regulatory impact if left unaddressed).
+- effort: S|M|L (implementation effort).
+- owner: one of ["Sustainability", "Legal", "Comms", "Finance", "Operations"].
+- dueDays: 30|60|90 (recommended timeline).
+- citations: array of 1-3 objects {{"title":"...", "url":"https://..."}}; prefer OFFICIAL REFERENCES above when possible.
 
 Produce 4-6 remediation items. Quote real text when found. If no exact match, explain the gap in the output language.
 
 Return ONLY valid JSON:
 {{
   "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "...", "reasons": []}},
+  "scoreDrivers": [{{"title":"...", "weight": 0.2, "severity":"high", "evidence":"...", "esrsStandard":"ESRS 2"}}],
   "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": [{{"claim": "exact quote", "issue": "problem", "severity": "medium"}}]}},
   "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}, "e1": {{"compliant": false, "issues": []}}, "e2": {{"compliant": true, "issues": []}}, "e3": {{"compliant": true, "issues": []}}, "e4": {{"compliant": true, "issues": []}}, "e5": {{"compliant": true, "issues": []}}, "s1": {{"compliant": true, "issues": []}}, "s2": {{"compliant": true, "issues": []}}, "s3": {{"compliant": true, "issues": []}}, "s4": {{"compliant": true, "issues": []}}, "g1": {{"compliant": true, "issues": []}}}},
   "remediationPlan": [
-    {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2"}}
+    {{"issue": "...", "rationale": "...", "currentText": "EXACT TEXT FROM DOCUMENT", "suggestedText": "CORRECTED VERSION", "priority": "high", "esrsStandard": "ESRS 2", "impact":"high", "effort":"M", "owner":"Legal", "dueDays":30, "citations":[{{"title":"CSRD (EU) 2022/2464","url":"https://eur-lex.europa.eu/eli/dir/2022/2464/oj"}}]}}
   ],
   "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
 }}"""
@@ -362,6 +378,7 @@ Return ONLY valid JSON:
     def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
         is_it = language == 'it'
         rp = result.get('remediationPlan') or []
+        result['scoreDrivers'] = result.get('scoreDrivers') or []
 
         # Normalizza remediation: currentText/suggestedText obbligatori
         # Se greenwashing.claims ha citazioni reali, usale per arricchire remediation
@@ -384,6 +401,39 @@ Return ONLY valid JSON:
                 i['suggestedText'] = i['rationale']
             if not i['suggestedText']:
                 i['suggestedText'] = "Aggiungere disclosure con metriche e riferimenti." if is_it else "Add disclosure with metrics and references."
+
+            # Normalize new action fields (low-budget stable defaults)
+            pr = (i.get('priority') or 'medium').lower()
+            i['impact'] = (i.get('impact') or pr or 'medium').lower()
+            if i['impact'] not in ('high', 'medium', 'low'):
+                i['impact'] = 'medium'
+            i['effort'] = (i.get('effort') or 'M').upper()
+            if i['effort'] not in ('S', 'M', 'L'):
+                i['effort'] = 'M'
+            i['owner'] = (i.get('owner') or ('Sustainability' if is_it else 'Sustainability')).strip()
+            if i['owner'] not in ("Sustainability", "Legal", "Comms", "Finance", "Operations"):
+                i['owner'] = "Sustainability"
+            try:
+                dd = int(i.get('dueDays') or 60)
+            except Exception:
+                dd = 60
+            i['dueDays'] = 30 if dd <= 30 else 60 if dd <= 60 else 90
+
+            citations = i.get('citations') or i.get('citation') or []
+            if isinstance(citations, dict):
+                citations = [citations]
+            if not isinstance(citations, list):
+                citations = []
+            # Keep only safe citation objects
+            clean_citations = []
+            for c in citations[:3]:
+                if not isinstance(c, dict):
+                    continue
+                title = (c.get('title') or '').strip()
+                url = (c.get('url') or '').strip()
+                if url.startswith('http'):
+                    clean_citations.append({"title": title or url, "url": url})
+            i['citations'] = clean_citations
             norm.append(i)
         result['remediationPlan'] = norm
 
@@ -401,6 +451,30 @@ Return ONLY valid JSON:
                 ),
                 "claims": [{"claim": "Cerca nel report frasi tipo 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati" if is_it else "Search report for phrases like 'committed to', 'sustainable', 'eco-friendly' without data", "issue": "Green Claims richiede metriche e evidenze specifiche" if is_it else "Green Claims requires specific metrics and evidence", "severity": "medium"}],
             }
+
+        # Ensure scoreDrivers has a minimal structure if provided incorrectly
+        if not isinstance(result.get('scoreDrivers'), list):
+            result['scoreDrivers'] = []
+        # If empty, derive a lightweight set from remediation priorities (cheap but useful)
+        if not result['scoreDrivers'] and result.get('remediationPlan'):
+            drivers = []
+            for itx in result['remediationPlan'][:5]:
+                if not isinstance(itx, dict):
+                    continue
+                title = (itx.get('issue') or '').strip()
+                if not title:
+                    continue
+                sev = (itx.get('impact') or itx.get('priority') or 'medium').lower()
+                if sev not in ('high', 'medium', 'low'):
+                    sev = 'medium'
+                drivers.append({
+                    "title": title,
+                    "weight": 0.2,
+                    "severity": sev,
+                    "evidence": (itx.get('currentText') or '')[:180],
+                    "esrsStandard": (itx.get('esrsStandard') or '').strip(),
+                })
+            result['scoreDrivers'] = drivers[:8]
         return result
 
     def _normalize_csrd_gaps(self, gaps: Dict, summary: str, language: str = 'en') -> Dict[str, Any]:

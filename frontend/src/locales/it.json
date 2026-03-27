@@ -411,6 +411,8 @@
     "newReport": "Nuovo report",
     "auditOverview": "Panoramica audit",
     "remediation": "Rimedio",
+    "scoreDriversTitle": "Perché questo punteggio",
+    "scoreDriversSubtitle": "Fattori principali che influenzano il punteggio",
     "disclaimer": "Disclaimer: Questa analisi è generata a scopo informativo e di pre-audit. Non costituisce consulenza legale, certificazione o determinazione di conformità normativa. La valutazione finale deve essere eseguita da professionisti qualificati.",
     "regulatoryExposureIndicator": "Indicatore esposizione normativa",
     "exposure": "ESPOSIZIONE",
@@ -457,6 +459,28 @@
       "high": "Alta",
       "medium": "Media",
       "low": "Bassa"
+    },
+    "citations": "Riferimenti",
+    "impact": "Impatto",
+    "effort": "Sforzo",
+    "owner": "Responsabile",
+    "due": "Scadenza",
+    "remediationDueDays": "{{days}} giorni",
+    "status": "Stato",
+    "statusTodo": "Da fare",
+    "statusInProgress": "In corso",
+    "statusDone": "Fatto",
+    "remediationImpact": {
+      "high": "Alto",
+      "medium": "Medio",
+      "low": "Basso"
+    },
+    "remediationOwner": {
+      "Sustainability": "Sostenibilità",
+      "Legal": "Legale",
+      "Comms": "Comunicazione",
+      "Finance": "Finanza",
+      "Operations": "Operations"
     },
     "exposureIndicator": "Indicatore esposizione",
     "regulatoryExposureIndicatorTitle": "Indicatore esposizione normativa",

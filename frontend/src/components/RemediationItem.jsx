@@ -7,10 +7,24 @@ function priorityLabel(t, priority) {
   return t(`dashboard.remediationPriority.${p}`, { defaultValue: String(priority || '') })
 }
 
-export default function RemediationItem({ item, index, forPdf = false }) {
+function metaLabel(t, key, value) {
+  if (!value && value !== 0) return null
+  return (
+    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+      {t(key)}: {String(value)}
+    </span>
+  )
+}
+
+export default function RemediationItem({ item, index, forPdf = false, showWorkflow = false, auditId = null }) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState({})
   const [expanded, setExpanded] = useState(true)
+  const storageKey = auditId ? `verigreen_remediation_status_${auditId}_${index}` : null
+  const [status, setStatus] = useState(() => {
+    if (!storageKey) return 'todo'
+    return localStorage.getItem(storageKey) || 'todo'
+  })
 
   const handleCopy = (text, key) => {
     if (!text) return
@@ -25,6 +39,11 @@ export default function RemediationItem({ item, index, forPdf = false }) {
   const suggestedText = item.suggestedText || ''
   const priority = item.priority || 'medium'
   const esrsStandard = item.esrsStandard || ''
+  const impact = item.impact || null
+  const effort = item.effort || null
+  const owner = item.owner || null
+  const dueDays = item.dueDays || null
+  const citations = Array.isArray(item.citations) ? item.citations : []
 
   const getPriorityColor = (p) => {
     switch (p?.toLowerCase()) {
@@ -53,6 +72,14 @@ export default function RemediationItem({ item, index, forPdf = false }) {
   }
 
   const pLabel = priorityLabel(t, priority)
+  const impactLabel = impact ? t(`dashboard.remediationImpact.${String(impact).toLowerCase()}`, { defaultValue: String(impact) }) : null
+  const ownerLabel = owner ? t(`dashboard.remediationOwner.${String(owner)}`, { defaultValue: String(owner) }) : null
+  const dueLabel = dueDays ? t('dashboard.remediationDueDays', { days: dueDays }) : null
+
+  const setWorkflowStatus = (next) => {
+    setStatus(next)
+    if (storageKey) localStorage.setItem(storageKey, next)
+  }
 
   if (forPdf) {
     return (
@@ -73,6 +100,26 @@ export default function RemediationItem({ item, index, forPdf = false }) {
             {esrsStandard ? (
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
                 {esrsStandard}
+              </span>
+            ) : null}
+            {impactLabel ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                {t('dashboard.impact')}: {impactLabel}
+              </span>
+            ) : null}
+            {effort ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                {t('dashboard.effort')}: {effort}
+              </span>
+            ) : null}
+            {ownerLabel ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                {t('dashboard.owner')}: {ownerLabel}
+              </span>
+            ) : null}
+            {dueLabel ? (
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                {dueLabel}
               </span>
             ) : null}
           </div>
@@ -100,6 +147,21 @@ export default function RemediationItem({ item, index, forPdf = false }) {
               </p>
             </div>
           </div>
+
+          {citations.length > 0 ? (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                {t('dashboard.citations')}
+              </p>
+              <div className="flex flex-col gap-1">
+                {citations.slice(0, 3).map((c, idx) => (
+                  <a key={idx} href={c.url} className="text-xs text-emerald-700 underline break-words">
+                    {c.title || c.url}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     )
@@ -130,6 +192,20 @@ export default function RemediationItem({ item, index, forPdf = false }) {
                 {esrsStandard}
               </span>
             ) : null}
+            {impactLabel ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200 uppercase tracking-wider">
+                {t('dashboard.impact')}: {impactLabel}
+              </span>
+            ) : null}
+            {effort ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200 uppercase tracking-wider">
+                {t('dashboard.effort')}: {effort}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-1.5 mb-1">
+            {metaLabel(t, 'dashboard.owner', ownerLabel)}
+            {metaLabel(t, 'dashboard.due', dueLabel)}
           </div>
           {rationale ? <p className="text-xs text-slate-500 line-clamp-2">{rationale}</p> : null}
         </div>
@@ -140,6 +216,20 @@ export default function RemediationItem({ item, index, forPdf = false }) {
 
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
+          {showWorkflow ? (
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">{t('dashboard.status')}:</span>
+              <select
+                value={status}
+                onChange={(e) => setWorkflowStatus(e.target.value)}
+                className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white"
+              >
+                <option value="todo">{t('dashboard.statusTodo')}</option>
+                <option value="in_progress">{t('dashboard.statusInProgress')}</option>
+                <option value="done">{t('dashboard.statusDone')}</option>
+              </select>
+            </div>
+          ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3.5 bg-red-50/50 rounded-xl border border-red-100">
               <div className="flex items-center justify-between mb-2">
@@ -185,6 +275,21 @@ export default function RemediationItem({ item, index, forPdf = false }) {
               </p>
             </div>
           </div>
+
+          {citations.length > 0 ? (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                {t('dashboard.citations')}
+              </p>
+              <div className="flex flex-col gap-1">
+                {citations.slice(0, 3).map((c, idx) => (
+                  <a key={idx} href={c.url} target="_blank" rel="noopener noreferrer" className="text-xs text-emerald-700 underline break-words">
+                    {c.title || c.url}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
     </div>

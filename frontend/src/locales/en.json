@@ -411,6 +411,8 @@
     "newReport": "New Report",
     "auditOverview": "Audit Overview",
     "remediation": "Remediation",
+    "scoreDriversTitle": "Why this score",
+    "scoreDriversSubtitle": "Top drivers behind the score",
     "disclaimer": "Disclaimer: This analysis is generated for informational and pre-audit purposes only. It does not constitute legal advice, certification, or a determination of regulatory compliance. Final assessment must be performed by qualified professionals.",
     "regulatoryExposureIndicator": "Regulatory Exposure Indicator",
     "exposure": "EXPOSURE",
@@ -457,6 +459,28 @@
       "high": "High",
       "medium": "Medium",
       "low": "Low"
+    },
+    "citations": "Citations",
+    "impact": "Impact",
+    "effort": "Effort",
+    "owner": "Owner",
+    "due": "Due",
+    "remediationDueDays": "{{days}} days",
+    "status": "Status",
+    "statusTodo": "To do",
+    "statusInProgress": "In progress",
+    "statusDone": "Done",
+    "remediationImpact": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "remediationOwner": {
+      "Sustainability": "Sustainability",
+      "Legal": "Legal",
+      "Comms": "Comms",
+      "Finance": "Finance",
+      "Operations": "Operations"
     },
     "exposureIndicator": "Exposure Indicator",
     "regulatoryExposureIndicatorTitle": "Regulatory Exposure Indicator",
