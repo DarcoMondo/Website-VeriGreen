@@ -47,6 +47,7 @@ class AuditorService:
         self._model_name_used = 'none'
         self._model_order: list[str] = []
         self._model_index: int = 0
+        self._blocked_models: set[str] = set()
 
         if not self.google_api_key:
             logger.error("GOOGLE_API_KEY is missing from environment variables.")
@@ -78,9 +79,14 @@ class AuditorService:
                         if keyword in am and am not in ordered:
                             if any(ex in am.lower() for ex in EXCLUDED_KEYWORDS):
                                 continue
+                            # Skip legacy/build-suffixed models that often fail for new projects
+                            if am.endswith('-001'):
+                                continue
                             ordered.append(am)
                 for am in available_models:
                     if am not in ordered and not any(ex in am.lower() for ex in EXCLUDED_KEYWORDS):
+                        if am.endswith('-001'):
+                            continue
                         ordered.append(am)
             else:
                 ordered = [
@@ -115,8 +121,10 @@ class AuditorService:
         if not self._model_order:
             return False
         start = self._model_index + 1
-        for idx in range(start, min(len(self._model_order), start + 4)):
+        for idx in range(start, min(len(self._model_order), start + 8)):
             name = self._model_order[idx]
+            if name in self._blocked_models:
+                continue
             try:
                 self.model = genai.GenerativeModel(name)
                 self._model_name_used = name
@@ -298,7 +306,7 @@ Return ONLY valid JSON:
 
             # Handle 429 throttling with backoff + optional model rotation
             last_err = None
-            for attempt in range(1, 5):
+            for attempt in range(1, 6):
                 try:
                     response = self.model.generate_content(prompt, **gen_kwargs)
                     last_err = None
@@ -307,11 +315,20 @@ Return ONLY valid JSON:
                     last_err = e
                     msg = str(e).lower()
                     is_429 = ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg) or ('quota' in msg)
-                    if not is_429:
+                    is_404 = ('404' in msg) or ('not found' in msg) or ('no longer available' in msg)
+                    if not (is_429 or is_404):
                         raise
+                    if is_404:
+                        # Mark model unavailable for this runtime and move on
+                        self._blocked_models.add(self._model_name_used)
+                        logger.warning(f"Blocking unavailable model: {self._model_name_used}")
+                        if not self._rotate_model():
+                            logger.warning("No alternative model available after 404")
+                            break
+                        continue
                     # short exponential backoff (keeps request under nginx timeout)
                     sleep_s = 0.6 * (2 ** (attempt - 1))
-                    logger.warning(f"AI provider throttling (attempt {attempt}/4). Sleeping {sleep_s:.1f}s…")
+                    logger.warning(f"AI provider throttling (attempt {attempt}/5). Sleeping {sleep_s:.1f}s…")
                     time.sleep(sleep_s)
                     if attempt >= 2:
                         self._rotate_model()
