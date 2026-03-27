@@ -16,15 +16,10 @@ function metaLabel(t, key, value) {
   )
 }
 
-export default function RemediationItem({ item, index, forPdf = false, showWorkflow = false, auditId = null }) {
+export default function RemediationItem({ item, index, forPdf = false }) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState({})
   const [expanded, setExpanded] = useState(true)
-  const storageKey = auditId ? `verigreen_remediation_status_${auditId}_${index}` : null
-  const [status, setStatus] = useState(() => {
-    if (!storageKey) return 'todo'
-    return localStorage.getItem(storageKey) || 'todo'
-  })
 
   const handleCopy = (text, key) => {
     if (!text) return
@@ -75,11 +70,6 @@ export default function RemediationItem({ item, index, forPdf = false, showWorkf
   const impactLabel = impact ? t(`dashboard.remediationImpact.${String(impact).toLowerCase()}`, { defaultValue: String(impact) }) : null
   const ownerLabel = owner ? t(`dashboard.remediationOwner.${String(owner)}`, { defaultValue: String(owner) }) : null
   const dueLabel = dueDays ? t('dashboard.remediationDueDays', { days: dueDays }) : null
-
-  const setWorkflowStatus = (next) => {
-    setStatus(next)
-    if (storageKey) localStorage.setItem(storageKey, next)
-  }
 
   if (forPdf) {
     return (
@@ -216,20 +206,6 @@ export default function RemediationItem({ item, index, forPdf = false, showWorkf
 
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
-          {showWorkflow ? (
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">{t('dashboard.status')}:</span>
-              <select
-                value={status}
-                onChange={(e) => setWorkflowStatus(e.target.value)}
-                className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white"
-              >
-                <option value="todo">{t('dashboard.statusTodo')}</option>
-                <option value="in_progress">{t('dashboard.statusInProgress')}</option>
-                <option value="done">{t('dashboard.statusDone')}</option>
-              </select>
-            </div>
-          ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3.5 bg-red-50/50 rounded-xl border border-red-100">
               <div className="flex items-center justify-between mb-2">

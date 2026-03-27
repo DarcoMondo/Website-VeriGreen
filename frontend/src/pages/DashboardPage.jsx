@@ -421,7 +421,7 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                   {safeAuditData.remediationPlan.map((item, index) => (
                     <div key={index} className="stagger-item" style={{ animationDelay: `${index * 80}ms` }}>
-                      <RemediationItem item={item} index={index + 1} auditId={safeAuditData.auditId || auditData?.auditId || null} showWorkflow />
+                      <RemediationItem item={item} index={index + 1} />
                     </div>
                   ))}
                 </div>
