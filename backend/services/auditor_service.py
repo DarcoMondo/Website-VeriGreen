@@ -1,4 +1,5 @@
 import os
+import time
 import google.generativeai as genai
 import requests
 import json
@@ -13,7 +14,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the Gemini prompt (less = faster)
+# Maximum characters of PDF text to include in the AI prompt (less = faster)
 MAX_PDF_TEXT_FOR_PROMPT = 14_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
@@ -44,6 +45,8 @@ class AuditorService:
 
         self.model = None
         self._model_name_used = 'none'
+        self._model_order: list[str] = []
+        self._model_index: int = 0
 
         if not self.google_api_key:
             logger.error("GOOGLE_API_KEY is missing from environment variables.")
@@ -86,12 +89,15 @@ class AuditorService:
                     'gemini-pro',
                 ]
 
+            self._model_order = ordered
+            self._model_index = 0
             logger.info(f"Will try models in order: {ordered[:5]}")
 
-            for model_name in ordered:
+            for idx, model_name in enumerate(ordered):
                 try:
                     self.model = genai.GenerativeModel(model_name)
                     self._model_name_used = model_name
+                    self._model_index = idx
                     logger.info(f"Successfully initialised model: {model_name}")
                     break
                 except Exception as e:
@@ -99,10 +105,28 @@ class AuditorService:
                     continue
 
             if not self.model:
-                logger.error("Failed to initialise any Gemini model.")
+                logger.error("Failed to initialise any AI model.")
 
         except Exception as e:
             logger.critical(f"Critical error during AI configuration: {e}", exc_info=True)
+
+    def _rotate_model(self) -> bool:
+        """Try next available model in discovered order. Returns True if switched."""
+        if not self._model_order:
+            return False
+        start = self._model_index + 1
+        for idx in range(start, min(len(self._model_order), start + 4)):
+            name = self._model_order[idx]
+            try:
+                self.model = genai.GenerativeModel(name)
+                self._model_name_used = name
+                self._model_index = idx
+                logger.warning(f"Switched model due to throttling: {name}")
+                return True
+            except Exception as e:
+                logger.warning(f"Could not switch to {name}: {str(e)[:150]}")
+                continue
+        return False
 
     # ------------------------------------------------------------------
     # External data helpers
@@ -167,7 +191,7 @@ class AuditorService:
         return {}
 
     # ------------------------------------------------------------------
-    # Gemini analysis
+    # AI analysis
     # ------------------------------------------------------------------
     def analyze_with_gemini(self, company_name: str, industry: str, turnover: float,
                            pdf_text: str, external_data: Dict[str, Any],
@@ -260,7 +284,7 @@ Return ONLY valid JSON:
 
         response_text = ""
         try:
-            logger.info(f"Sending request to Gemini ({self._model_name_used})…")
+            logger.info(f"Sending request to AI provider ({self._model_name_used})…")
 
             # Build generation config (fewer tokens = faster)
             gen_kwargs = {}
@@ -272,10 +296,33 @@ Return ONLY valid JSON:
             except Exception:
                 pass
 
-            response = self.model.generate_content(prompt, **gen_kwargs)
+            # Handle 429 throttling with backoff + optional model rotation
+            last_err = None
+            for attempt in range(1, 5):
+                try:
+                    response = self.model.generate_content(prompt, **gen_kwargs)
+                    last_err = None
+                    break
+                except Exception as e:
+                    last_err = e
+                    msg = str(e).lower()
+                    is_429 = ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg) or ('quota' in msg)
+                    if not is_429:
+                        raise
+                    # short exponential backoff (keeps request under nginx timeout)
+                    sleep_s = 0.6 * (2 ** (attempt - 1))
+                    logger.warning(f"AI provider throttling (attempt {attempt}/4). Sleeping {sleep_s:.1f}s…")
+                    time.sleep(sleep_s)
+                    if attempt >= 2:
+                        self._rotate_model()
+            else:
+                response = None
+
+            if last_err and not response:
+                raise last_err
 
             if not response:
-                logger.error("Gemini API returned empty response")
+                logger.error("AI provider returned empty response")
                 return self._get_fallback_analysis(company_name, turnover, language)
 
             # Extract text from response
@@ -294,13 +341,13 @@ Return ONLY valid JSON:
                 return self._get_fallback_analysis(company_name, turnover, language)
 
             if not response_text:
-                logger.error("Gemini returned empty text")
+                logger.error("AI provider returned empty text")
                 # Check for safety blocking
                 if hasattr(response, 'prompt_feedback'):
                     logger.error(f"Prompt feedback: {response.prompt_feedback}")
                 return self._get_fallback_analysis(company_name, turnover, language)
 
-            logger.info(f"Received Gemini response ({len(response_text)} chars)")
+            logger.info(f"Received AI provider response ({len(response_text)} chars)")
 
             # Clean JSON from markdown fences
             if "```json" in response_text:
@@ -327,7 +374,7 @@ Return ONLY valid JSON:
                 try:
                     import json_repair
                     result = json_repair.loads(response_text)
-                    logger.info("Repaired malformed JSON from Gemini")
+                    logger.info("Repaired malformed JSON from AI provider")
                 except Exception as repair_err:
                     logger.error(f"JSON repair failed: {repair_err}")
                     raise
@@ -365,12 +412,19 @@ Return ONLY valid JSON:
             return result
 
         except json.JSONDecodeError as je:
-            logger.error(f"Gemini returned invalid JSON: {je}")
+            logger.error(f"AI provider returned invalid JSON: {je}")
             logger.error(f"Response (first 500): {response_text[:500]}")
             return self._get_fallback_analysis(company_name, turnover, language)
         except Exception as e:
-            logger.error(f"Gemini Analysis Error: {e}", exc_info=True)
-            return self._get_fallback_analysis(company_name, turnover, language)
+            # If throttled, return a richer fallback (still useful for UI)
+            msg = str(e).lower()
+            is_429 = ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg) or ('quota' in msg)
+            if is_429:
+                logger.error(f"AI throttled (429): {e}")
+            else:
+                logger.error(f"AI Analysis Error: {e}", exc_info=True)
+            fallback = self._get_fallback_analysis(company_name, turnover, language)
+            return self._ensure_minimal_insights(fallback, language)
 
     # ------------------------------------------------------------------
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
@@ -437,7 +491,7 @@ Return ONLY valid JSON:
             norm.append(i)
         result['remediationPlan'] = norm
 
-        # Nessun fallback con testo finto — mostriamo solo ciò che Gemini restituisce (con citazioni reali)
+        # Nessun fallback con testo finto — mostriamo solo ciò che l'AI restituisce (con citazioni reali)
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
