@@ -6,6 +6,35 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
   const { t } = useTranslation()
   const [expandedSections, setExpandedSections] = useState({})
 
+  const toDisplayText = (value) => {
+    if (value == null) return ''
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      return String(value)
+    }
+    if (Array.isArray(value)) {
+      return value.map((v) => toDisplayText(v)).filter(Boolean).join(', ')
+    }
+    if (typeof value === 'object') {
+      const preferred = [value.title, value.issue, value.details, value.area, value.missing, value.reason]
+      const text = preferred.map((v) => toDisplayText(v)).find((v) => v && v.trim())
+      if (text) return text
+      try {
+        return JSON.stringify(value)
+      } catch {
+        return ''
+      }
+    }
+    return ''
+  }
+
+  const normalizeList = (listLike) => {
+    if (!Array.isArray(listLike)) return []
+    return listLike
+      .map((item) => toDisplayText(item))
+      .map((s) => s.trim())
+      .filter(Boolean)
+  }
+
   // Expose method to expand all sections
   useImperativeHandle(ref, () => ({
     expandAll: () => {
@@ -29,7 +58,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
     if (!data) return { found: false, missing: [] }
     return {
       found: data.found || false,
-      missing: data.missing || []
+      missing: normalizeList(data.missing || [])
     }
   }
 
@@ -83,7 +112,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                     <div className="flex flex-wrap gap-1">
                       {csrdGaps.doubleMateriality.impactMateriality.topicsIdentified.map((topic, idx) => (
                         <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                          {topic}
+                          {toDisplayText(topic)}
                         </span>
                       ))}
                     </div>
@@ -116,7 +145,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                     <div className="flex flex-wrap gap-1">
                       {csrdGaps.doubleMateriality.financialMateriality.risksIdentified.map((risk, idx) => (
                         <span key={idx} className="px-2 py-1 bg-indigo-100 text-indigo-800 rounded text-xs">
-                          {risk}
+                          {toDisplayText(risk)}
                         </span>
                       ))}
                     </div>
@@ -305,7 +334,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                 {csrdGaps.quantitativeData.missing.map((item, idx) => (
                   <li key={idx} className="text-sm text-red-700 flex items-start gap-2">
                     <span className="text-red-500 mt-1">•</span>
-                    <span>{item}</span>
+                    <span>{toDisplayText(item)}</span>
                   </li>
                 ))}
               </ul>
