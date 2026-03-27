@@ -416,23 +416,6 @@ export default function LandingPage() {
             <div className="absolute inset-0 bg-gradient-to-br from-slate-900/92 via-emerald-900/85 to-slate-900/92" />
           </div>
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
-              {t('landing.finalCta.title', { highlight: t('landing.finalCta.titleHighlight') })}
-            </h2>
-            <p className="text-slate-300 mb-8 max-w-xl mx-auto">
-              {isAuthenticated ? t('landing.finalCta.authenticated') : t('landing.finalCta.anonymous')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-              <Link to={primaryCta} className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl shadow-xl transition-all hover:-translate-y-0.5">
-                {isAuthenticated ? t('landing.uploadNewReport') : t('landing.finalCta.createAccount')}
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              {!isAuthenticated && (
-                <Link to="/login" className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 transition-colors">
-                  {t('landing.finalCta.signIn')}
-                </Link>
-              )}
-            </div>
             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-8 text-left">
               <h3 className="text-xl font-bold text-white mb-2">{t('landing.contact.title')}</h3>
               <LandingContactForm />
