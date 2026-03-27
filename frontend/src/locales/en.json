@@ -594,6 +594,7 @@
     "indicated": "INDICATED",
     "potentialGap": "POTENTIAL GAP",
     "requiresReview": "REQUIRES REVIEW",
+    "notEvaluable": "NOT EVALUABLE",
     "quantitativeData": "Quantitative Data",
     "baseline": "Baseline",
     "targets": "Targets",

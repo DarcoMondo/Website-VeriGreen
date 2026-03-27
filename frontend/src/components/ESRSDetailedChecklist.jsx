@@ -1,4 +1,4 @@
-import { CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { CheckCircle, XCircle, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -62,6 +62,18 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
     }
   }
 
+  const getPresenceState = (value) => {
+    if (value === true) return 'found'
+    if (value === false) return 'missing'
+    return 'unknown'
+  }
+
+  const PresenceIcon = ({ state }) => {
+    if (state === 'found') return <CheckCircle className="w-4 h-4 text-emerald-600" />
+    if (state === 'missing') return <XCircle className="w-4 h-4 text-red-600" />
+    return <AlertTriangle className="w-4 h-4 text-amber-600" />
+  }
+
   const esrsSections = [
     { key: 'esrs1', titleKey: 'esrsChecklist.esrs1Title', icon: '📋', itemKeys: ['generalRequirements', 'reportingPeriod', 'scopeOfConsolidation'], data: csrdGaps?.esrs1 },
     { key: 'esrs2', titleKey: 'esrsChecklist.esrs2Title', icon: '📊', itemKeys: ['governance', 'strategy', 'impactRiskOpportunity', 'metricsTargets'], data: csrdGaps?.esrs2 },
@@ -79,6 +91,12 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <span className="inline-flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-600" />{t('esrsChecklist.indicated')}</span>
+        <span className="inline-flex items-center gap-1.5"><XCircle className="w-4 h-4 text-red-600" />{t('esrsChecklist.requiresReview')}</span>
+        <span className="inline-flex items-center gap-1.5"><AlertTriangle className="w-4 h-4 text-amber-600" />{t('esrsChecklist.notEvaluable')}</span>
+      </div>
+
       {/* Double Materiality Section */}
       {csrdGaps?.doubleMateriality && (
         <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200">
@@ -184,7 +202,7 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       data.found ? 'bg-emerald-100 text-emerald-800' : 'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {data.found ? t('esrsChecklist.indicated') : t('esrsChecklist.potentialGap')}
+                      {data.found ? t('esrsChecklist.indicated') : t('esrsChecklist.requiresReview')}
                     </span>
                   </div>
                   {data.details && (
@@ -192,27 +210,15 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
                   )}
                   <div className="grid grid-cols-3 gap-2 mt-3">
                     <div className="flex items-center gap-2">
-                      {data.quantitativeData ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-red-600" />
-                      )}
+                      <PresenceIcon state={getPresenceState(data.quantitativeData)} />
                       <span className="text-xs text-slate-700">{t('esrsChecklist.quantitativeData')}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      {data.baseline ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-red-600" />
-                      )}
+                      <PresenceIcon state={getPresenceState(data.baseline)} />
                       <span className="text-xs text-slate-700">{t('esrsChecklist.baseline')}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      {data.targets ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-red-600" />
-                      )}
+                      <PresenceIcon state={getPresenceState(data.targets)} />
                       <span className="text-xs text-slate-700">{t('esrsChecklist.targets')}</span>
                     </div>
                   </div>
@@ -256,16 +262,19 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               
               {isExpanded && (
                 <div className="p-4 bg-white space-y-3">
-                  {section.itemKeys.map((itemKey) => {
-                    const itemFound = section.data?.[itemKey]
+                    {section.itemKeys.map((itemKey) => {
+                      const itemValue = section.data?.[itemKey]
+                      const itemState = getPresenceState(itemValue)
                     return (
                       <div key={itemKey} className="flex items-center justify-between p-3 bg-slate-50 rounded">
                         <span className="text-sm text-slate-700">{t(`esrsChecklist.${itemKey}`)}</span>
-                        {itemFound ? (
-                          <CheckCircle className="w-5 h-5 text-emerald-600" />
-                        ) : (
-                          <XCircle className="w-5 h-5 text-red-600" />
-                        )}
+                          {itemState === 'found' ? (
+                            <CheckCircle className="w-5 h-5 text-emerald-600" />
+                          ) : itemState === 'missing' ? (
+                            <XCircle className="w-5 h-5 text-red-600" />
+                          ) : (
+                            <AlertTriangle className="w-5 h-5 text-amber-600" />
+                          )}
                       </div>
                     )
                   })}
@@ -327,11 +336,11 @@ const ESRSDetailedChecklist = forwardRef(({ csrdGaps }, ref) => {
               <span className="text-sm text-slate-700">{t('esrsChecklist.methodologies')}</span>
             </div>
           </div>
-          {csrdGaps.quantitativeData.missing?.length > 0 && (
+          {normalizeList(csrdGaps.quantitativeData.missing).length > 0 && (
             <div className="mt-3">
               <p className="text-sm font-medium text-red-800 mb-2">{t('esrsChecklist.missingQuantitativeData')}</p>
               <ul className="space-y-1">
-                {csrdGaps.quantitativeData.missing.map((item, idx) => (
+                {normalizeList(csrdGaps.quantitativeData.missing).map((item, idx) => (
                   <li key={idx} className="text-sm text-red-700 flex items-start gap-2">
                     <span className="text-red-500 mt-1">•</span>
                     <span>{toDisplayText(item)}</span>
