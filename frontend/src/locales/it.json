@@ -58,6 +58,13 @@
     "backToLogin": "Torna al login",
     "googleLegalNote": "Continuando con Google accetti i <terms>termini di servizio</terms> e l’<privacy>informativa sulla privacy</privacy>."
   },
+  "authChrome": {
+    "badge": "Conformità con AI",
+    "title": "Il reporting di sostenibilità, con un primo screening affidabile.",
+    "line1": "Pre-audit su CSRD e rischio di greenwashing",
+    "line2": "Controlli supportati da evidenze, da un solo PDF",
+    "line3": "Indicazioni di rimedio in linea con gli ESRS dove serve"
+  },
   "nav": {
     "home": "Home",
     "features": "Funzionalità",

@@ -58,6 +58,13 @@
     "backToLogin": "Back to sign in",
     "googleLegalNote": "By continuing with Google you accept our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
   },
+  "authChrome": {
+    "badge": "AI compliance",
+    "title": "Sustainability reporting, screened with confidence.",
+    "line1": "Pre-audit for CSRD alignment and greenwashing risk",
+    "line2": "Evidence-backed checks from a single PDF upload",
+    "line3": "Remediation guidance mapped to ESRS where it matters"
+  },
   "nav": {
     "home": "Home",
     "features": "Features",

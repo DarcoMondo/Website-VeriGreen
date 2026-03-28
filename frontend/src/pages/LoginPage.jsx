@@ -1,11 +1,20 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
-import { LogIn, Mail, Lock, Shield, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { LogIn, Mail, Lock, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import AuthNav from '../components/AuthNav'
 import AuthGoogleButton from '../components/AuthGoogleButton'
 import SeoHead from '../components/SeoHead'
+import {
+  AuthPageShell,
+  AuthMarketingAside,
+  AuthBrandHeader,
+  AuthFormCard,
+  AuthSectionTitle,
+  AuthDivider,
+  AuthFieldLabel,
+  authInputClassName,
+} from '../components/auth/AuthPageChrome'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -123,6 +132,9 @@ export default function LoginPage() {
     }
   }
 
+  const primaryBtn =
+    'w-full btn-primary text-base py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20'
+
   return (
     <>
       <SeoHead
@@ -130,171 +142,260 @@ export default function LoginPage() {
         title={t('seo.login.title')}
         description={t('seo.login.description')}
       />
-      <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-        <AuthNav />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-            <Shield className="w-8 h-8 text-emerald-600" />
-          </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">VeriGreen</h1>
-          <p className="text-lg text-slate-600">{t('login.title')}</p>
-        </div>
+      <AuthPageShell>
+        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+          <AuthMarketingAside />
+          <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
+            <AuthBrandHeader subtitle={t('login.title')} />
+            <AuthFormCard className="w-full">
+              <AuthSectionTitle icon={LogIn}>{t('login.signIn')}</AuthSectionTitle>
 
-        <div className="card">
-          <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
-            <LogIn className="w-6 h-6 text-emerald-600" />
-            {t('login.signIn')}
-          </h2>
-
-          {hostedUiAvailable && (
-            <div className="mb-6 space-y-3">
-              <AuthGoogleButton loading={googleLoading} onClick={handleGoogleLogin}>
-                {googleLoading ? t('login.googleRedirecting') : t('login.continueWithGoogle')}
-              </AuthGoogleButton>
-              <p className="text-xs text-slate-500 text-center leading-snug px-1">
-                <Trans
-                  i18nKey="auth.googleLegalNote"
-                  components={{
-                    terms: (
-                      <Link
-                        to="/terms"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
-                      />
-                    ),
-                    privacy: (
-                      <Link
-                        to="/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
-                      />
-                    ),
-                  }}
-                />
-              </p>
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center" aria-hidden>
-                  <span className="w-full border-t border-slate-200" />
+              {hostedUiAvailable && (
+                <div className="mb-6 space-y-3">
+                  <AuthGoogleButton loading={googleLoading} onClick={handleGoogleLogin}>
+                    {googleLoading ? t('login.googleRedirecting') : t('login.continueWithGoogle')}
+                  </AuthGoogleButton>
+                  <p className="text-xs text-slate-500 text-center leading-snug px-1">
+                    <Trans
+                      i18nKey="auth.googleLegalNote"
+                      components={{
+                        terms: (
+                          <Link
+                            to="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                          />
+                        ),
+                        privacy: (
+                          <Link
+                            to="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                          />
+                        ),
+                      }}
+                    />
+                  </p>
+                  <AuthDivider label={t('login.orContinueWithEmail')} />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase tracking-wide">
-                  <span className="bg-white px-2 text-slate-400">{t('login.orContinueWithEmail')}</span>
-                </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.email')}</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input-field pl-10" placeholder={t('login.placeholderEmail')} required />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.password')}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-field pl-10" placeholder={t('login.placeholderPassword')} required />
-              </div>
-              <div className="mt-2 flex justify-end">
-                <button type="button" onClick={() => { setShowForgotPassword(true); setForgotPasswordEmail(email); setError('') }} className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">
-                  {t('login.forgotPassword')}
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <AuthFieldLabel>{t('login.email')}</AuthFieldLabel>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={authInputClassName()}
+                      placeholder={t('login.placeholderEmail')}
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <AuthFieldLabel>{t('login.password')}</AuthFieldLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={authInputClassName()}
+                      placeholder={t('login.placeholderPassword')}
+                      required
+                      autoComplete="current-password"
+                    />
+                  </div>
+                  <div className="mt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowForgotPassword(true)
+                        setForgotPasswordEmail(email)
+                        setError('')
+                      }}
+                      className="text-sm text-emerald-600 hover:text-emerald-700 font-semibold"
+                    >
+                      {t('login.forgotPassword')}
+                    </button>
+                  </div>
+                </div>
+                {error && (
+                  <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm leading-relaxed">
+                    {error}
+                  </div>
+                )}
+                <button type="submit" disabled={loading} className={primaryBtn}>
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+                      {t('login.signingIn')}
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="w-5 h-5" />
+                      {t('login.submit')}
+                    </>
+                  )}
                 </button>
-              </div>
-            </div>
-            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{error}</div>}
-            <button type="submit" disabled={loading} className="w-full btn-primary text-lg py-3 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-              {loading ? <><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>{t('login.signingIn')}</> : <><LogIn className="w-5 h-5" />{t('login.submit')}</>}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-600">
-              {t('login.noAccount')}{' '}
-              <Link to="/signup" className="text-emerald-600 hover:text-emerald-700 font-medium">{t('login.signUp')}</Link>
-            </p>
-          </div>
-        </div>
-
-        {showForgotPassword && (
-          <div className="card mt-6">
-            <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
-              <KeyRound className="w-6 h-6 text-emerald-600" />
-              {t('login.resetPasswordTitle')}
-            </h2>
-
-            {!forgotPasswordSuccess ? (
-              <form onSubmit={handleForgotPassword} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.emailAddress')}</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input type="email" value={forgotPasswordEmail} onChange={(e) => setForgotPasswordEmail(e.target.value)} className="input-field pl-10" placeholder={t('login.placeholderEmail')} required />
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">{t('login.weWillSendCode')}</p>
-                </div>
-                {forgotPasswordError && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5" />{forgotPasswordError}
-                  </div>
-                )}
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => { setShowForgotPassword(false); setForgotPasswordEmail(''); setForgotPasswordError('') }} className="btn-secondary flex-1">{t('common.cancel')}</button>
-                  <button type="submit" disabled={forgotPasswordLoading} className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
-                    {forgotPasswordLoading ? t('login.sending') : t('login.sendCode')}
-                  </button>
-                </div>
               </form>
-            ) : (
-              <form onSubmit={handleConfirmPassword} className="space-y-6">
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg flex items-center gap-2 mb-4">
-                  <CheckCircle2 className="w-5 h-5" />
-                  {t('login.verificationCodeSent', { email: forgotPasswordEmail })}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.verificationCode')}</label>
-                  <input type="text" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} className="input-field" placeholder={t('login.enter6DigitCode')} required />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.newPassword')}</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="input-field pl-10" placeholder={t('login.enterNewPassword')} required minLength={8} />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('login.confirmNewPassword')}</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input type="password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} className="input-field pl-10" placeholder={t('login.confirmNewPasswordPlaceholder')} required minLength={8} />
-                  </div>
-                </div>
-                {confirmPasswordError && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5" />{confirmPasswordError}
-                  </div>
+
+              <p className="mt-8 text-center text-sm text-slate-600">
+                {t('login.noAccount')}{' '}
+                <Link to="/signup" className="text-emerald-600 hover:text-emerald-800 font-semibold">
+                  {t('login.signUp')}
+                </Link>
+              </p>
+            </AuthFormCard>
+
+            {showForgotPassword && (
+              <AuthFormCard className="w-full mt-6">
+                <AuthSectionTitle icon={KeyRound}>{t('login.resetPasswordTitle')}</AuthSectionTitle>
+
+                {!forgotPasswordSuccess ? (
+                  <form onSubmit={handleForgotPassword} className="space-y-5">
+                    <div>
+                      <AuthFieldLabel>{t('login.emailAddress')}</AuthFieldLabel>
+                      <div className="relative">
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <input
+                          type="email"
+                          value={forgotPasswordEmail}
+                          onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                          className={authInputClassName()}
+                          placeholder={t('login.placeholderEmail')}
+                          required
+                        />
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1.5">{t('login.weWillSendCode')}</p>
+                    </div>
+                    {forgotPasswordError && (
+                      <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 shrink-0" />
+                        {forgotPasswordError}
+                      </div>
+                    )}
+                    <div className="flex gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowForgotPassword(false)
+                          setForgotPasswordEmail('')
+                          setForgotPasswordError('')
+                        }}
+                        className="btn-secondary flex-1 rounded-xl py-3"
+                      >
+                        {t('common.cancel')}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={forgotPasswordLoading}
+                        className={`${primaryBtn} flex-1`}
+                      >
+                        {forgotPasswordLoading ? t('login.sending') : t('login.sendCode')}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <form onSubmit={handleConfirmPassword} className="space-y-5">
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-4 py-3 text-sm flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+                      {t('login.verificationCodeSent', { email: forgotPasswordEmail })}
+                    </div>
+                    <div>
+                      <AuthFieldLabel>{t('login.verificationCode')}</AuthFieldLabel>
+                      <input
+                        type="text"
+                        value={verificationCode}
+                        onChange={(e) => setVerificationCode(e.target.value)}
+                        className={authInputClassName('pl-4')}
+                        placeholder={t('login.enter6DigitCode')}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <AuthFieldLabel>{t('login.newPassword')}</AuthFieldLabel>
+                      <div className="relative">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <input
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className={authInputClassName()}
+                          placeholder={t('login.enterNewPassword')}
+                          required
+                          minLength={8}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <AuthFieldLabel>{t('login.confirmNewPassword')}</AuthFieldLabel>
+                      <div className="relative">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <input
+                          type="password"
+                          value={confirmNewPassword}
+                          onChange={(e) => setConfirmNewPassword(e.target.value)}
+                          className={authInputClassName()}
+                          placeholder={t('login.confirmNewPasswordPlaceholder')}
+                          required
+                          minLength={8}
+                        />
+                      </div>
+                    </div>
+                    {confirmPasswordError && (
+                      <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 shrink-0" />
+                        {confirmPasswordError}
+                      </div>
+                    )}
+                    {confirmPasswordSuccess && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-4 py-3 text-sm flex items-center gap-2">
+                        <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+                        {t('login.passwordResetSuccess')}
+                      </div>
+                    )}
+                    <div className="flex gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowForgotPassword(false)
+                          setForgotPasswordEmail('')
+                          setVerificationCode('')
+                          setNewPassword('')
+                          setConfirmNewPassword('')
+                          setForgotPasswordSuccess(false)
+                          setConfirmPasswordError('')
+                        }}
+                        className="btn-secondary flex-1 rounded-xl py-3"
+                      >
+                        {t('common.cancel')}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={confirmPasswordLoading || confirmPasswordSuccess}
+                        className={`${primaryBtn} flex-1`}
+                      >
+                        {confirmPasswordLoading
+                          ? t('login.resetting')
+                          : confirmPasswordSuccess
+                            ? t('login.success')
+                            : t('login.resetPassword')}
+                      </button>
+                    </div>
+                  </form>
                 )}
-                {confirmPasswordSuccess && (
-                  <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5" />{t('login.passwordResetSuccess')}
-                  </div>
-                )}
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => { setShowForgotPassword(false); setForgotPasswordEmail(''); setVerificationCode(''); setNewPassword(''); setConfirmNewPassword(''); setForgotPasswordSuccess(false); setConfirmPasswordError('') }} className="btn-secondary flex-1">{t('common.cancel')}</button>
-                  <button type="submit" disabled={confirmPasswordLoading || confirmPasswordSuccess} className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
-                    {confirmPasswordLoading ? t('login.resetting') : confirmPasswordSuccess ? t('login.success') : t('login.resetPassword')}
-                  </button>
-                </div>
-              </form>
+              </AuthFormCard>
             )}
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </AuthPageShell>
     </>
   )
 }

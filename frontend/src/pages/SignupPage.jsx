@@ -3,9 +3,18 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
 import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import AuthNav from '../components/AuthNav'
 import AuthGoogleButton from '../components/AuthGoogleButton'
 import SeoHead from '../components/SeoHead'
+import {
+  AuthPageShell,
+  AuthMarketingAside,
+  AuthBrandHeader,
+  AuthFormCard,
+  AuthSectionTitle,
+  AuthDivider,
+  AuthFieldLabel,
+  authInputClassName,
+} from '../components/auth/AuthPageChrome'
 
 export default function SignupPage() {
   const { t } = useTranslation()
@@ -84,6 +93,9 @@ export default function SignupPage() {
     }
   }
 
+  const primaryBtn =
+    'w-full btn-primary text-base py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20'
+
   if (success) {
     return (
       <>
@@ -92,34 +104,53 @@ export default function SignupPage() {
           title={t('seo.signup.title')}
           description={t('seo.signup.description')}
         />
-        <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-          <AuthNav />
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-              <Shield className="w-8 h-8 text-emerald-600" />
+        <AuthPageShell>
+          <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+            <AuthMarketingAside />
+            <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
+              <AuthBrandHeader
+                title={t('signup.verifyEmailTitle')}
+                subtitle={t('signup.verificationCodeSent', { email })}
+                icon={Shield}
+              />
+              <AuthFormCard className="w-full">
+                <AuthSectionTitle icon={CheckCircle2}>{t('signup.verificationCode')}</AuthSectionTitle>
+                <form onSubmit={handleVerify} className="space-y-5">
+                  <div>
+                    <AuthFieldLabel>{t('signup.verificationCode')}</AuthFieldLabel>
+                    <input
+                      type="text"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value)}
+                      className={authInputClassName('pl-4 tracking-widest text-center text-lg font-mono')}
+                      placeholder={t('signup.enter6DigitCode')}
+                      required
+                      autoComplete="one-time-code"
+                    />
+                  </div>
+                  {error && (
+                    <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm">
+                      {error}
+                    </div>
+                  )}
+                  <button type="submit" disabled={loading} className={primaryBtn}>
+                    {loading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+                        {t('signup.verifying')}
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-5 h-5" />
+                        {t('signup.verifyEmail')}
+                      </>
+                    )}
+                  </button>
+                </form>
+              </AuthFormCard>
             </div>
-            <h1 className="text-4xl font-bold text-slate-900 mb-2">{t('signup.verifyEmailTitle')}</h1>
-            <p className="text-lg text-slate-600">{t('signup.verificationCodeSent', { email })}</p>
           </div>
-          <div className="card">
-            <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
-              <CheckCircle2 className="w-6 h-6 text-emerald-600" />
-              {t('signup.verificationCode')}
-            </h2>
-            <form onSubmit={handleVerify} className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">{t('signup.verificationCode')}</label>
-                <input type="text" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} className="input-field" placeholder={t('signup.enter6DigitCode')} required />
-              </div>
-              {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{error}</div>}
-              <button type="submit" disabled={loading} className="w-full btn-primary text-lg py-3 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                {loading ? <><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>{t('signup.verifying')}</> : <><CheckCircle2 className="w-5 h-5" />{t('signup.verifyEmail')}</>}
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
+        </AuthPageShell>
       </>
     )
   }
@@ -131,112 +162,155 @@ export default function SignupPage() {
         title={t('seo.signup.title')}
         description={t('seo.signup.description')}
       />
-      <div className="min-h-screen flex items-center justify-center p-4 pt-24 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 relative">
-        <AuthNav />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-            <Shield className="w-8 h-8 text-emerald-600" />
-          </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">VeriGreen</h1>
-          <p className="text-lg text-slate-600">{t('signup.subtitle')}</p>
-        </div>
-        <div className="card">
-          <h2 className="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
-            <UserPlus className="w-6 h-6 text-emerald-600" />
-            {t('signup.createAccount')}
-          </h2>
-          {hostedUiAvailable && (
-            <div className="mb-6 space-y-3">
-              <AuthGoogleButton loading={googleLoading} onClick={handleGoogleSignUp}>
-                {googleLoading ? t('signup.googleRedirecting') : t('signup.continueWithGoogle')}
-              </AuthGoogleButton>
-              <p className="text-xs text-slate-500 text-center leading-snug px-1">
-                <Trans
-                  i18nKey="auth.googleLegalNote"
-                  components={{
-                    terms: (
-                      <Link
-                        to="/terms"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
-                      />
-                    ),
-                    privacy: (
-                      <Link
-                        to="/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
-                      />
-                    ),
-                  }}
-                />
+      <AuthPageShell>
+        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+          <AuthMarketingAside />
+          <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
+            <AuthBrandHeader subtitle={t('signup.subtitle')} />
+            <AuthFormCard className="w-full">
+              <AuthSectionTitle icon={UserPlus}>{t('signup.createAccount')}</AuthSectionTitle>
+
+              {hostedUiAvailable && (
+                <div className="mb-6 space-y-3">
+                  <AuthGoogleButton loading={googleLoading} onClick={handleGoogleSignUp}>
+                    {googleLoading ? t('signup.googleRedirecting') : t('signup.continueWithGoogle')}
+                  </AuthGoogleButton>
+                  <p className="text-xs text-slate-500 text-center leading-snug px-1">
+                    <Trans
+                      i18nKey="auth.googleLegalNote"
+                      components={{
+                        terms: (
+                          <Link
+                            to="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                          />
+                        ),
+                        privacy: (
+                          <Link
+                            to="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                          />
+                        ),
+                      }}
+                    />
+                  </p>
+                  <AuthDivider label={t('signup.orContinueWithEmail')} />
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <AuthFieldLabel>{t('signup.emailAddress')}</AuthFieldLabel>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={authInputClassName()}
+                      placeholder={t('signup.placeholderEmail')}
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <AuthFieldLabel>{t('signup.password')}</AuthFieldLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={authInputClassName()}
+                      placeholder={t('signup.placeholderPassword')}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <AuthFieldLabel>{t('signup.confirmPassword')}</AuthFieldLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className={authInputClassName()}
+                      placeholder={t('signup.placeholderConfirmPassword')}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                    />
+                  </div>
+                </div>
+                <label className="flex items-start gap-3 cursor-pointer group rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50/80 p-3.5 transition-colors">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    checked={acceptedLegal}
+                    onChange={(e) => setAcceptedLegal(e.target.checked)}
+                  />
+                  <span className="text-sm text-slate-600 leading-relaxed">
+                    <Trans
+                      i18nKey="signup.legalCheckbox"
+                      components={{
+                        terms: (
+                          <Link
+                            to="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-700"
+                          />
+                        ),
+                        privacy: (
+                          <Link
+                            to="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-700"
+                          />
+                        ),
+                      }}
+                    />
+                  </span>
+                </label>
+                {error && (
+                  <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm leading-relaxed">
+                    {error}
+                  </div>
+                )}
+                <button type="submit" disabled={loading} className={primaryBtn}>
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+                      {t('signup.creatingAccount')}
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-5 h-5" />
+                      {t('signup.createAccount')}
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <p className="mt-8 text-center text-sm text-slate-600">
+                {t('signup.alreadyHaveAccount')}{' '}
+                <Link to="/login" className="text-emerald-600 hover:text-emerald-800 font-semibold">
+                  {t('signup.signIn')}
+                </Link>
               </p>
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center" aria-hidden>
-                  <span className="w-full border-t border-slate-200" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase tracking-wide">
-                  <span className="bg-white px-2 text-slate-400">{t('signup.orContinueWithEmail')}</span>
-                </div>
-              </div>
-            </div>
-          )}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">{t('signup.emailAddress')}</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input-field pl-10" placeholder={t('signup.placeholderEmail')} required />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">{t('signup.password')}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-field pl-10" placeholder={t('signup.placeholderPassword')} required minLength={8} />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">{t('signup.confirmPassword')}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input-field pl-10" placeholder={t('signup.placeholderConfirmPassword')} required minLength={8} />
-              </div>
-            </div>
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                className="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                checked={acceptedLegal}
-                onChange={(e) => setAcceptedLegal(e.target.checked)}
-              />
-              <span className="text-sm text-slate-600 leading-snug">
-                <Trans
-                  i18nKey="signup.legalCheckbox"
-                  components={{
-                    terms: <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-600 font-medium underline hover:text-emerald-700" />,
-                    privacy: <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-600 font-medium underline hover:text-emerald-700" />,
-                  }}
-                />
-              </span>
-            </label>
-            {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{error}</div>}
-            <button type="submit" disabled={loading} className="w-full btn-primary text-lg py-3 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-              {loading ? <><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>{t('signup.creatingAccount')}</> : <><UserPlus className="w-5 h-5" />{t('signup.createAccount')}</>}
-            </button>
-          </form>
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-600">
-              {t('signup.alreadyHaveAccount')}{' '}
-              <Link to="/login" className="text-emerald-600 hover:text-emerald-700 font-medium">{t('signup.signIn')}</Link>
-            </p>
+            </AuthFormCard>
           </div>
         </div>
-      </div>
-    </div>
+      </AuthPageShell>
     </>
   )
 }

@@ -27,7 +27,7 @@ export default function AuthGoogleButton({ children, disabled, loading, onClick,
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className={`w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-800 font-semibold text-sm shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl border border-slate-200/90 bg-white text-slate-800 font-semibold text-sm shadow-sm hover:bg-slate-50/90 hover:border-slate-300 hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
     >
       {loading ? (
         <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-300 border-t-slate-700" />
