@@ -13,6 +13,7 @@ import {
   AuthFieldLabel,
   authInputClassName,
   authPrimaryButtonClass,
+  authSecondaryButtonClass,
 } from '../components/auth/AuthPageChrome'
 
 export default function LoginPage() {
@@ -164,7 +165,7 @@ export default function LoginPage() {
                         to="/terms"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                     privacy: (
@@ -172,7 +173,7 @@ export default function LoginPage() {
                         to="/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                   }}
@@ -220,7 +221,7 @@ export default function LoginPage() {
                     setForgotPasswordEmail(email)
                     setError('')
                   }}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
+                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-500"
                 >
                   {t('login.forgotPassword')}
                 </button>
@@ -250,7 +251,7 @@ export default function LoginPage() {
             {t('login.noAccount')}{' '}
             <Link
               to="/signup"
-              className="font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-2"
+              className="font-semibold text-emerald-600 hover:text-emerald-500 underline underline-offset-2"
             >
               {t('login.signUp')}
             </Link>
@@ -266,7 +267,7 @@ export default function LoginPage() {
             onClick={closeForgot}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200/80 p-5 sm:p-6 max-h-[min(90dvh,640px)] overflow-y-auto"
+              className="w-full max-w-md rounded-2xl bg-white shadow-xl border border-slate-100 p-5 sm:p-6 max-h-[min(90dvh,640px)] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3 mb-4">
@@ -311,7 +312,7 @@ export default function LoginPage() {
                     </div>
                   )}
                   <div className="flex gap-2 pt-1">
-                    <button type="button" onClick={closeForgot} className="btn-secondary flex-1 rounded-xl py-2.5 text-sm">
+                    <button type="button" onClick={closeForgot} className={`${authSecondaryButtonClass()} flex-1`}>
                       {t('common.cancel')}
                     </button>
                     <button type="submit" disabled={forgotPasswordLoading} className={`${primaryBtn} flex-1`}>
@@ -379,7 +380,7 @@ export default function LoginPage() {
                     </div>
                   )}
                   <div className="flex gap-2 pt-1">
-                    <button type="button" onClick={closeForgot} className="btn-secondary flex-1 rounded-xl py-2.5 text-sm">
+                    <button type="button" onClick={closeForgot} className={`${authSecondaryButtonClass()} flex-1`}>
                       {t('common.cancel')}
                     </button>
                     <button

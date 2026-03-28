@@ -113,7 +113,7 @@ export default function SignupPage() {
               {t('signup.verificationCodeSent', { email })}
             </p>
             <div className="flex justify-center mb-6">
-              <div className="inline-flex rounded-2xl bg-emerald-50 ring-1 ring-emerald-100 p-3">
+              <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center">
                 <Shield className="w-8 h-8 text-emerald-600" strokeWidth={1.5} />
               </div>
             </div>
@@ -181,7 +181,7 @@ export default function SignupPage() {
                         to="/terms"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                     privacy: (
@@ -189,7 +189,7 @@ export default function SignupPage() {
                         to="/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-medium underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                   }}
@@ -249,7 +249,7 @@ export default function SignupPage() {
                 </div>
               </div>
             </div>
-            <label className="flex items-start gap-2.5 cursor-pointer rounded-xl border border-slate-200/90 bg-slate-50/60 hover:bg-slate-50 px-3 py-2.5 transition-colors">
+            <label className="flex items-start gap-2.5 cursor-pointer rounded-xl border border-slate-200 bg-white hover:border-emerald-200/80 px-3 py-2.5 transition-colors">
               <input
                 type="checkbox"
                 className="mt-0.5 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500"
@@ -265,7 +265,7 @@ export default function SignupPage() {
                         to="/terms"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                     privacy: (
@@ -273,7 +273,7 @@ export default function SignupPage() {
                         to="/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-700"
+                        className="text-emerald-600 font-semibold underline underline-offset-2 hover:text-emerald-500"
                       />
                     ),
                   }}
@@ -304,7 +304,7 @@ export default function SignupPage() {
             {t('signup.alreadyHaveAccount')}{' '}
             <Link
               to="/login"
-              className="font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-2"
+              className="font-semibold text-emerald-600 hover:text-emerald-500 underline underline-offset-2"
             >
               {t('signup.signIn')}
             </Link>

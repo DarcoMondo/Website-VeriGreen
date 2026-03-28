@@ -3,25 +3,17 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import AuthNav from '../AuthNav'
 
-/** Full viewport shell — calm gradient, grid texture, fits ~13″ laptops */
+/** Full viewport shell — same palette as landing (#pricing: bg-slate-50) */
 export function AuthPageShell({ children }) {
   return (
-    <div className="min-h-dvh relative overflow-x-hidden bg-[#f4f7f5]">
+    <div className="min-h-dvh relative overflow-x-hidden bg-slate-50">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2310b981' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }}
-        />
-        <div className="absolute -top-40 -right-32 h-[22rem] w-[22rem] rounded-full bg-emerald-400/20 blur-3xl" />
-        <div className="absolute top-1/2 -left-28 h-64 w-64 rounded-full bg-teal-400/15 blur-3xl" />
-        <div className="absolute bottom-[-20%] right-1/4 h-72 w-72 rounded-full bg-emerald-600/10 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_50%_-10%,rgba(16,185,129,0.08),transparent_55%)]" />
+        <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
+        <div className="absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-emerald-600/5 blur-3xl" />
       </div>
       <AuthNav />
-      <div className="relative z-10 flex min-h-dvh flex-col pt-14">
-        <div className="flex flex-1 items-center justify-center px-3 py-3 sm:px-4 sm:py-4 min-h-0 max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
+      <div className="relative z-10 flex min-h-dvh flex-col pt-16">
+        <div className="flex flex-1 items-center justify-center px-3 py-3 sm:px-4 sm:py-4 min-h-0 max-h-[calc(100dvh-4rem)] overflow-y-auto">
           {children}
         </div>
       </div>
@@ -29,12 +21,12 @@ export function AuthPageShell({ children }) {
   )
 }
 
-/** One card: mobile strip + desktop left rail + form column */
+/** One card — landing stats / pricing card vocabulary */
 export function AuthUnifiedLayout({ children }) {
   return (
-    <div className="w-full max-w-[min(100%,880px)] mx-auto flex flex-col lg:flex-row rounded-2xl sm:rounded-3xl overflow-hidden bg-white shadow-[0_24px_48px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.04)] min-h-0">
+    <div className="w-full max-w-[min(100%,880px)] mx-auto flex flex-col lg:flex-row rounded-2xl overflow-hidden bg-white shadow-xl border border-slate-100 min-h-0">
       <AuthMarketingColumn />
-      <div className="flex-1 flex flex-col justify-center min-w-0 min-h-0 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto">
+      <div className="flex-1 flex flex-col justify-center min-w-0 min-h-0 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
         <div className="px-5 py-6 sm:px-8 sm:py-8">{children}</div>
       </div>
     </div>
@@ -47,7 +39,7 @@ export function AuthMarketingColumn() {
 
   return (
     <>
-      <div className="lg:hidden shrink-0 px-4 py-3.5 text-center bg-gradient-to-r from-[#0c4a3e] via-emerald-900 to-teal-900 text-white border-b border-white/[0.08]">
+      <div className="lg:hidden shrink-0 px-4 py-3.5 text-center bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white border-b border-white/10">
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200/95">
           {t('authChrome.badge')}
         </p>
@@ -56,7 +48,7 @@ export function AuthMarketingColumn() {
         </p>
       </div>
 
-      <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-[min(100%,380px)] shrink-0 relative overflow-hidden bg-gradient-to-b from-[#0a3d32] via-emerald-900 to-slate-950 text-white p-8 xl:p-9">
+      <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-[min(100%,380px)] shrink-0 relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white p-8 xl:p-9">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.12]"
           style={{
@@ -112,10 +104,7 @@ export function AuthBrandHeader({ subtitle, title, icon: Icon = Shield }) {
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
       ) : (
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-          Veri
-          <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 bg-clip-text text-transparent">
-            Green
-          </span>
+          Veri<span className="text-emerald-500">Green</span>
         </h1>
       )}
       <p className="mt-1.5 text-slate-600 text-sm max-w-md mx-auto leading-relaxed">{subtitle}</p>
@@ -127,22 +116,18 @@ export function AuthFormHeading({ eyebrow, title }) {
   return (
     <div className="mb-6">
       {eyebrow ? (
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600/90 mb-1.5">
+        <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-3">
           {eyebrow}
-        </p>
+        </span>
       ) : null}
-      <h2 className="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-900">{title}</h2>
+      <h2 className="text-2xl sm:text-[1.65rem] font-extrabold tracking-tight text-slate-900">{title}</h2>
     </div>
   )
 }
 
 export function AuthFormCard({ children, className = '' }) {
   return (
-    <div
-      className={`rounded-2xl border border-slate-200/70 bg-slate-50/40 p-5 sm:p-6 ring-1 ring-slate-900/[0.03] ${className}`}
-    >
-      {children}
-    </div>
+    <div className={`rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6 ${className}`}>{children}</div>
   )
 }
 
@@ -176,11 +161,17 @@ export function AuthFieldLabel({ children }) {
   )
 }
 
+/** Matches landing contact / globals: `.input-field` + room for left icon */
 export function authInputClassName(extra = '') {
-  return `w-full pl-9 pr-3 py-2.5 text-sm text-slate-900 border border-slate-200/90 rounded-xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-emerald-500/35 focus:border-emerald-500 transition-shadow duration-200 placeholder:text-slate-400 ${extra}`
+  return `input-field w-full pl-10 pr-4 py-3 text-sm text-slate-900 ${extra}`
 }
 
-/** Primary CTA — consistent across login / signup */
+/** Primary CTA — landing hero + pricing (emerald-500, shadow-xl) */
 export function authPrimaryButtonClass() {
-  return 'w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white text-sm font-semibold py-2.5 px-4 shadow-md shadow-emerald-900/15 ring-1 ring-emerald-700/30 transition-all duration-200 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100'
+  return 'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm sm:text-base rounded-xl transition-all shadow-xl shadow-emerald-500/30 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-lg'
+}
+
+/** Secondary — landing pricing non-featured plan buttons */
+export function authSecondaryButtonClass() {
+  return 'inline-flex items-center justify-center font-semibold rounded-xl py-3 px-4 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors'
 }
