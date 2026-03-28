@@ -30,8 +30,8 @@
       "description": "Create a free VeriGreen account to audit sustainability reports for CSRD, greenwashing risk, and Green Claims Directive alignment."
     },
     "contact": {
-      "title": "Contact VeriGreen | CSRD, ESRS & Green Claims",
-      "description": "Message VeriGreen about CSRD compliance, ESRS standards, Green Claims Directive, and AI remediation. The free tier is live in the app—contact us for team plans, higher volume, and dedicated support."
+      "title": "Contact VeriGreen | Support",
+      "description": "Contact VeriGreen with questions or help about sustainability report analysis and CSRD compliance."
     },
     "about": {
       "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
@@ -135,12 +135,9 @@
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "contact": {
-      "badge": "CSRD, ESRS & Green Claims",
-      "title": "Compliance questions or need more daily capacity?",
-      "subtitle": "Run free sustainability report audits anytime in VeriGreen. Use this form for Pro, Business, and Enterprise plans, custom limits, help with CSRD and ESRS disclosures, remediation guidance, or EU greenwashing rules.",
-      "bullet1": "Higher limits and team-ready plans for serious reporting volumes",
-      "bullet2": "Expert answers on CSRD, ESRS, Green Claims, and remediation plans",
-      "bullet3": "We usually reply within 24–48 business hours"
+      "badge": "Contact us",
+      "title": "Questions or need help?",
+      "subtitle": "Fill in the form and we’ll reply by email."
     },
     "finalCta": {
       "badge": "Upload, scan, and fix — all in one platform",
@@ -351,18 +348,18 @@
     "name": "Name",
     "email": "Email",
     "message": "Message",
-    "messageLabel": "How can we help?",
+    "messageLabel": "Message",
     "sendMessage": "Send message",
     "sending": "Sending...",
     "success": "Message sent",
     "successDesc": "We'll get back to you as soon as possible at the email address you provided.",
     "sendAnother": "Send another message",
     "contactUs": "Contact us",
-    "contactSubtitle": "Team plans, volume, and CSRD / ESRS support",
+    "contactSubtitle": "Questions & support",
     "planOfInterest": "Plan of interest",
     "placeholderName": "Your name",
     "placeholderEmail": "you@example.com",
-    "placeholderMessage": "E.g. reports per month, current limits, CSRD deadlines, Pro/Business needs, ESRS or greenwashing questions…",
+    "placeholderMessage": "Write your question here.",
     "backToHome": "Back to home",
     "responseTime": "Response time: usually within 24–48 hours."
   },

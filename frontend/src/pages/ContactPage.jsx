@@ -47,11 +47,7 @@ export default function ContactPage() {
 
             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6 sm:p-8 text-left">
               <ContactLeadIntro titleAs="h1" />
-              <LandingContactForm
-                showHeader={false}
-                showPlanSelect
-                initialPlan={initialPlan}
-              />
+              <LandingContactForm showHeader={false} initialPlan={initialPlan} />
             </div>
           </div>
         </div>

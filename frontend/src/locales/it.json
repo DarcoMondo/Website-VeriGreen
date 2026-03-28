@@ -30,8 +30,8 @@
       "description": "Crea un account VeriGreen gratuito per analizzare i report di sostenibilità rispetto a CSRD, rischio di greenwashing e Green Claims Directive."
     },
     "contact": {
-      "title": "Contatti VeriGreen | CSRD, ESRS e Green Claims",
-      "description": "Scrivi a VeriGreen per conformità CSRD, standard ESRS, Green Claims Directive e remediation. La prova gratuita è già attiva: contattaci per piani team, volumi e supporto dedicato."
+      "title": "Contatti VeriGreen | Supporto",
+      "description": "Scrivi a VeriGreen per domande o supporto sull’analisi dei report di sostenibilità e conformità CSRD."
     },
     "about": {
       "title": "Chi siamo | VeriGreen pre-audit CSRD e screening greenwashing",
@@ -135,12 +135,9 @@
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "contact": {
-      "badge": "CSRD, ESRS & Green Claims",
-      "title": "Dubbi su conformità o hai bisogno di più volume?",
-      "subtitle": "Puoi già analizzare i tuoi report gratis con VeriGreen. Scrivici per piani Pro, Business ed Enterprise, limiti su misura, supporto su disclosure e remediation, o domande su greenwashing e normativa UE.",
-      "bullet1": "Upgrade e limiti giornalieri per team e molti report all’anno",
-      "bullet2": "Chiarimenti su CSRD, ESRS, Green Claims e piano di remediation",
-      "bullet3": "Risposta di solito entro 24–48 ore lavorative"
+      "badge": "Contattaci",
+      "title": "Hai una domanda o bisogno di aiuto?",
+      "subtitle": "Compila il modulo: ti rispondiamo via email."
     },
     "finalCta": {
       "badge": "Upload, scansione e correzione — tutto in una piattaforma",
@@ -347,22 +344,22 @@
     "messageRequired": "Il messaggio è obbligatorio",
     "sendError": "Invio fallito. Riprova più tardi.",
     "title": "Contatta VeriGreen",
-    "subtitle": "La prova gratuita è nel prodotto: qui rispondiamo su piani, volumi e conformità CSRD / sostenibilità.",
+    "subtitle": "Lascia un messaggio e ti ricontattiamo.",
     "name": "Nome",
     "email": "Email",
     "message": "Messaggio",
-    "messageLabel": "Come possiamo aiutarti?",
+    "messageLabel": "Messaggio",
     "sendMessage": "Invia messaggio",
     "sending": "Invio in corso...",
     "success": "Messaggio inviato",
     "successDesc": "Ti risponderemo al più presto all'indirizzo email indicato.",
     "sendAnother": "Invia un altro messaggio",
     "contactUs": "Contattaci",
-    "contactSubtitle": "Piani team, volumi e assistenza su CSRD ed ESRS",
+    "contactSubtitle": "Domande e supporto",
     "planOfInterest": "Piano di interesse",
     "placeholderName": "Il tuo nome",
     "placeholderEmail": "tuo@esempio.com",
-    "placeholderMessage": "Es. report al mese, limiti attuali, scadenze CSRD, bisogno di Pro/Business, dubbi su ESRS o greenwashing…",
+    "placeholderMessage": "Scrivi qui la tua domanda.",
     "backToHome": "Torna alla home",
     "responseTime": "Tempi di risposta: di solito entro 24–48 ore."
   },

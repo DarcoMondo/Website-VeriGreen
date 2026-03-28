@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { Check } from 'lucide-react'
 
 /**
- * Lead-focused copy for landing contact section and /contact page (dark glass background).
+ * Short intro above the contact form (landing + /contact, dark glass background).
  */
 export default function ContactLeadIntro({ titleAs = 'h3', titleClassName }) {
   const { t } = useTranslation()
   const Title = titleAs
   const headingClass =
     titleClassName ||
-    'text-xl sm:text-2xl font-bold text-white mt-4 mb-2'
+    'text-xl sm:text-2xl font-bold text-white mt-3 mb-2'
 
   return (
     <>
@@ -17,19 +16,9 @@ export default function ContactLeadIntro({ titleAs = 'h3', titleClassName }) {
         {t('landing.contact.badge')}
       </span>
       <Title className={headingClass}>{t('landing.contact.title')}</Title>
-      <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-5">
+      <p className="text-sm text-white/75 leading-relaxed mb-4">
         {t('landing.contact.subtitle')}
       </p>
-      <ul className="space-y-2.5 mb-6">
-        {['bullet1', 'bullet2', 'bullet3'].map((key) => (
-          <li key={key} className="flex items-start gap-2.5 text-sm text-white/85">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 text-emerald-300">
-              <Check className="w-3 h-3" strokeWidth={3} />
-            </span>
-            <span>{t(`landing.contact.${key}`)}</span>
-          </li>
-        ))}
-      </ul>
     </>
   )
 }

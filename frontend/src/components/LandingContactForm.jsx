@@ -49,11 +49,17 @@ export default function LandingContactForm({
 
     setLoading(true)
     try {
+      const resolvedPlan = showPlanSelect
+        ? plan
+        : initialPlan && initialPlan !== 'Free' && PLAN_OPTIONS.includes(initialPlan)
+          ? initialPlan
+          : 'Website contact'
+
       await api.post('/api/contact', {
         name: safeName,
         email: safeEmail,
         message: safeMessage,
-        plan: showPlanSelect ? plan : 'Landing prospect',
+        plan: resolvedPlan,
         userSub: isAuthenticated ? user?.sub : undefined,
         userEmail: isAuthenticated ? user?.email : undefined,
       })
