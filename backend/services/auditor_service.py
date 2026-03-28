@@ -1,7 +1,8 @@
 import os
 import time
 import math
-import google.generativeai as genai
+from google import genai as google_genai
+from google.genai import types
 import requests
 import json
 import logging
@@ -48,7 +49,7 @@ class AuditorService:
         self.carbon_api_key = os.getenv('CARBON_INTERFACE_API_KEY')
         self.news_api_key = os.getenv('NEWS_API_KEY')
 
-        self.model = None
+        self._genai_client: google_genai.Client | None = None
         self._model_name_used = 'none'
         self._model_order: list[str] = []
         self._model_index: int = 0
@@ -59,15 +60,18 @@ class AuditorService:
             return
 
         try:
-            genai.configure(api_key=self.google_api_key)
+            self._genai_client = google_genai.Client(api_key=self.google_api_key)
 
             # Discover available models that support generateContent
-            available_models: list = []
+            available_models: list[str] = []
             try:
-                for m in genai.list_models():
-                    if 'generateContent' in m.supported_generation_methods:
-                        name = m.name.replace('models/', '')
-                        available_models.append(name)
+                for m in self._genai_client.models.list():
+                    methods = getattr(m, 'supported_actions', None) or []
+                    if 'generateContent' not in methods:
+                        continue
+                    raw = (m.name or '').replace('models/', '')
+                    if raw:
+                        available_models.append(raw)
             except Exception as e:
                 logger.warning(f"Could not list models: {e}")
 
@@ -77,7 +81,7 @@ class AuditorService:
                 logger.warning("No models discovered via list_models, using fallback list")
 
             # Build ordered list: preferred keywords matched against available, then fallbacks
-            ordered: list = []
+            ordered: list[str] = []
             if available_models:
                 for keyword in PREFERRED_MODEL_KEYWORDS:
                     for am in available_models:
@@ -104,19 +108,12 @@ class AuditorService:
             self._model_index = 0
             logger.info(f"Will try models in order: {ordered[:5]}")
 
-            for idx, model_name in enumerate(ordered):
-                try:
-                    self.model = genai.GenerativeModel(model_name)
-                    self._model_name_used = model_name
-                    self._model_index = idx
-                    logger.info(f"Successfully initialised model: {model_name}")
-                    break
-                except Exception as e:
-                    logger.warning(f"Could not init {model_name}: {str(e)[:150]}")
-                    continue
-
-            if not self.model:
-                logger.error("Failed to initialise any AI model.")
+            if ordered:
+                self._model_name_used = ordered[0]
+                self._model_index = 0
+                logger.info(f"Successfully initialised Gemini client with model: {self._model_name_used}")
+            else:
+                logger.error("Failed to initialise any AI model (empty model list).")
 
         except Exception as e:
             logger.critical(f"Critical error during AI configuration: {e}", exc_info=True)
@@ -130,16 +127,53 @@ class AuditorService:
             name = self._model_order[idx]
             if name in self._blocked_models:
                 continue
-            try:
-                self.model = genai.GenerativeModel(name)
-                self._model_name_used = name
-                self._model_index = idx
-                logger.warning(f"Switched model due to throttling: {name}")
-                return True
-            except Exception as e:
-                logger.warning(f"Could not switch to {name}: {str(e)[:150]}")
-                continue
+            self._model_name_used = name
+            self._model_index = idx
+            logger.warning(f"Switched model due to throttling: {name}")
+            return True
         return False
+
+    def _gemini_generate_content(
+        self,
+        prompt: str,
+        *,
+        temperature: float,
+        max_output_tokens: int,
+    ):
+        if not self._genai_client:
+            raise RuntimeError('Gemini client not initialised')
+        return self._genai_client.models.generate_content(
+            model=self._model_name_used,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+            ),
+        )
+
+    @staticmethod
+    def _response_text(response) -> str:
+        """Extract plain text from a google-genai GenerateContentResponse (or similar)."""
+        if response is None:
+            return ''
+        text = getattr(response, 'text', None)
+        if text:
+            return text.strip()
+        candidates = getattr(response, 'candidates', None) or []
+        if not candidates:
+            return ''
+        candidate = candidates[0]
+        content = getattr(candidate, 'content', None)
+        parts = getattr(content, 'parts', None) if content is not None else None
+        if not parts:
+            ct = getattr(candidate, 'text', None)
+            return (ct or '').strip() if ct else ''
+        out = []
+        for part in parts:
+            pt = getattr(part, 'text', None)
+            if pt:
+                out.append(pt)
+        return ''.join(out).strip()
 
     def _split_pdf_text_for_audit(self, pdf_text: str) -> List[str]:
         """Return one segment if under context cap; otherwise overlapping chunks (full document)."""
@@ -186,27 +220,31 @@ class AuditorService:
             return json_repair.loads(response_text)
 
     def _generate_json_prompt(self, prompt: str, max_out: int = 4096) -> Dict[str, Any]:
-        if not self.model:
+        if not self._genai_client:
             return {}
-        gen_kwargs: Dict[str, Any] = {}
-        try:
-            gen_kwargs['generation_config'] = {'temperature': 0.12, 'max_output_tokens': max_out}
-        except Exception:
-            pass
         last_err = None
         response = None
         for attempt in range(1, 5):
             try:
-                response = self.model.generate_content(prompt, **gen_kwargs)
+                response = self._gemini_generate_content(
+                    prompt, temperature=0.12, max_output_tokens=max_out
+                )
                 last_err = None
                 break
             except Exception as e:
                 last_err = e
                 msg = str(e).lower()
-                if ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg):
+                is_429 = (
+                    ('429' in msg)
+                    or ('resource exhausted' in msg)
+                    or ('rate limit' in msg)
+                    or ('quota' in msg)
+                )
+                is_404 = ('404' in msg) or ('not found' in msg) or ('no longer available' in msg)
+                if is_429:
                     time.sleep(0.5 * (2 ** (attempt - 1)))
                     self._rotate_model()
-                elif ('404' in msg) or ('not found' in msg):
+                elif is_404:
                     self._blocked_models.add(self._model_name_used)
                     if not self._rotate_model():
                         break
@@ -214,15 +252,7 @@ class AuditorService:
                     raise
         if last_err or not response:
             raise last_err or RuntimeError('empty model response')
-        response_text = ''
-        if hasattr(response, 'text'):
-            response_text = response.text.strip()
-        elif hasattr(response, 'candidates') and response.candidates:
-            candidate = response.candidates[0]
-            if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
-                response_text = ''.join(
-                    part.text for part in candidate.content.parts if hasattr(part, 'text')
-                ).strip()
+        response_text = self._response_text(response)
         if not response_text:
             raise ValueError('empty text from model')
         return self._parse_model_json(response_text)
@@ -446,7 +476,7 @@ Return ONLY valid JSON. remediationPlan: AT LEAST 8 items (mandatory), merging a
                            pdf_text: str, external_data: Dict[str, Any],
                            language: str = 'en') -> Dict[str, Any]:
 
-        if not self.model:
+        if not self._genai_client:
             logger.error("Cannot run analysis: Model not initialised.")
             return self._get_fallback_analysis(company_name, turnover, language)
 
@@ -541,21 +571,13 @@ Return ONLY valid JSON:
         try:
             logger.info(f"Sending request to AI provider ({self._model_name_used})…")
 
-            # Build generation config (fewer tokens = faster)
-            gen_kwargs = {}
-            try:
-                gen_kwargs['generation_config'] = {
-                    'temperature': 0.15,
-                    'max_output_tokens': 8192,
-                }
-            except Exception:
-                pass
-
             # Handle 429 throttling with backoff + optional model rotation
             last_err = None
             for attempt in range(1, 6):
                 try:
-                    response = self.model.generate_content(prompt, **gen_kwargs)
+                    response = self._gemini_generate_content(
+                        prompt, temperature=0.15, max_output_tokens=8192
+                    )
                     last_err = None
                     break
                 except Exception as e:
@@ -590,17 +612,8 @@ Return ONLY valid JSON:
                 return self._get_fallback_analysis(company_name, turnover, language)
 
             # Extract text from response
-            if hasattr(response, 'text'):
-                response_text = response.text.strip()
-            elif hasattr(response, 'candidates') and response.candidates:
-                candidate = response.candidates[0]
-                if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
-                    response_text = ''.join(
-                        part.text for part in candidate.content.parts if hasattr(part, 'text')
-                    ).strip()
-                elif hasattr(candidate, 'text'):
-                    response_text = candidate.text.strip()
-            else:
+            response_text = self._response_text(response)
+            if not response_text and not getattr(response, 'candidates', None):
                 logger.error(f"Unexpected response format: {type(response)}")
                 return self._get_fallback_analysis(company_name, turnover, language)
 
@@ -1028,7 +1041,7 @@ Return ONLY valid JSON:
                 "mode": "single",
                 "chunksUsed": 1,
             }
-            if not self.model:
+            if not self._genai_client:
                 logger.error("Model not initialised – returning fallback")
                 analysis_result = self._get_fallback_analysis(company_name, turnover, language)
             else:
