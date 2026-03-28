@@ -30,8 +30,8 @@
       "description": "Create a free VeriGreen account to audit sustainability reports for CSRD, greenwashing risk, and Green Claims Directive alignment."
     },
     "contact": {
-      "title": "Contact VeriGreen | Plans & support",
-      "description": "Request a VeriGreen demo: CSRD pre-audit, Green Claims, and remediation. Contact us for Pro, Business, and Enterprise."
+      "title": "Contact VeriGreen | CSRD, ESRS & Green Claims",
+      "description": "Message VeriGreen about CSRD compliance, ESRS standards, Green Claims Directive, and AI remediation. The free tier is live in the app—contact us for team plans, higher volume, and dedicated support."
     },
     "about": {
       "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
@@ -135,11 +135,11 @@
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "contact": {
-      "badge": "Get in touch",
-      "title": "Interested in VeriGreen for your team?",
-      "subtitle": "Share your details and we’ll reach out with a tailored walkthrough of CSRD, Green Claims, and remediation workflows — no obligation.",
-      "bullet1": "Live demo on your report (or a sample file)",
-      "bullet2": "Pro, Business, and Enterprise options for volume and support",
+      "badge": "CSRD, ESRS & Green Claims",
+      "title": "Compliance questions or need more daily capacity?",
+      "subtitle": "Run free sustainability report audits anytime in VeriGreen. Use this form for Pro, Business, and Enterprise plans, custom limits, help with CSRD and ESRS disclosures, remediation guidance, or EU greenwashing rules.",
+      "bullet1": "Higher limits and team-ready plans for serious reporting volumes",
+      "bullet2": "Expert answers on CSRD, ESRS, Green Claims, and remediation plans",
       "bullet3": "We usually reply within 24–48 business hours"
     },
     "finalCta": {
@@ -347,7 +347,7 @@
     "messageRequired": "Message is required",
     "sendError": "Failed to send. Please try again later.",
     "title": "Contact VeriGreen",
-    "subtitle": "Tell us about your use case — we’ll follow up with next steps and a demo if it’s a fit.",
+    "subtitle": "The free trial is in the product—here we help with plans, volume, and CSRD / sustainability compliance.",
     "name": "Name",
     "email": "Email",
     "message": "Message",
@@ -358,11 +358,11 @@
     "successDesc": "We'll get back to you as soon as possible at the email address you provided.",
     "sendAnother": "Send another message",
     "contactUs": "Contact us",
-    "contactSubtitle": "Request a plan or get more information",
+    "contactSubtitle": "Team plans, volume, and CSRD / ESRS support",
     "planOfInterest": "Plan of interest",
     "placeholderName": "Your name",
     "placeholderEmail": "you@example.com",
-    "placeholderMessage": "E.g. team size, reports per year, CSRD timelines, interest in a demo or higher plan…",
+    "placeholderMessage": "E.g. reports per month, current limits, CSRD deadlines, Pro/Business needs, ESRS or greenwashing questions…",
     "backToHome": "Back to home",
     "responseTime": "Response time: usually within 24–48 hours."
   },
