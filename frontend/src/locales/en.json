@@ -796,8 +796,70 @@
     "fixes": "fixes"
   },
   "account": {
-    "title": "Account Settings",
-    "subtitle": "Manage your profile and security preferences",
+    "title": "Account",
+    "subtitle": "Your plan, usage, and security in one place.",
+    "planCardTitle": "Active plan",
+    "planUsageTitle": "Today’s usage",
+    "planUsageHint": "Audits started today vs your daily cap (UTC). Documents and scans share the same limit.",
+    "planLimitsMeta": "{{documentLimit}} documents/day · {{scansLimit}} scans/day · UTC reset",
+    "planUpgradeCta": "Upgrade plan",
+    "planContactCta": "Talk to us",
+    "planEnterpriseNote": "Tailored plan — contact us to change limits or SLAs.",
+    "planCustomNote": "Custom limits on your account. Contact us to change plans.",
+    "statsSection": "Audit overview",
+    "securitySection": "Security",
+    "plan": {
+      "free": {
+        "name": "Free",
+        "tagline": "Get started with pre-audit and sustainability reports.",
+        "bullets": [
+          "Up to 3 documents per day",
+          "Up to 3 scans per day",
+          "ESRS & Green Claims reporting",
+          "PDF export of your audit"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "For teams working on multiple reports each week.",
+        "bullets": [
+          "Up to 50 documents per day",
+          "Up to 50 scans per day",
+          "Everything in Free",
+          "Priority processing",
+          "Extended audit history"
+        ]
+      },
+      "business": {
+        "name": "Business",
+        "tagline": "Higher volume and dedicated support.",
+        "bullets": [
+          "Up to 200 documents per day",
+          "Up to 200 scans per day",
+          "Everything in Pro",
+          "Dedicated technical support",
+          "Custom onboarding"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "tagline": "High or custom limits for complex organisations.",
+        "bullets": [
+          "Custom document/scan limits",
+          "Dedicated account manager",
+          "SLAs and tailored integrations",
+          "Aligned to your compliance workflow"
+        ]
+      },
+      "custom": {
+        "name": "Custom plan",
+        "tagline": "Limits configured for your account.",
+        "bullets": [
+          "Dedicated document and scan limits",
+          "Contact us to align the plan with your needs"
+        ]
+      }
+    },
     "profile": "Profile",
     "changePassword": "Change Password",
     "currentPassword": "Current Password",

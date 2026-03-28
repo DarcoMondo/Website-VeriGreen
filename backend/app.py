@@ -63,6 +63,21 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+def infer_plan_tier(document_limit: int, scans_limit: int) -> str:
+    """Map stored limits to a plan tier for the client UI (must match landing tiers)."""
+    d, s = int(document_limit), int(scans_limit)
+    if d == 3 and s == 3:
+        return 'free'
+    if d == 50 and s == 50:
+        return 'pro'
+    if d == 200 and s == 200:
+        return 'business'
+    # Treat very high limits as enterprise / unlimited-style
+    if min(d, s) >= 5000 or max(d, s) >= 10000:
+        return 'enterprise'
+    return 'custom'
+
+
 def get_or_create_user(user_sub):
     """Get user by sub, or create with default limits (Free: 3 docs, 3 scans/day)."""
     user = db.session.get(User, user_sub)
@@ -174,6 +189,7 @@ def user_limits():
             'scansLimit': user.scans_limit,
             'documentsUsedToday': used_today,
             'scansUsedToday': used_today,
+            'planTier': infer_plan_tier(user.document_limit, user.scans_limit),
         }), 200
     except Exception as e:
         db.session.rollback()

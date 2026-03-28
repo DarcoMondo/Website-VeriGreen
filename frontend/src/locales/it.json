@@ -796,8 +796,70 @@
     "fixes": "correzioni"
   },
   "account": {
-    "title": "Impostazioni account",
-    "subtitle": "Gestisci il tuo profilo e le preferenze di sicurezza",
+    "title": "Account",
+    "subtitle": "Piano, utilizzo e sicurezza in un unico posto.",
+    "planCardTitle": "Piano attivo",
+    "planUsageTitle": "Utilizzo di oggi",
+    "planUsageHint": "Conteggio audit avviati nella giornata UTC. Documenti e analisi condividono lo stesso limite.",
+    "planLimitsMeta": "{{documentLimit}} documenti al giorno · {{scansLimit}} scansioni al giorno · reset UTC",
+    "planUpgradeCta": "Passa al piano superiore",
+    "planContactCta": "Parla con noi",
+    "planEnterpriseNote": "Piano su misura: contattaci per modificare limiti o SLA.",
+    "planCustomNote": "Limiti personalizzati sul tuo account. Per cambiare piano scrivici.",
+    "statsSection": "Panoramica audit",
+    "securitySection": "Sicurezza",
+    "plan": {
+      "free": {
+        "name": "Free",
+        "tagline": "Per iniziare con pre-audit e report di sostenibilità.",
+        "bullets": [
+          "Fino a 3 documenti al giorno",
+          "Fino a 3 analisi al giorno",
+          "Report ESRS e Green Claims",
+          "Export PDF dell’audit"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "Per team che lavorano su più report ogni settimana.",
+        "bullets": [
+          "Fino a 50 documenti al giorno",
+          "Fino a 50 analisi al giorno",
+          "Tutto ciò che include Free",
+          "Elaborazione prioritaria",
+          "Cronologia audit estesa"
+        ]
+      },
+      "business": {
+        "name": "Business",
+        "tagline": "Volume elevato e supporto dedicato.",
+        "bullets": [
+          "Fino a 200 documenti al giorno",
+          "Fino a 200 analisi al giorno",
+          "Tutto ciò che include Pro",
+          "Supporto tecnico dedicato",
+          "Onboarding personalizzato"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "tagline": "Limiti elevati o su misura per organizzazioni complesse.",
+        "bullets": [
+          "Limiti documenti/analisi su misura",
+          "Account manager dedicato",
+          "SLA e integrazioni personalizzabili",
+          "Tutto ciò che serve al tuo contesto normativo"
+        ]
+      },
+      "custom": {
+        "name": "Piano personalizzato",
+        "tagline": "Limiti impostati per il tuo account.",
+        "bullets": [
+          "Limiti documenti e analisi dedicati",
+          "Contattaci per allineare il piano alle tue esigenze"
+        ]
+      }
+    },
     "profile": "Profilo",
     "changePassword": "Cambia password",
     "currentPassword": "Password attuale",
