@@ -27,7 +27,7 @@ export default function GdprComplianceBadge({
     <Link
       to="/privacy"
       className={`${shell} ${className}`}
-      title={label}
+      title={title}
     >
       <span className="flex items-center justify-center px-4 py-3 sm:px-5 sm:py-3.5 bg-[#003399] border-r-2 border-[#FFCC00]/90">
         <span className="text-white font-black text-lg sm:text-xl tracking-[0.2em] leading-none select-none">
