@@ -36,6 +36,14 @@
     "about": {
       "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
       "description": "VeriGreen is an AI-assisted CSRD and greenwashing risk pre-audit tool: early-warning screening for sustainability reports, ESRS gaps, and EU regulatory context."
+    },
+    "privacy": {
+      "title": "Privacy | VeriGreen",
+      "description": "How VeriGreen processes personal data."
+    },
+    "terms": {
+      "title": "Terms of Service | VeriGreen",
+      "description": "Terms and conditions for using VeriGreen."
     }
   },
   "nav": {
@@ -53,7 +61,9 @@
     "history": "History",
     "dashboard": "Dashboard",
     "account": "Account",
-    "createAccount": "Create Account"
+    "createAccount": "Create Account",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "landing": {
     "badge": "CSRD & Green Claims Directive Compliance",
@@ -133,6 +143,10 @@
       "badge": "Trust & clarity",
       "title": "Everything you need to move forward",
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
+    },
+    "gdpr": {
+      "pill": "GDPR compliant",
+      "blurb": "We process data in line with GDPR. Built to be a secure, transparent app."
     },
     "contact": {
       "badge": "Contact us",
@@ -336,7 +350,9 @@
     "signIn": "Sign in",
     "placeholderEmail": "your.email@example.com",
     "placeholderPassword": "At least 8 characters",
-    "placeholderConfirmPassword": "Confirm your password"
+    "placeholderConfirmPassword": "Confirm your password",
+    "mustAcceptLegal": "You must accept the terms and privacy policy to sign up.",
+    "legalCheckbox": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>."
   },
   "contact": {
     "nameRequired": "Name is required",
@@ -359,7 +375,7 @@
     "planOfInterest": "Plan of interest",
     "placeholderName": "Your name",
     "placeholderEmail": "you@example.com",
-    "placeholderMessage": "Write your question here.",
+    "placeholderMessage": "Write your message here",
     "backToHome": "Back to home",
     "responseTime": "Response time: usually within 24–48 hours."
   },
@@ -557,6 +573,48 @@
     "complianceArt51": "CSRD Article 51: regulatory exposure indicator showing illustrative maximum exposure up to 5% of annual turnover (pre-audit purposes only).",
     "disclaimerTitle": "Important disclaimer",
     "disclaimerBody": "This analysis is generated for informational and pre-audit purposes only. It does not constitute legal advice, certification, or a determination of regulatory compliance. Final assessment must be performed by qualified professionals. This is an AI-assisted early-warning and quality screening system to help identify potential areas for further review early in the reporting process."
+  },
+  "legal": {
+    "backHome": "Back to home",
+    "backApp": "Back to app",
+    "privacy": {
+      "title": "Privacy Policy",
+      "templateNotice": "This is a starter template: add your legal entity, subprocessors, real retention periods, and lawyer review before publishing.",
+      "sections": {
+        "h1": "Summary",
+        "t1": "VeriGreen processes personal data to run the service: your account (email and login identifier), files you upload for audits (e.g. PDFs), and results tied to your profile. Files may contain business data—only upload what you are allowed to share.",
+        "h2": "Data controller",
+        "t2": "Insert your company name, address, registration details if applicable, and a dedicated privacy contact email (e.g. privacy@yourdomain.com).",
+        "h3": "Categories of data",
+        "t3": "Registration and authentication data; user-provided content; technical logs and metadata for security and operations; support messages. Update this section if you process special categories or third-party data.",
+        "h4": "Purposes and legal bases (indicative)",
+        "t4": "Providing the service and contract performance; IT security and abuse prevention; legal obligations; service improvement only if you actually do it and document it. Align bases (contract, legitimate interest, consent) with your real practices.",
+        "h5": "Retention",
+        "t5": "State concrete periods (e.g. account lifetime, deletion of uploads after analysis, log retention). These must match what your systems really do.",
+        "h6": "Your rights",
+        "t6": "Access, rectification, erasure, restriction, portability, objection, and complaint to your local supervisory authority. Explain how to submit a request and expected response times.",
+        "h7": "Security and processors",
+        "t7": "Use appropriate technical and organisational measures (e.g. HTTPS, access control). List key vendors (hosting, email, AI) and govern them as processors with GDPR-compliant agreements."
+      }
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "templateNotice": "Starter terms: adapt for your jurisdiction, B2B vs B2C, and legal counsel.",
+      "sections": {
+        "h1": "Acceptance",
+        "t1": "By using VeriGreen you agree to these terms. If you disagree, do not use the service.",
+        "h2": "Nature of the service",
+        "t2": "VeriGreen provides AI-assisted analysis and pre-audit tools. It is not legal advice, certification, or a final compliance determination. Operational decisions remain yours and your advisors’.",
+        "h3": "Account and acceptable use",
+        "t3": "Provide accurate information, keep credentials safe, and do not use the service unlawfully, to harm others, or to compromise security.",
+        "h4": "Your content",
+        "t4": "You retain rights to documents you upload; you authorise us to process them to deliver the service as described in the Privacy Policy. Do not upload data you are not entitled to share.",
+        "h5": "Limitation of liability",
+        "t5": "To the extent permitted by applicable law, the service is provided “as is”. We do not guarantee specific regulatory outcomes. Set caps and exclusions only after legal advice.",
+        "h6": "Changes and governing law",
+        "t6": "Terms may change: describe how you notify users. Governing law and venue should be chosen with a lawyer (e.g. your company’s home country)."
+      }
+    }
   },
   "pdf": {
     "generatingBanner": "Preparing your PDF… You may see this screen for a few seconds.",

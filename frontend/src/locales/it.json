@@ -36,6 +36,14 @@
     "about": {
       "title": "Chi siamo | VeriGreen pre-audit CSRD e screening greenwashing",
       "description": "VeriGreen è uno strumento di pre-audit assistito da AI su CSRD e rischio greenwashing: screening anticipato sui report di sostenibilità, gap ESRS e contesto normativo UE."
+    },
+    "privacy": {
+      "title": "Privacy | VeriGreen",
+      "description": "Informativa sul trattamento dei dati personali nell’app VeriGreen."
+    },
+    "terms": {
+      "title": "Termini di servizio | VeriGreen",
+      "description": "Condizioni d’uso del servizio VeriGreen."
     }
   },
   "nav": {
@@ -53,7 +61,9 @@
     "history": "Cronologia",
     "dashboard": "Dashboard",
     "account": "Account",
-    "createAccount": "Crea account"
+    "createAccount": "Crea account",
+    "privacy": "Privacy",
+    "terms": "Termini"
   },
   "landing": {
     "badge": "Conformità CSRD e Green Claims Directive",
@@ -133,6 +143,10 @@
       "badge": "Affidabilità",
       "title": "Tutto ciò che serve per procedere",
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
+    },
+    "gdpr": {
+      "pill": "Conforme GDPR",
+      "blurb": "I dati sono trattati in linea con il GDPR. Un’app pensata per essere sicura e trasparente."
     },
     "contact": {
       "badge": "Contattaci",
@@ -336,7 +350,9 @@
     "signIn": "Accedi",
     "placeholderEmail": "tua.email@esempio.com",
     "placeholderPassword": "Almeno 8 caratteri",
-    "placeholderConfirmPassword": "Conferma la password"
+    "placeholderConfirmPassword": "Conferma la password",
+    "mustAcceptLegal": "Per registrarti devi accettare termini e privacy.",
+    "legalCheckbox": "Accetto i <terms>termini di servizio</terms> e l’<privacy>informativa sulla privacy</privacy>."
   },
   "contact": {
     "nameRequired": "Il nome è obbligatorio",
@@ -359,7 +375,7 @@
     "planOfInterest": "Piano di interesse",
     "placeholderName": "Il tuo nome",
     "placeholderEmail": "tuo@esempio.com",
-    "placeholderMessage": "Scrivi qui la tua domanda.",
+    "placeholderMessage": "Scrivi qui il tuo messaggio",
     "backToHome": "Torna alla home",
     "responseTime": "Tempi di risposta: di solito entro 24–48 ore."
   },
@@ -557,6 +573,48 @@
     "complianceArt51": "Art. 51 CSRD: indicatore di esposizione normativa con massimo illustrativo fino al 5% del fatturato (solo pre-audit).",
     "disclaimerTitle": "Disclaimer importante",
     "disclaimerBody": "Questa analisi è prodotta solo a scopo informativo e di pre-audit. Non costituisce consulenza legale, certificazione o determinazione di conformità. La valutazione finale spetta a professionisti qualificati. È un sistema assistito da AI per screening anticipato e controllo qualità, utile a individuare possibili aree da approfondire nelle prime fasi del reporting."
+  },
+  "legal": {
+    "backHome": "Torna alla home",
+    "backApp": "Torna all’app",
+    "privacy": {
+      "title": "Informativa sulla privacy",
+      "templateNotice": "Questo testo è un modello operativo: completalo con titolare, fornitori, tempi di conservazione reali e revisione legale prima di pubblicarlo.",
+      "sections": {
+        "h1": "In sintesi",
+        "t1": "VeriGreen tratta dati personali per erogare il servizio: account (email e identificativo di accesso), documenti che carichi (es. PDF per l’audit) e risultati collegati al profilo. I file possono contenere dati aziendali: usali in modo lecito e responsabile.",
+        "h2": "Titolare del trattamento",
+        "t2": "Indica qui ragione sociale, sede, P. IVA se applicabile e un indirizzo email dedicato alle richieste privacy (es. privacy@tuodominio.it).",
+        "h3": "Categorie di dati",
+        "t3": "Dati di registrazione e login; contenuti forniti dall’utente; log e metadati tecnici per sicurezza e funzionamento; comunicazioni con il supporto. Aggiorna il testo se tratti categorie particolari o dati di terzi.",
+        "h4": "Finalità e basi giuridiche (indicative)",
+        "t4": "Erogazione del servizio e rapporto contrattuale; sicurezza e prevenzione abusi; adempimenti di legge; miglioramento del servizio solo se previsto e documentato. Allinea le basi (contratto, legittimo interesse, consenso) a quanto fate davvero.",
+        "h5": "Conservazione",
+        "t5": "Definisci tempi concreti (es. vita dell’account, eventuale rimozione dei PDF dopo l’analisi, retention dei log). Devono corrispondere alle procedure effettive.",
+        "h6": "Diritti degli interessati",
+        "t6": "Accesso, rettifica, cancellazione, limitazione, portabilità, opposizione e reclamo all’autorità di controllo (in Italia: Garante per la protezione dei dati personali). Indica come presentare una richiesta e i tempi di risposta previsti.",
+        "h7": "Sicurezza e responsabili esterni",
+        "t7": "Usa misure tecniche e organizzative adeguate (es. HTTPS, autenticazione). Elenca fornitori rilevanti (hosting, email, servizi AI) e regolali come responsabili del trattamento con accordi conformi al GDPR."
+      }
+    },
+    "terms": {
+      "title": "Termini di servizio",
+      "templateNotice": "Modello di termini: adattalo al paese, al tipo di clienti (B2B/B2C) e con consulenza legale.",
+      "sections": {
+        "h1": "Accettazione",
+        "t1": "Usando VeriGreen accetti questi termini. Se non sei d’accordo, non usare il servizio.",
+        "h2": "Natura del servizio",
+        "t2": "VeriGreen offre analisi e strumenti di pre-audit assistiti da intelligenza artificiale. Non sostituisce consulenza legale, certificazioni o pareri di conformità definitivi. Le decisioni operative restano tue e del tuo consulente.",
+        "h3": "Account e uso lecito",
+        "t3": "Fornisci informazioni veritiere, proteggi le credenziali e non usare il servizio in modo illecito, per violare diritti altrui o compromettere la sicurezza.",
+        "h4": "Contenuti dell’utente",
+        "t4": "Resti titolare dei documenti che carichi; ci autorizzi a trattarli per fornire il servizio, come descritto nell’informativa privacy. Non caricare dati che non sei autorizzato a condividere.",
+        "h5": "Limitazione di responsabilità",
+        "t5": "Nei limiti consentiti dalla legge applicabile, il servizio è fornito “così com’è”. Non garantiamo esiti normativi specifici. Fissa limiti e esclusioni solo dopo parere legale sulle clausole ammesse nel tuo ordinamento.",
+        "h6": "Modifiche e legge applicabile",
+        "t6": "I termini possono essere aggiornati: indica come comunichi le modifiche agli utenti. Legge applicabile e foro competente vanno scelti con un legale (es. se la società è italiana, spesso diritto italiano)."
+      }
+    }
   },
   "pdf": {
     "generatingBanner": "Preparazione PDF in corso… Potrebbe comparire questa schermata per qualche secondo.",

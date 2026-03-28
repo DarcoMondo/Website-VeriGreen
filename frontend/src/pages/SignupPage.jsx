@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import AuthNav from '../components/AuthNav'
@@ -25,6 +25,7 @@ export default function SignupPage() {
   const [success, setSuccess] = useState(false)
   const [verificationCode, setVerificationCode] = useState('')
   const [username, setUsername] = useState('')
+  const [acceptedLegal, setAcceptedLegal] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -147,6 +148,23 @@ export default function SignupPage() {
                 <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input-field pl-10" placeholder={t('signup.placeholderConfirmPassword')} required minLength={8} />
               </div>
             </div>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                checked={acceptedLegal}
+                onChange={(e) => setAcceptedLegal(e.target.checked)}
+              />
+              <span className="text-sm text-slate-600 leading-snug">
+                <Trans
+                  i18nKey="signup.legalCheckbox"
+                  components={{
+                    terms: <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-600 font-medium underline hover:text-emerald-700" />,
+                    privacy: <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-600 font-medium underline hover:text-emerald-700" />,
+                  }}
+                />
+              </span>
+            </label>
             {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{error}</div>}
             <button type="submit" disabled={loading} className="w-full btn-primary text-lg py-3 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>{t('signup.creatingAccount')}</> : <><UserPlus className="w-5 h-5" />{t('signup.createAccount')}</>}
