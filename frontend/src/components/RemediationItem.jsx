@@ -37,7 +37,6 @@ export default function RemediationItem({ item, index, forPdf = false }) {
   const impact = item.impact || null
   const effort = item.effort || null
   const owner = item.owner || null
-  const dueDays = item.dueDays || null
   const citations = Array.isArray(item.citations) ? item.citations : []
 
   const getPriorityColor = (p) => {
@@ -69,8 +68,6 @@ export default function RemediationItem({ item, index, forPdf = false }) {
   const pLabel = priorityLabel(t, priority)
   const impactLabel = impact ? t(`dashboard.remediationImpact.${String(impact).toLowerCase()}`, { defaultValue: String(impact) }) : null
   const ownerLabel = owner ? t(`dashboard.remediationOwner.${String(owner)}`, { defaultValue: String(owner) }) : null
-  const dueLabel = dueDays ? t('dashboard.remediationDueDays', { days: dueDays }) : null
-
   if (forPdf) {
     return (
       <div
@@ -105,11 +102,6 @@ export default function RemediationItem({ item, index, forPdf = false }) {
             {ownerLabel ? (
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
                 {t('dashboard.owner')}: {ownerLabel}
-              </span>
-            ) : null}
-            {dueLabel ? (
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
-                {dueLabel}
               </span>
             ) : null}
           </div>
@@ -195,7 +187,6 @@ export default function RemediationItem({ item, index, forPdf = false }) {
           </div>
           <div className="flex flex-wrap gap-1.5 mb-1">
             {metaLabel(t, 'dashboard.owner', ownerLabel)}
-            {metaLabel(t, 'dashboard.due', dueLabel)}
           </div>
           {rationale ? <p className="text-xs text-slate-500 line-clamp-2">{rationale}</p> : null}
         </div>

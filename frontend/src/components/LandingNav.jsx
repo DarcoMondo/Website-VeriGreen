@@ -26,8 +26,8 @@ export default function LandingNav({ solid = false, onMobileMenuChange }) {
     onMobileMenuChange?.(open)
   }
 
-  const primaryCta = isAuthenticated ? '/upload' : '/signup'
-  const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
+  const primaryCta = isAuthenticated ? '/dashboard' : '/signup'
+  const primaryCtaLabel = isAuthenticated ? t('nav.dashboard') : t('common.getStarted')
 
   const scrollToSection = (id) => {
     setMobileMenuOpen(false)

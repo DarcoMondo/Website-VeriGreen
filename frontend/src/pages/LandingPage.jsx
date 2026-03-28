@@ -86,8 +86,8 @@ export default function LandingPage() {
   }
 
   const { t } = useTranslation()
-  const primaryCta = isAuthenticated ? '/upload' : '/signup'
-  const primaryCtaLabel = isAuthenticated ? t('common.uploadReport') : t('common.getStarted')
+  const primaryCta = isAuthenticated ? '/dashboard' : '/signup'
+  const primaryCtaLabel = isAuthenticated ? t('nav.dashboard') : t('common.getStarted')
 
   const baseUrl = (import.meta.env.VITE_APP_URL || 'https://verigreen.ddns.net').replace(/\/$/, '')
   const jsonLd = {
@@ -135,7 +135,7 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Link to={primaryCta} className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg rounded-xl transition-all shadow-xl shadow-emerald-500/30 hover:-translate-y-0.5">
-                    {isAuthenticated ? t('landing.uploadNewReport') : t('landing.startAudit')}
+                    {isAuthenticated ? t('nav.dashboard') : t('landing.startAudit')}
                     <ArrowRight className="w-5 h-5" />
                   </Link>
                   {!isAuthenticated && (
