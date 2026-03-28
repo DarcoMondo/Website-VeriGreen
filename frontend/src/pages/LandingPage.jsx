@@ -330,9 +330,9 @@ export default function LandingPage() {
             </AnimatedSection>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { name: 'free', price: '€0', keys: ['free1', 'free2', 'free3', 'free4'], icon: Sparkles, popular: false, dark: false },
-                { name: 'pro', price: '€20', keys: ['pro1', 'pro2', 'pro3', 'pro4', 'pro5'], icon: Zap, popular: true, dark: false },
-                { name: 'business', price: '€50', keys: ['business1', 'business2', 'business3', 'business4', 'business5'], icon: Building, popular: false, dark: false },
+                { name: 'free', price: '€0', keys: ['free1', 'free1b', 'free2', 'free3', 'free4'], icon: Sparkles, popular: false, dark: false },
+                { name: 'pro', price: '€20', keys: ['pro1', 'pro1b', 'pro2', 'pro3', 'pro4', 'pro5'], icon: Zap, popular: true, dark: false },
+                { name: 'business', price: '€50', keys: ['business1', 'business1b', 'business2', 'business3', 'business4', 'business5'], icon: Building, popular: false, dark: false },
                 { name: 'enterprise', price: t('landing.pricing.customPricing'), keys: ['enterprise1', 'enterprise2', 'enterprise3', 'enterprise4', 'enterprise5'], icon: Shield, popular: false, dark: true },
               ].map((plan, i) => {
                 const Icon = plan.icon

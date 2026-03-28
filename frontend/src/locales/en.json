@@ -202,16 +202,19 @@
       "aiFixes": "AI-Generated Fixes"
     },
     "pricingFeatures": {
-      "free1": "3 uploads / day (UTC), max 3 in history",
+      "free1": "Up to 3 document uploads per day",
+      "free1b": "Keep up to 3 audits in your history",
       "free2": "Deletes don’t restore today’s upload count",
       "free3": "ESRS & Green Claims report",
       "free4": "PDF export",
-      "pro1": "50 uploads / day, max 50 in history",
+      "pro1": "Up to 50 document uploads per day",
+      "pro1b": "Keep up to 50 audits in your history",
       "pro2": "Same fair-use rules as Free",
       "pro3": "Everything in Free",
       "pro4": "Priority processing",
       "pro5": "Higher volume for teams",
-      "business1": "200 uploads / day, max 200 in history",
+      "business1": "Up to 200 document uploads per day",
+      "business1b": "Keep up to 200 audits in your history",
       "business2": "Same fair-use rules as Pro",
       "business3": "Everything in Pro",
       "business4": "Dedicated technical support",
@@ -230,7 +233,7 @@
       "pdfTitle": "PDFs are cleaned up",
       "pdfDesc": "After analysis, the uploaded file is removed from the server. Your audit results remain linked to your account.",
       "upgradeTitle": "Upgrade when you need it",
-      "upgradeDesc": "Each plan has a daily upload cap (UTC) and a maximum number of audits kept in history. When you hit either, you’ll see a clear message and can upgrade."
+      "upgradeDesc": "Each plan has a daily upload limit and a maximum number of audits kept in history. When you hit either, you’ll see a clear message and can upgrade."
     },
     "faq": {
       "fileTypesQ": "Which file types are supported?",
@@ -238,7 +241,7 @@
       "creditCardQ": "Do I need a credit card to try?",
       "creditCardA": "No credit card needed. Start with Free and upload your first report.",
       "limitPopupQ": "What triggers the limit popup?",
-      "limitPopupA": "When your daily upload cap (UTC) is reached or your history is full for your plan, upload is blocked until the next UTC day or you delete an audit to free a slot.",
+      "limitPopupA": "When your daily upload limit is reached or your history is full for your plan, upload is blocked until the next calendar day or you delete an audit to free a slot.",
       "afterAuditQ": "What do I receive after the audit?",
       "afterAuditA": "A compliance overview with scoring, detected gaps, and a prioritized remediation plan you can use in your report."
     },
@@ -437,7 +440,7 @@
     "auditFailed": "Failed to complete audit. Please try again.",
     "timeoutError": "The analysis is taking longer than expected. Try a smaller PDF or wait and try again.",
     "dailyLimitReached": "Daily upload limit",
-    "dailyLimitMessage": "You've used all document uploads allowed for today (UTC) for your plan. Contact us to upgrade.",
+    "dailyLimitMessage": "You've used all document uploads allowed for today on your plan. Contact us to upgrade.",
     "historyLimitReached": "History full",
     "historyLimitMessage": "You've reached the maximum audits stored for your plan. Delete one from History or upgrade.",
     "contactToUpgrade": "Contact us to upgrade",
@@ -481,7 +484,7 @@
     "titleDaily": "Daily upload limit",
     "titleHistory": "History full",
     "message": "You've reached a plan limit. Upgrade or adjust your usage to continue.",
-    "messageDaily": "You've used all document uploads allowed for today (UTC). The count does not go down if you delete audits. It resets at midnight UTC.",
+    "messageDaily": "You've used all document uploads allowed for today. The count does not go down if you delete audits. It resets at midnight.",
     "messageHistory": "You're storing the maximum number of audits for your plan. Delete one from History to free a slot, or upgrade for a higher cap.",
     "contact": "Contact us to upgrade"
   },
@@ -839,10 +842,10 @@
     "subtitle": "Your plan, usage, and security in one place.",
     "planCardTitle": "Active plan",
     "planUsageTitle": "Today’s usage",
-    "planDailyUploadsTitle": "Uploads today (UTC)",
+    "planDailyUploadsTitle": "Uploads today",
     "planHistoryTitle": "Audits in history",
-    "planUsageHint": "Daily uploads reset at midnight UTC and are counted even if you delete an audit. History shows how many audits you’re storing; delete one to free a slot.",
-    "planLimitsMeta": "{{limit}} uploads/day (UTC) · max {{limit}} in history",
+    "planUsageHint": "Daily uploads reset at midnight and are counted even if you delete an audit. History shows how many audits you’re storing; delete one to free a slot.",
+    "planLimitsMeta": "{{limit}} uploads per day · up to {{limit}} in history",
     "planUpgradeCta": "Upgrade plan",
     "planContactCta": "Talk to us",
     "planEnterpriseNote": "Tailored plan — contact us to change limits or SLAs.",
@@ -854,7 +857,7 @@
         "name": "Free",
         "tagline": "Get started with pre-audit and sustainability reports.",
         "bullets": [
-          "3 document uploads per day (UTC) — count kept if you delete",
+          "Up to 3 document uploads per day — count is kept even if you delete an audit",
           "Up to 3 audits in history at once",
           "ESRS & Green Claims reporting",
           "PDF export of your audit"
@@ -864,8 +867,9 @@
         "name": "Pro",
         "tagline": "For teams working on multiple reports each week.",
         "bullets": [
-          "50 uploads per day (UTC), up to 50 audits in history",
-          "Same rules as Free: daily count survives deletes",
+          "Up to 50 document uploads per day",
+          "Up to 50 audits in history at once",
+          "Same rules as Free for the daily count",
           "Everything in Free",
           "Priority processing",
           "Built for weekly reporting volume"
@@ -875,7 +879,8 @@
         "name": "Business",
         "tagline": "Higher volume and dedicated support.",
         "bullets": [
-          "200 uploads per day (UTC), up to 200 audits in history",
+          "Up to 200 document uploads per day",
+          "Up to 200 audits in history at once",
           "Same fair-use model as other tiers",
           "Everything in Pro",
           "Dedicated technical support",

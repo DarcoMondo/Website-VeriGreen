@@ -988,13 +988,20 @@ Return ONLY valid JSON:
     # Main entry point
     # ------------------------------------------------------------------
     def run_audit(self, company_name: str, industry: str, turnover: float, pdf_text: str,
-                  language: str = 'en') -> Dict[str, Any]:
+                  language: str = 'en', *, audit_id: int | None = None) -> Dict[str, Any]:
         it = str(language or 'en').lower().startswith('it')
+        ap = f"[audit_id={audit_id}] " if audit_id is not None else ""
         try:
-            logger.info(f"Starting audit for {company_name} in {industry}…")
+            logger.info(
+                "%sPDF audit in progress | company=%r industry=%r language=%s",
+                ap,
+                company_name,
+                industry,
+                language,
+            )
 
             if not pdf_text or len(pdf_text.strip()) < 50:
-                logger.error("PDF text is too short or empty")
+                logger.error("%sPDF text too short or empty", ap)
                 base_short = {
                     "companyName": company_name,
                     "industry": industry,
@@ -1010,7 +1017,7 @@ Return ONLY valid JSON:
                 return self._ensure_minimal_insights(base_short, language, company_name, industry)
 
             # Collect external data in parallel (saves ~10–20s)
-            logger.info("Fetching external data (parallel)…")
+            logger.info("%sFetching external data in progress (news, Wikipedia, benchmark)…", ap)
             external_data = {"news_articles": [], "wikipedia": {}, "carbon_benchmark": {}}
             try:
                 with ThreadPoolExecutor(max_workers=3) as executor:
@@ -1031,9 +1038,9 @@ Return ONLY valid JSON:
                                 external_data["carbon_benchmark"] = val if isinstance(val, dict) else {}
                         except Exception as e:
                             logger.warning(f"External {key} failed: {e}")
-                logger.info("External data collected")
+                logger.info("%sExternal data fetch completed", ap)
             except Exception as e:
-                logger.warning(f"Error fetching external data: {e}")
+                logger.warning("%sExternal data fetch error: %s", ap, e)
 
             # Run AI analysis (full PDF: single prompt under cap, else chunk + merge)
             pdf_meta = {
@@ -1042,14 +1049,15 @@ Return ONLY valid JSON:
                 "chunksUsed": 1,
             }
             if not self._genai_client:
-                logger.error("Model not initialised – returning fallback")
+                logger.error("%sAI model not initialised — using fallback", ap)
                 analysis_result = self._get_fallback_analysis(company_name, turnover, language)
             else:
                 chunks = self._split_pdf_text_for_audit(pdf_text)
                 pdf_meta["chunksUsed"] = len(chunks)
                 pdf_meta["mode"] = "single" if len(chunks) == 1 else "chunked"
                 logger.info(
-                    "Running AI analysis with %s (%s, %s chunks, %s chars)…",
+                    "%sAI analysis in progress | model=%s mode=%s chunks=%s chars=%s",
+                    ap,
                     self._model_name_used,
                     pdf_meta["mode"],
                     len(chunks),
@@ -1057,6 +1065,7 @@ Return ONLY valid JSON:
                 )
                 try:
                     if len(chunks) == 1:
+                        logger.info("%sSending single-pass prompt to model…", ap)
                         analysis_result = self.analyze_with_gemini(
                             company_name=company_name,
                             industry=industry,
@@ -1065,9 +1074,17 @@ Return ONLY valid JSON:
                             external_data=external_data,
                             language=language,
                         )
+                        logger.info("%sSingle-pass model call completed", ap)
                     else:
                         partials: List[Dict[str, Any]] = []
                         for i, ch in enumerate(chunks):
+                            logger.info(
+                                "%sPDF chunk analysis in progress: %s/%s (%s characters)",
+                                ap,
+                                i + 1,
+                                len(chunks),
+                                len(ch),
+                            )
                             try:
                                 partials.append(
                                     self._analyze_chunk_findings(
@@ -1075,7 +1092,13 @@ Return ONLY valid JSON:
                                     )
                                 )
                             except Exception as ce:
-                                logger.warning("Chunk %s/%s failed: %s", i + 1, len(chunks), ce)
+                                logger.warning(
+                                    "%sChunk %s/%s failed: %s",
+                                    ap,
+                                    i + 1,
+                                    len(chunks),
+                                    ce,
+                                )
                                 partials.append({
                                     "chunkError": str(ce)[:500],
                                     "regulatoryNotes": [],
@@ -1083,6 +1106,11 @@ Return ONLY valid JSON:
                                     "remediationDrafts": [],
                                     "esrsSignals": [],
                                 })
+                        logger.info(
+                            "%sMerging chunk results in progress (%s partials)…",
+                            ap,
+                            len(partials),
+                        )
                         analysis_result = self._merge_chunk_findings(
                             partials,
                             company_name,
@@ -1092,8 +1120,9 @@ Return ONLY valid JSON:
                             language,
                             pdf_text,
                         )
+                        logger.info("%sMerge frammenti completato", ap)
                 except Exception as e:
-                    logger.error(f"Error in AI analysis: {e}", exc_info=True)
+                    logger.error("%sError during AI analysis: %s", ap, e, exc_info=True)
                     analysis_result = self._get_fallback_analysis(company_name, turnover, language)
 
             # Combine results
@@ -1143,14 +1172,16 @@ Return ONLY valid JSON:
                 audit_result['regulatoryExposureIndicator']['confidenceIndicator'] = max(0.0, min(1.0, float(ci)))
 
             logger.info(
-                f"Audit completed for {company_name}. "
-                f"Risk: {audit_result['regulatoryExposureIndicator'].get('level')}, "
-                f"Confidence: {audit_result['regulatoryExposureIndicator'].get('confidenceIndicator')}"
+                "%sPDF audit completed | company=%r risk=%s confidence=%s",
+                ap,
+                company_name,
+                audit_result['regulatoryExposureIndicator'].get('level'),
+                audit_result['regulatoryExposureIndicator'].get('confidenceIndicator'),
             )
             return audit_result
 
         except Exception as e:
-            logger.error(f"Critical error in run_audit: {e}", exc_info=True)
+            logger.error("%sCritical error in run_audit: %s", ap, e, exc_info=True)
             it_err = str(language or 'en').lower().startswith('it')
             base_crit = {
                 "companyName": company_name,

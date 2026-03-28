@@ -304,13 +304,23 @@ def upload_file():
         def _run_audit_background(aid: int):
             with app.app_context():
                 try:
+                    logger.info("Thread background | PDF job started audit_id=%s", aid)
                     run_audit_pipeline(aid)
                 except Exception as bg_err:
                     logger.exception("Background audit %s failed: %s", aid, bg_err)
 
         if enqueue_audit_job(audit.id):
-            pass
+            logger.info(
+                "Upload | PDF audit_id=%s uuid=%s queued on Redis (RQ worker)",
+                audit.id,
+                audit.uuid,
+            )
         else:
+            logger.info(
+                "Upload | PDF audit_id=%s uuid=%s processing started in background thread (no Redis)",
+                audit.id,
+                audit.uuid,
+            )
             threading.Thread(
                 target=_run_audit_background,
                 args=(audit.id,),

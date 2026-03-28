@@ -248,7 +248,7 @@ export default function UploadPage() {
                 <div className="text-sm text-slate-500 mt-2 space-y-0.5">
                   <p>
                     <span className="font-medium text-slate-700">{t('upload.dailyUploads')}:</span>{' '}
-                    {limits.documentsUsedToday}/{limits.documentLimit} <span className="text-slate-400">(UTC)</span>
+                    {limits.documentsUsedToday}/{limits.documentLimit}
                   </p>
                   <p>
                     <span className="font-medium text-slate-700">{t('upload.historyStorage')}:</span>{' '}

@@ -202,16 +202,19 @@
       "aiFixes": "Correzioni AI"
     },
     "pricingFeatures": {
-      "free1": "3 upload / giorno (UTC), max 3 in cronologia",
+      "free1": "Fino a 3 upload documento al giorno",
+      "free1b": "Conservi fino a 3 audit in cronologia",
       "free2": "Eliminare un audit non ripristina gli upload di oggi",
       "free3": "Report ESRS & Green Claims",
       "free4": "Esportazione PDF",
-      "pro1": "50 upload / giorno, max 50 in cronologia",
+      "pro1": "Fino a 50 upload documento al giorno",
+      "pro1b": "Conservi fino a 50 audit in cronologia",
       "pro2": "Stesse regole di utilizzo del piano Free",
       "pro3": "Tutto di Free",
       "pro4": "Elaborazione prioritaria",
       "pro5": "Volume per team su più report",
-      "business1": "200 upload / giorno, max 200 in cronologia",
+      "business1": "Fino a 200 upload documento al giorno",
+      "business1b": "Conservi fino a 200 audit in cronologia",
       "business2": "Stesse regole di utilizzo del piano Pro",
       "business3": "Tutto di Pro",
       "business4": "Supporto tecnico dedicato",
@@ -230,7 +233,7 @@
       "pdfTitle": "I PDF vengono eliminati",
       "pdfDesc": "Dopo l'analisi, il file caricato viene rimosso dal server. I risultati restano collegati al tuo account.",
       "upgradeTitle": "Passa di piano quando serve",
-      "upgradeDesc": "Ogni piano ha un tetto di upload giornalieri (UTC) e un numero massimo di audit in cronologia. Quando raggiungi uno dei due, vedi un messaggio chiaro e puoi fare upgrade."
+      "upgradeDesc": "Ogni piano ha un limite di upload giornalieri e un numero massimo di audit in cronologia. Quando raggiungi uno dei due, vedi un messaggio chiaro e puoi fare upgrade."
     },
     "faq": {
       "fileTypesQ": "Quali formati sono supportati?",
@@ -238,7 +241,7 @@
       "creditCardQ": "Serve una carta di credito per provare?",
       "creditCardA": "Nessuna carta richiesta. Inizia con Free e carica il tuo primo report.",
       "limitPopupQ": "Cosa attiva il popup dei limiti?",
-      "limitPopupA": "Quando raggiungi il tetto giornaliero di upload (UTC) o la cronologia è piena per il tuo piano, l'upload viene bloccato fino al giorno UTC successivo o finché non liberi uno slot eliminando un audit.",
+      "limitPopupA": "Quando raggiungi il limite giornaliero di upload o la cronologia è piena per il tuo piano, l'upload viene bloccato fino al giorno successivo o finché non liberi uno slot eliminando un audit.",
       "afterAuditQ": "Cosa ricevo dopo l'audit?",
       "afterAuditA": "Un riepilogo di conformità con punteggio, gap rilevati e piano di rimedio prioritizzato da usare nel report."
     },
@@ -437,7 +440,7 @@
     "auditFailed": "Audit fallito. Riprova.",
     "timeoutError": "L'analisi richiede più tempo del previsto. Prova con un PDF più piccolo o attendi e riprova.",
     "dailyLimitReached": "Limite upload giornaliero",
-    "dailyLimitMessage": "Hai usato tutti gli upload documento consentiti oggi (UTC) per il tuo piano. Contattaci per l'upgrade.",
+    "dailyLimitMessage": "Hai usato tutti gli upload documento consentiti per oggi con il tuo piano. Contattaci per l'upgrade.",
     "historyLimitReached": "Cronologia piena",
     "historyLimitMessage": "Hai raggiunto il numero massimo di audit memorizzati per il tuo piano. Elimina un audit dalla cronologia o fai upgrade.",
     "contactToUpgrade": "Contattaci per l'upgrade",
@@ -481,7 +484,7 @@
     "titleDaily": "Limite upload giornaliero",
     "titleHistory": "Cronologia piena",
     "message": "Hai raggiunto un limite del piano. Fai upgrade o modifica l’utilizzo per continuare.",
-    "messageDaily": "Hai usato tutti gli upload consentiti per oggi (UTC). Il conteggio non scende se elimini audit: si resetta a mezzanotte UTC.",
+    "messageDaily": "Hai usato tutti gli upload consentiti per oggi. Il conteggio non scende se elimini audit: si resetta a mezzanotte.",
     "messageHistory": "Stai usando il numero massimo di audit consentiti dal piano. Elimina un audit dalla cronologia per liberare uno slot, oppure fai upgrade.",
     "contact": "Contattaci per l'upgrade"
   },
@@ -839,10 +842,10 @@
     "subtitle": "Piano, utilizzo e sicurezza in un unico posto.",
     "planCardTitle": "Piano attivo",
     "planUsageTitle": "Utilizzo di oggi",
-    "planDailyUploadsTitle": "Upload oggi (UTC)",
+    "planDailyUploadsTitle": "Upload di oggi",
     "planHistoryTitle": "Audit in cronologia",
-    "planUsageHint": "Gli upload giornalieri si resettano a mezzanotte UTC e restano contati anche se elimini un audit. La cronologia indica quanti audit stai conservando; eliminane uno per liberare uno slot.",
-    "planLimitsMeta": "{{limit}} upload/giorno (UTC) · max {{limit}} in cronologia",
+    "planUsageHint": "Gli upload giornalieri si resettano a mezzanotte e restano contati anche se elimini un audit. La cronologia indica quanti audit stai conservando; eliminane uno per liberare uno slot.",
+    "planLimitsMeta": "{{limit}} upload al giorno · fino a {{limit}} in cronologia",
     "planUpgradeCta": "Passa al piano superiore",
     "planContactCta": "Parla con noi",
     "planEnterpriseNote": "Piano su misura: contattaci per modificare limiti o SLA.",
@@ -854,7 +857,7 @@
         "name": "Free",
         "tagline": "Per iniziare con pre-audit e report di sostenibilità.",
         "bullets": [
-          "3 upload documento al giorno (UTC) — il conteggio resta anche se elimini",
+          "Fino a 3 upload documento al giorno — il conteggio resta anche se elimini un audit",
           "Fino a 3 audit in cronologia contemporaneamente",
           "Report ESRS e Green Claims",
           "Export PDF dell’audit"
@@ -864,7 +867,8 @@
         "name": "Pro",
         "tagline": "Per team che lavorano su più report ogni settimana.",
         "bullets": [
-          "50 upload al giorno (UTC), fino a 50 audit in cronologia",
+          "Fino a 50 upload documento al giorno",
+          "Fino a 50 audit in cronologia contemporaneamente",
           "Stesse regole del Free sul conteggio giornaliero",
           "Tutto ciò che include Free",
           "Elaborazione prioritaria",
@@ -875,7 +879,8 @@
         "name": "Business",
         "tagline": "Volume elevato e supporto dedicato.",
         "bullets": [
-          "200 upload al giorno (UTC), fino a 200 audit in cronologia",
+          "Fino a 200 upload documento al giorno",
+          "Fino a 200 audit in cronologia contemporaneamente",
           "Stesso modello di fair use degli altri piani",
           "Tutto ciò che include Pro",
           "Supporto tecnico dedicato",
