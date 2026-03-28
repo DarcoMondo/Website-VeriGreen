@@ -9,7 +9,7 @@ import {
 } from 'amazon-cognito-identity-js'
 import { userPool, COGNITO_CLIENT_ID } from '../config/cognito'
 import { jwtDecode } from 'jwt-decode'
-import { calculateSecretHash } from '../utils/cognitoHelper'
+import { calculateSecretHash, userFromIdTokenPayload } from '../utils/cognitoHelper'
 import {
   isCognitoHostedUiConfigured,
   startGoogleHostedUiSignIn,
@@ -37,11 +37,7 @@ export function AuthProvider({ children }) {
             }
             const idToken = session.getIdToken().getJwtToken()
             const decoded = jwtDecode(idToken)
-            setUser({
-              username: decoded['cognito:username'] || decoded.email,
-              email: decoded.email,
-              sub: decoded.sub
-            })
+            setUser(userFromIdTokenPayload(decoded))
             setToken(idToken)
             setLoading(false)
           })
@@ -84,11 +80,7 @@ export function AuthProvider({ children }) {
     })
     cognitoUser.setSignInUserSession(session)
 
-    setUser({
-      username: decoded['cognito:username'] || decoded.email,
-      email: decoded.email,
-      sub: decoded.sub,
-    })
+    setUser(userFromIdTokenPayload(decoded))
     setToken(idToken)
     return Promise.resolve()
   }, [])
@@ -133,11 +125,7 @@ export function AuthProvider({ children }) {
           onSuccess: (result) => {
             const idToken = result.getIdToken().getJwtToken()
             const decoded = jwtDecode(idToken)
-            setUser({
-              username: decoded['cognito:username'] || decoded.email,
-              email: decoded.email,
-              sub: decoded.sub
-            })
+            setUser(userFromIdTokenPayload(decoded))
             setToken(idToken)
             resolve(result)
           },
@@ -261,11 +249,24 @@ export function AuthProvider({ children }) {
     })
   }
 
-  const deleteAccount = (password) => {
+  /** confirmationEmail must match the signed-in account email (case-insensitive). Uses access token — no password (works for Google-only users). */
+  const deleteAccount = (confirmationEmail) => {
     return new Promise((resolve, reject) => {
       const cognitoUser = userPool.getCurrentUser()
       if (!cognitoUser) {
         reject(new Error('User not authenticated'))
+        return
+      }
+
+      const expectedRaw = (user?.email || user?.username || '').trim()
+      if (!expectedRaw) {
+        reject(new Error('NO_ACCOUNT_EMAIL'))
+        return
+      }
+      const expected = expectedRaw.toLowerCase()
+      const provided = (confirmationEmail || '').trim().toLowerCase()
+      if (provided !== expected) {
+        reject(new Error('EMAIL_MISMATCH'))
         return
       }
 
@@ -275,29 +276,14 @@ export function AuthProvider({ children }) {
           return
         }
 
-        // First authenticate with current password
-        const authenticationDetails = new AuthenticationDetails({
-          Username: user.email,
-          Password: password
-        })
-
-        cognitoUser.authenticateUser(authenticationDetails, {
-          onSuccess: () => {
-            // After authentication, delete the user
-            cognitoUser.deleteUser((err, result) => {
-              if (err) {
-                reject(err)
-                return
-              }
-              // Clear local state
-              setUser(null)
-              setToken(null)
-              resolve(result)
-            })
-          },
-          onFailure: (err) => {
-            reject(err)
+        cognitoUser.deleteUser((delErr, result) => {
+          if (delErr) {
+            reject(delErr)
+            return
           }
+          setUser(null)
+          setToken(null)
+          resolve(result)
         })
       })
     })

@@ -144,7 +144,7 @@ export default function AccountPage() {
   const [passwordLoading, setPasswordLoading] = useState(false)
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteEmailConfirm, setDeleteEmailConfirm] = useState('')
   const [deleteError, setDeleteError] = useState('')
   const [deleteLoading, setDeleteLoading] = useState(false)
 
@@ -187,18 +187,21 @@ export default function AccountPage() {
     e.preventDefault()
     setDeleteError('')
 
-    if (!deletePassword) {
-      setDeleteError(t('account.enterPasswordConfirm'))
+    if (!deleteEmailConfirm.trim()) {
+      setDeleteError(t('account.enterEmailRequired'))
       return
     }
 
     setDeleteLoading(true)
     try {
-      await deleteAccount(deletePassword)
+      await deleteAccount(deleteEmailConfirm)
       signOut()
       navigate('/')
     } catch (err) {
-      setDeleteError(err.message || t('account.deleteFailed'))
+      const code = err?.message
+      if (code === 'EMAIL_MISMATCH') setDeleteError(t('account.deleteEmailMismatch'))
+      else if (code === 'NO_ACCOUNT_EMAIL') setDeleteError(t('account.deleteEmailUnavailable'))
+      else setDeleteError(err.message || t('account.deleteFailed'))
       setDeleteLoading(false)
     }
   }
@@ -384,72 +387,81 @@ export default function AccountPage() {
           </div>
         </section>
 
-        {/* Security: password */}
+        {/* Security: password (hidden for Google-only federated users — no local Cognito password) */}
         <section className="card">
           <h2 className="text-lg font-semibold text-slate-800 mb-1 flex items-center gap-2">
             <Shield className="w-5 h-5 text-emerald-600" />
             {t('account.securitySection')}
           </h2>
-          <p className="text-sm text-slate-500 mb-5">{t('account.changePassword')}</p>
-          <form onSubmit={handleChangePassword} className="space-y-4 max-w-xl">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.currentPassword')}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="password"
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  className="input-field pl-10"
-                  placeholder={t('account.currentPasswordPlaceholder')}
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
+          {user?.isGoogleFederated ? (
+            <div className="max-w-xl rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-4 text-sm text-slate-700 leading-relaxed">
+              <p className="font-medium text-slate-800 mb-1.5">{t('account.googleSignInPasswordTitle')}</p>
+              <p className="text-slate-600">{t('account.googleSignInPasswordBody')}</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.newPassword')}</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="input-field"
-                  placeholder={t('account.newPasswordPlaceholder')}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.confirmPassword')}</label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="input-field"
-                  placeholder={t('account.confirmPasswordPlaceholder')}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                />
-              </div>
-            </div>
-            {passwordError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg flex items-center gap-2 text-sm">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                {passwordError}
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={passwordLoading}
-              className="inline-flex items-center gap-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-            >
-              <Key className="w-4 h-4" />
-              {passwordLoading ? t('account.changing') : t('account.changePassword')}
-            </button>
-          </form>
+          ) : (
+            <>
+              <p className="text-sm text-slate-500 mb-5">{t('account.changePassword')}</p>
+              <form onSubmit={handleChangePassword} className="space-y-4 max-w-xl">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.currentPassword')}</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <input
+                      type="password"
+                      value={oldPassword}
+                      onChange={(e) => setOldPassword(e.target.value)}
+                      className="input-field pl-10"
+                      placeholder={t('account.currentPasswordPlaceholder')}
+                      autoComplete="current-password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.newPassword')}</label>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="input-field"
+                      placeholder={t('account.newPasswordPlaceholder')}
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.confirmPassword')}</label>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="input-field"
+                      placeholder={t('account.confirmPasswordPlaceholder')}
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+                </div>
+                {passwordError && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg flex items-center gap-2 text-sm">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    {passwordError}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={passwordLoading}
+                  className="inline-flex items-center gap-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                >
+                  <Key className="w-4 h-4" />
+                  {passwordLoading ? t('account.changing') : t('account.changePassword')}
+                </button>
+              </form>
+            </>
+          )}
         </section>
 
         {/* Danger zone */}
@@ -470,14 +482,14 @@ export default function AccountPage() {
           ) : (
             <form onSubmit={handleDeleteAccount} className="space-y-4 max-w-md p-4 bg-white rounded-xl border border-red-200 shadow-sm">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.enterPasswordConfirm')}</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.enterEmailConfirm')}</label>
                 <input
-                  type="password"
-                  value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
+                  type="email"
+                  value={deleteEmailConfirm}
+                  onChange={(e) => setDeleteEmailConfirm(e.target.value)}
                   className="input-field"
-                  placeholder={t('account.enterPasswordPlaceholder')}
-                  autoComplete="current-password"
+                  placeholder={user?.email || t('account.enterEmailPlaceholder')}
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -492,7 +504,7 @@ export default function AccountPage() {
                   type="button"
                   onClick={() => {
                     setShowDeleteConfirm(false)
-                    setDeletePassword('')
+                    setDeleteEmailConfirm('')
                     setDeleteError('')
                   }}
                   className="btn-secondary text-sm"

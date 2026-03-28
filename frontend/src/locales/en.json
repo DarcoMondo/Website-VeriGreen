@@ -63,7 +63,8 @@
     "title": "Sustainability reporting, screened with confidence.",
     "line1": "Pre-audit for CSRD alignment and greenwashing risk",
     "line2": "Evidence-backed checks from a single PDF upload",
-    "line3": "Remediation guidance mapped to ESRS where it matters"
+    "line3": "Remediation guidance mapped to ESRS where it matters",
+    "footerHint": "Built for teams preparing CSRD disclosures and green claims."
   },
   "nav": {
     "home": "Home",
@@ -315,6 +316,7 @@
   },
   "login": {
     "title": "Sign in to access the Compliance Shield",
+    "eyebrow": "Welcome back",
     "signIn": "Sign In",
     "email": "Email Address",
     "password": "Password",
@@ -354,8 +356,10 @@
   },
   "signup": {
     "title": "Create your account",
+    "eyebrow": "Join VeriGreen",
     "createAccount": "Create Account",
     "subtitle": "Create your account to get started",
+    "verifyEyebrow": "Almost there",
     "verifyEmailTitle": "Verify Your Email",
     "verificationCodeSent": "We've sent a verification code to {{email}}",
     "verificationCode": "Verification Code",
@@ -888,6 +892,8 @@
       }
     },
     "profile": "Profile",
+    "googleSignInPasswordTitle": "Signed in with Google",
+    "googleSignInPasswordBody": "This account has no password stored in VeriGreen. Sign-in is handled by Google. To change your password or security settings, use your Google account.",
     "changePassword": "Change Password",
     "currentPassword": "Current Password",
     "currentPasswordPlaceholder": "Enter current password",
@@ -905,8 +911,11 @@
     "dangerZone": "Danger Zone",
     "deleteWarning": "Once you delete your account, there is no going back. All your audit data will be permanently removed.",
     "deleteAccount": "Delete My Account",
-    "enterPasswordConfirm": "Enter your password to confirm",
-    "enterPasswordPlaceholder": "Enter your password",
+    "enterEmailConfirm": "Type your account email to confirm",
+    "enterEmailPlaceholder": "your@email.com",
+    "enterEmailRequired": "Enter your email to confirm deletion.",
+    "deleteEmailMismatch": "That email does not match this account.",
+    "deleteEmailUnavailable": "We could not read your account email. Contact support to delete your account.",
     "deleteFailed": "Failed to delete account.",
     "deleting": "Deleting...",
     "confirmDeletion": "Confirm Deletion",

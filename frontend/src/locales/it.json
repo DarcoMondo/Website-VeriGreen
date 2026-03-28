@@ -63,7 +63,8 @@
     "title": "Il reporting di sostenibilità, con un primo screening affidabile.",
     "line1": "Pre-audit su CSRD e rischio di greenwashing",
     "line2": "Controlli supportati da evidenze, da un solo PDF",
-    "line3": "Indicazioni di rimedio in linea con gli ESRS dove serve"
+    "line3": "Indicazioni di rimedio in linea con gli ESRS dove serve",
+    "footerHint": "Per team che preparano bilanci di sostenibilità CSRD e green claims."
   },
   "nav": {
     "home": "Home",
@@ -315,6 +316,7 @@
   },
   "login": {
     "title": "Accedi per usare il Compliance Shield",
+    "eyebrow": "Bentornato",
     "signIn": "Accedi",
     "email": "Indirizzo email",
     "password": "Password",
@@ -354,8 +356,10 @@
   },
   "signup": {
     "title": "Crea il tuo account",
+    "eyebrow": "Unisciti a VeriGreen",
     "createAccount": "Crea account",
     "subtitle": "Crea il tuo account per iniziare",
+    "verifyEyebrow": "Ci siamo quasi",
     "verifyEmailTitle": "Verifica la tua email",
     "verificationCodeSent": "Abbiamo inviato un codice di verifica a {{email}}",
     "verificationCode": "Codice di verifica",
@@ -888,6 +892,8 @@
       }
     },
     "profile": "Profilo",
+    "googleSignInPasswordTitle": "Accesso con Google",
+    "googleSignInPasswordBody": "Questo account non ha una password in VeriGreen: l’accesso passa da Google. Per modificare password o sicurezza, usa le impostazioni del tuo account Google.",
     "changePassword": "Cambia password",
     "currentPassword": "Password attuale",
     "currentPasswordPlaceholder": "Inserisci la password attuale",
@@ -905,8 +911,11 @@
     "dangerZone": "Zona pericolosa",
     "deleteWarning": "Una volta eliminato l'account non si può tornare indietro. Tutti i dati degli audit saranno rimossi permanentemente.",
     "deleteAccount": "Elimina il mio account",
-    "enterPasswordConfirm": "Inserisci la password per confermare",
-    "enterPasswordPlaceholder": "Inserisci la tua password",
+    "enterEmailConfirm": "Scrivi l’email dell’account per confermare",
+    "enterEmailPlaceholder": "tua@email.com",
+    "enterEmailRequired": "Inserisci la tua email per confermare l’eliminazione.",
+    "deleteEmailMismatch": "Questa email non corrisponde all’account connesso.",
+    "deleteEmailUnavailable": "Non riusciamo a leggere l’email dell’account. Contattaci per eliminare l’account.",
     "deleteFailed": "Eliminazione account fallita.",
     "deleting": "Eliminazione in corso...",
     "confirmDeletion": "Conferma eliminazione",

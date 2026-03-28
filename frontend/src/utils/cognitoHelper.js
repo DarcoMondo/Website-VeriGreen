@@ -31,3 +31,35 @@ export async function calculateSecretHash(username, clientId, clientSecret) {
   return hashBase64
 }
 
+/**
+ * Google (federated) users have no local Cognito password — ChangePassword does not apply.
+ * Detects Hosted UI / Google IdP via `identities` claim or default `Google_*` username prefix.
+ */
+export function isGoogleFederatedFromIdTokenPayload(decoded) {
+  if (!decoded || typeof decoded !== 'object') return false
+  const username = String(decoded['cognito:username'] || '')
+  if (/^Google_/i.test(username)) return true
+  let identities = decoded.identities
+  if (typeof identities === 'string') {
+    try {
+      identities = JSON.parse(identities)
+    } catch {
+      identities = null
+    }
+  }
+  if (!Array.isArray(identities)) return false
+  return identities.some((id) => {
+    const p = String(id?.providerName || id?.providerType || '').toLowerCase()
+    return p === 'google'
+  })
+}
+
+/** Normalised user fields from Cognito ID token payload */
+export function userFromIdTokenPayload(decoded) {
+  return {
+    username: decoded['cognito:username'] || decoded.email,
+    email: decoded.email,
+    sub: decoded.sub,
+    isGoogleFederated: isGoogleFederatedFromIdTokenPayload(decoded),
+  }
+}
