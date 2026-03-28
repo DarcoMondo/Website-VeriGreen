@@ -44,11 +44,20 @@ export function getHostedUiBaseUrl() {
   return `https://${domain}.auth.${COGNITO_REGION}.amazoncognito.com`
 }
 
-/** Must match an allowed callback URL on the Cognito app client */
+/**
+ * Must match an entry in Cognito → App client → Hosted UI → Allowed callback URLs
+ * (exact string: scheme + host + port + path, no trailing slash).
+ */
 export function getOAuthRedirectUri() {
   const fromEnv = import.meta.env.VITE_COGNITO_REDIRECT_URI?.trim()
-  if (fromEnv) return fromEnv
-  return `${window.location.origin}/auth/callback`
+  if (fromEnv) {
+    return fromEnv.replace(/\/+$/, '')
+  }
+  if (typeof window === 'undefined') {
+    return ''
+  }
+  const origin = window.location.origin.replace(/\/+$/, '')
+  return `${origin}/auth/callback`
 }
 
 /** Cognito IdP name (Hosted UI), usually `Google` */
