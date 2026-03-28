@@ -64,7 +64,7 @@ export default function ScanningPage() {
 
   useEffect(() => {
     if (!uploadData) {
-      navigate('/upload')
+      navigate('/upload', { replace: true })
       return
     }
     let cancelled = false
@@ -80,6 +80,14 @@ export default function ScanningPage() {
         const response = await apiPromise
 
         if (cancelled) return
+        if (response.status === 202 && response.data?.auditId) {
+          setStatusMessage(t('scanning.complete'))
+          setIsComplete(true)
+          await new Promise(r => setTimeout(r, 400))
+          if (cancelled) return
+          navigate(`/processing/${response.data.auditId}`, { replace: true })
+          return
+        }
         if (response.data) {
           if (!response.data.regulatoryExposureIndicator) {
             response.data.regulatoryExposureIndicator = {

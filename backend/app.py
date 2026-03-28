@@ -5,8 +5,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
-from services.auditor_service import AuditorService
-from services.pdf_extractor import PDFExtractor
+from services.audit_queue import enqueue_audit_job
 from middleware.auth import require_auth
 from database import db, init_db
 
@@ -225,39 +224,8 @@ def upload_file():
         if not company_name or not industry:
             return jsonify({"error": "Company name and industry are required"}), 400
 
-        filename = secure_filename(file.filename)
-        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-        file.save(filepath)
 
-        # AuditorService nel thread principale (Google SDK non è affidabile da worker thread)
-        pdf_extractor = PDFExtractor()
-        extracted_text, page_count = pdf_extractor.extract_text(filepath)
-
-        if not extracted_text:
-            return jsonify({"error": "Could not extract text from PDF"}), 400
-
-        auditor = AuditorService()
-        audit_result = auditor.run_audit(
-            company_name=company_name,
-            industry=industry,
-            turnover=float(turnover) if turnover else 0,
-            pdf_text=extracted_text,
-            language=language,
-        )
-
-        # Clean up uploaded file
-        if os.path.exists(filepath):
-            try:
-                os.remove(filepath)
-            except Exception:
-                pass
-
-        # Extract score and risk level from results
-        confidence_score = audit_result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 0.5)
-        risk_level = audit_result.get('regulatoryExposureIndicator', {}).get('level', 'medium')
-
-        # Save to database
         audit = Audit(
             user_sub=request.user['sub'],
             user_email=request.user.get('email', ''),
@@ -265,17 +233,50 @@ def upload_file():
             industry=industry,
             turnover=float(turnover) if turnover else 0,
             file_name=file.filename,
-            file_pages=page_count,
-            confidence_score=confidence_score,
-            risk_level=risk_level,
-            results=audit_result,
+            file_pages=None,
+            confidence_score=None,
+            risk_level='pending',
+            status='pending',
+            results={},
+            analysis_language=language,
         )
         db.session.add(audit)
+        db.session.flush()
+
+        safe_base = secure_filename(file.filename) or 'report.pdf'
+        artifact_name = f"{audit.uuid}_{safe_base}"
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], artifact_name)
+        file.save(filepath)
+        audit.artifact_path = artifact_name
         db.session.commit()
 
-        # Return results with audit ID for frontend reference
+        from worker_tasks import run_audit_pipeline
+
+        if enqueue_audit_job(audit.id):
+            return jsonify({
+                'auditId': audit.id,
+                'auditUuid': audit.uuid,
+                'status': 'pending',
+                'async': True,
+                'message': 'Audit queued. Poll GET /api/audits/<id> until status is completed.',
+            }), 202
+
+        run_audit_pipeline(audit.id)
+        db.session.expire_all()
+        audit = db.session.get(Audit, audit.id)
+        if audit.status == 'failed':
+            return jsonify({
+                'error': audit.processing_error or 'Audit failed',
+                'auditId': audit.id,
+                'auditUuid': audit.uuid,
+                'status': 'failed',
+            }), 500
+
+        audit_result = audit.results if isinstance(audit.results, dict) else {}
+        audit_result = {**audit_result}
         audit_result['auditId'] = audit.id
         audit_result['auditUuid'] = audit.uuid
+        audit_result['status'] = 'completed'
         return jsonify(audit_result), 200
 
     except Exception as e:
@@ -300,24 +301,26 @@ def list_audits():
         # Raw SQL to avoid ORM/psycopg2 issues with huge results column
         stmt = text("""
             SELECT id, uuid, company_name, industry, turnover, file_name, file_pages,
-                   confidence_score, risk_level, created_at
+                   confidence_score, risk_level, created_at, status
             FROM audits WHERE user_sub = :user_sub ORDER BY created_at DESC
         """)
-        rows = db.session.execute(stmt, {"user_sub": user_sub}).fetchall()
+        rows = db.session.execute(stmt, {"user_sub": user_sub}).mappings().all()
 
         summaries = []
         for r in rows:
+            st = r.get('status') or 'completed'
             summaries.append({
-                'id': r.id,
-                'uuid': r.uuid or '',
-                'companyName': r.company_name or '',
-                'industry': r.industry or '',
-                'turnover': r.turnover if r.turnover is not None else 0,
-                'fileName': r.file_name or '',
-                'filePages': r.file_pages,
-                'confidenceScore': r.confidence_score,
-                'riskLevel': r.risk_level or 'medium',
-                'createdAt': r.created_at.isoformat() if r.created_at else None,
+                'id': r['id'],
+                'uuid': r['uuid'] or '',
+                'companyName': r['company_name'] or '',
+                'industry': r['industry'] or '',
+                'turnover': r['turnover'] if r['turnover'] is not None else 0,
+                'fileName': r['file_name'] or '',
+                'filePages': r['file_pages'],
+                'confidenceScore': r['confidence_score'],
+                'riskLevel': r['risk_level'] or ('pending' if st in ('pending', 'processing') else 'medium'),
+                'status': st,
+                'createdAt': r['created_at'].isoformat() if r['created_at'] else None,
                 'remediationCount': 0,
                 'greenwashingDetected': False,
             })
@@ -345,7 +348,13 @@ def get_audit(audit_id):
         if not audit:
             return jsonify({"error": "Audit not found"}), 404
 
-        return jsonify(audit.to_dict()), 200
+        payload = audit.to_dict()
+        st = audit.status or 'completed'
+        if st in ('pending', 'processing'):
+            payload['results'] = payload.get('results') or {}
+        if st == 'failed':
+            payload['error'] = audit.processing_error
+        return jsonify(payload), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -362,6 +371,14 @@ def delete_audit(audit_id):
 
         if not audit:
             return jsonify({"error": "Audit not found"}), 404
+
+        if audit.artifact_path:
+            apath = os.path.join(app.config['UPLOAD_FOLDER'], audit.artifact_path)
+            if os.path.isfile(apath):
+                try:
+                    os.remove(apath)
+                except OSError:
+                    pass
 
         db.session.delete(audit)
         db.session.commit()
@@ -383,17 +400,38 @@ def user_stats():
         if not user_sub:
             return jsonify({"error": "User sub missing"}), 401
 
+        stmt_total = text("SELECT COUNT(*) FROM audits WHERE user_sub = :user_sub")
+        total_all = db.session.execute(stmt_total, {"user_sub": user_sub}).scalar() or 0
+
+        stmt_last = text("""
+            SELECT created_at FROM audits WHERE user_sub = :user_sub
+            ORDER BY created_at DESC LIMIT 1
+        """)
+        last_any = db.session.execute(stmt_last, {"user_sub": user_sub}).fetchone()
+        last_audit_date = last_any[0].isoformat() if last_any and last_any[0] else None
+
         stmt = text("""
             SELECT confidence_score, risk_level, created_at, company_name
-            FROM audits WHERE user_sub = :user_sub ORDER BY created_at DESC
+            FROM audits WHERE user_sub = :user_sub
+              AND (status IS NULL OR status = 'completed')
+            ORDER BY created_at DESC
         """)
         rows = db.session.execute(stmt, {"user_sub": user_sub}).fetchall()
 
-        if not rows:
+        if total_all == 0:
             return jsonify({
                 "totalAudits": 0,
                 "averageScore": None,
                 "lastAuditDate": None,
+                "riskDistribution": {"low": 0, "medium": 0, "high": 0},
+                "scoreTrend": [],
+            }), 200
+
+        if not rows:
+            return jsonify({
+                "totalAudits": total_all,
+                "averageScore": None,
+                "lastAuditDate": last_audit_date,
                 "riskDistribution": {"low": 0, "medium": 0, "high": 0},
                 "scoreTrend": [],
             }), 200
@@ -419,9 +457,9 @@ def user_stats():
         ]
 
         return jsonify({
-            "totalAudits": len(rows),
+            "totalAudits": total_all,
             "averageScore": round((1 - avg_score) * 100) if avg_score is not None else None,
-            "lastAuditDate": rows[0].created_at.isoformat() if rows else None,
+            "lastAuditDate": last_audit_date,
             "riskDistribution": risk_dist,
             "scoreTrend": score_trend,
         }), 200

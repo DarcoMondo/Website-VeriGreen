@@ -14,10 +14,22 @@ services:
     ports:
       - "5432:5432"
 
+  redis:
+    ports:
+      - "6379:6379"
+
   backend:
     environment:
       - FLASK_ENV=development
       - FLASK_DEBUG=True
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - ./backend/uploads:/app/uploads
+
+  worker:
+    environment:
+      - FLASK_ENV=development
     volumes:
       - ./backend:/app
       - ./backend/uploads:/app/uploads

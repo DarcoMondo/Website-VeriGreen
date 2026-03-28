@@ -35,6 +35,11 @@ class Audit(db.Model):
     file_pages = db.Column(db.Integer)
     confidence_score = db.Column(db.Float)
     risk_level = db.Column(db.String(20))
+    # pending | processing | completed | failed
+    status = db.Column(db.String(32), nullable=False, default='completed')
+    processing_error = db.Column(db.Text)
+    artifact_path = db.Column(db.String(512))
+    analysis_language = db.Column(db.String(10), nullable=False, default='en')
     results = db.Column(db.JSON, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
@@ -52,6 +57,8 @@ class Audit(db.Model):
             'filePages': self.file_pages,
             'confidenceScore': self.confidence_score,
             'riskLevel': self.risk_level,
+            'status': self.status or 'completed',
+            'processingError': self.processing_error,
             'createdAt': self.created_at.isoformat() if self.created_at else None,
             'updatedAt': self.updated_at.isoformat() if self.updated_at else None,
         }
@@ -63,7 +70,8 @@ class Audit(db.Model):
         """Light version for listing (no full results). Set include_results=False to avoid loading results column."""
         remediation_count = 0
         greenwashing_detected = False
-        if include_results and self.results:
+        st = self.status or 'completed'
+        if include_results and self.results and st == 'completed':
             results = self.results if isinstance(self.results, dict) else {}
             greenwashing = results.get('greenwashing') or {}
             if isinstance(greenwashing, dict):
@@ -81,7 +89,8 @@ class Audit(db.Model):
             'fileName': self.file_name or '',
             'filePages': self.file_pages,
             'confidenceScore': self.confidence_score,
-            'riskLevel': self.risk_level or 'medium',
+            'riskLevel': self.risk_level or ('pending' if st in ('pending', 'processing') else 'medium'),
+            'status': st,
             'createdAt': self.created_at.isoformat() if self.created_at else None,
             'remediationCount': remediation_count,
             'greenwashingDetected': greenwashing_detected,

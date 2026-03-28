@@ -3,6 +3,7 @@ import { useState } from 'react'
 import LandingPage from './pages/LandingPage'
 import UploadPage from './pages/UploadPage'
 import ScanningPage from './pages/ScanningPage'
+import ProcessingPage from './pages/ProcessingPage'
 import DashboardPage from './pages/DashboardPage'
 import RemediationPage from './pages/RemediationPage'
 import AuditHistoryPage from './pages/AuditHistoryPage'
@@ -46,6 +47,14 @@ function AppLayout() {
           element={
             <ProtectedRoute>
               <ScanningPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/processing/:auditId"
+          element={
+            <ProtectedRoute>
+              <ProcessingPage />
             </ProtectedRoute>
           }
         />

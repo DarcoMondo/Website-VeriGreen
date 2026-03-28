@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X, Globe } from 'lucide-react'
+import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X, Globe, Loader2 } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
 
@@ -37,7 +37,7 @@ const INDUSTRY_API_VALUES = {
 export default function UploadPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const { setCompanyInfo, setUploadData } = useAuditContext()
+  const { setCompanyInfo, setAuditData } = useAuditContext()
   const [companyName, setCompanyName] = useState('')
   const [industry, setIndustry] = useState('')
   const [turnover, setTurnover] = useState('')
@@ -53,6 +53,7 @@ export default function UploadPage() {
   const [loadingRecent, setLoadingRecent] = useState(true)
   const [limits, setLimits] = useState(null)
   const [showLimitModal, setShowLimitModal] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -139,6 +140,7 @@ export default function UploadPage() {
       return
     }
 
+    setSubmitting(true)
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -148,10 +150,33 @@ export default function UploadPage() {
       formData.append('language', analysisLanguage)
 
       setCompanyInfo({ companyName, industry, turnover: parseFloat(turnover) || 0 })
-      setUploadData(formData)
-      navigate('/scanning')
+
+      const res = await api.post('/api/upload', formData)
+
+      if (res.status === 202 && res.data?.auditId) {
+        navigate(`/processing/${res.data.auditId}`)
+        return
+      }
+
+      const d = res.data
+      if (d && !d.regulatoryExposureIndicator) {
+        d.regulatoryExposureIndicator = {
+          confidenceIndicator: 0.5,
+          level: 'medium',
+          summary: 'Response validation - using defaults',
+        }
+      }
+      setAuditData(d)
+      navigate('/dashboard')
     } catch (err) {
-      setError(t('upload.prepareFailed'))
+      const data = err.response?.data
+      if (err.response?.status === 402 && data?.code === 'LIMIT_EXCEEDED') {
+        setShowLimitModal(true)
+      } else {
+        setError(data?.error || err.message || t('upload.prepareFailed'))
+      }
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -353,15 +378,19 @@ export default function UploadPage() {
                 {/* Submit */}
                 <button
                   type="submit"
-                  disabled={!isFormComplete}
+                  disabled={!isFormComplete || submitting}
                   className={`w-full text-lg py-3.5 flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 ${
-                    isFormComplete
+                    isFormComplete && !submitting
                       ? 'btn-primary'
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   }`}
                 >
-                  <Shield className="w-5 h-5" />
-                  {t('upload.submit')}
+                  {submitting ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Shield className="w-5 h-5" />
+                  )}
+                  {submitting ? t('upload.submitting') : t('upload.submit')}
                 </button>
 
                 {/* Form progress indicator */}
@@ -398,6 +427,7 @@ export default function UploadPage() {
                   { step: '2', titleKey: 'upload.step2Title', descKey: 'upload.step2Desc' },
                   { step: '3', titleKey: 'upload.step3Title', descKey: 'upload.step3Desc' },
                   { step: '4', titleKey: 'upload.step4Title', descKey: 'upload.step4Desc' },
+                  { step: '5', titleKey: 'upload.step5Title', descKey: 'upload.step5Desc' },
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <span className="flex-shrink-0 w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs font-bold">
@@ -433,22 +463,32 @@ export default function UploadPage() {
               ) : recentAudits.length > 0 ? (
                 <div className="space-y-2">
                   {recentAudits.map((audit) => {
-                    const score = audit.confidenceScore !== null ? Math.round((1 - audit.confidenceScore) * 100) : null
+                    const score = audit.confidenceScore !== null && audit.confidenceScore !== undefined
+                      ? Math.round((1 - audit.confidenceScore) * 100)
+                      : null
                     const riskColors = {
                       low: 'border-l-emerald-500',
                       medium: 'border-l-amber-500',
                       high: 'border-l-red-500',
+                      pending: 'border-l-violet-400',
                     }
+                    const st = audit.status || 'completed'
+                    const dest = (st === 'pending' || st === 'processing') ? `/processing/${audit.id}` : '/history'
                     return (
                       <Link
                         key={audit.id}
-                        to="/history"
-                        className={`block p-3 rounded-lg border border-slate-100 border-l-[3px] ${riskColors[audit.riskLevel] || 'border-l-slate-300'} hover:bg-slate-50 transition-colors group`}
+                        to={dest}
+                        className={`block p-3 rounded-lg border border-slate-100 border-l-[3px] ${riskColors[audit.riskLevel] || riskColors.pending} hover:bg-slate-50 transition-colors group`}
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <p className="font-semibold text-slate-800 text-sm truncate">{audit.companyName}</p>
-                          {score !== null && (
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                          {(st === 'pending' || st === 'processing') && (
+                            <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 shrink-0">
+                              {st === 'pending' ? t('upload.badgeQueued') : t('upload.badgeRunning')}
+                            </span>
+                          )}
+                          {st === 'completed' && score !== null && (
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
                               score >= 70 ? 'bg-emerald-50 text-emerald-700'
                                 : score >= 40 ? 'bg-amber-50 text-amber-700'
                                 : 'bg-red-50 text-red-700'

@@ -17,6 +17,13 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: verigreen-redis
+    networks:
+      - verigreen-network
+    restart: unless-stopped
+
   backend:
     build:
       context: ./backend
@@ -30,6 +37,7 @@ services:
       - FLASK_ENV=production
       - FLASK_DEBUG=False
       - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
+      - REDIS_URL=redis://redis:6379/0
     volumes:
       - uploads:/app/uploads
       - /var/log:/var/log
@@ -38,6 +46,32 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: verigreen-worker
+    command: ["python", "worker.py"]
+    env_file:
+      - .env
+    environment:
+      - FLASK_ENV=production
+      - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - uploads:/app/uploads
+      - /var/log:/var/log
+    networks:
+      - verigreen-network
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   frontend:

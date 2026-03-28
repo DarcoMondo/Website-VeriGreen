@@ -103,10 +103,25 @@ export default function AuditHistoryPage() {
   }
 
   const handleOpenAudit = async (auditId) => {
+    const row = audits.find((a) => a.id === auditId)
+    if (row?.status === 'pending' || row?.status === 'processing') {
+      navigate(`/processing/${auditId}`)
+      return
+    }
     setOpeningId(auditId)
     try {
       const res = await api.get(`/api/audits/${auditId}`)
       const audit = res.data
+      if (audit.status === 'failed') {
+        toast.error(audit.processingError || t('history.auditFailed'))
+        setOpeningId(null)
+        return
+      }
+      if (audit.status === 'pending' || audit.status === 'processing') {
+        navigate(`/processing/${auditId}`)
+        setOpeningId(null)
+        return
+      }
       setAuditData({
         ...audit.results,
         auditId: audit.id,
@@ -280,8 +295,10 @@ export default function AuditHistoryPage() {
             <>
               <div className="divide-y divide-slate-50">
                 {paginatedAudits.map((audit, index) => {
+                  const st = audit.status || 'completed'
                   const riskColors = RISK_COLORS[audit.riskLevel] || RISK_COLORS.medium
                   const date = new Date(audit.createdAt)
+                  const isLive = st === 'pending' || st === 'processing'
                   return (
                     <div
                       key={audit.id}
@@ -290,17 +307,29 @@ export default function AuditHistoryPage() {
                     >
                       <div className="flex items-center gap-3 sm:gap-4">
                         {/* Risk dot */}
-                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${riskColors.dot}`} />
+                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${isLive ? 'bg-violet-500 animate-pulse' : riskColors.dot}`} />
 
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-semibold text-slate-900 text-sm truncate">{audit.companyName}</h3>
-                            <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${riskColors.bg} ${riskColors.text} ${riskColors.border} border uppercase tracking-wider`}>
-                              {audit.riskLevel || 'medium'}
-                            </span>
-                            <ScoreBadge score={audit.confidenceScore} />
-                            {audit.greenwashingDetected && (
+                            {isLive && (
+                              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-violet-50 text-violet-700 border border-violet-200 uppercase tracking-wider">
+                                {st === 'pending' ? t('history.statusQueued') : t('history.statusRunning')}
+                              </span>
+                            )}
+                            {st === 'failed' && (
+                              <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-red-50 text-red-700 border border-red-200 uppercase tracking-wider">
+                                {t('history.statusFailed')}
+                              </span>
+                            )}
+                            {st === 'completed' && (
+                              <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${riskColors.bg} ${riskColors.text} ${riskColors.border} border uppercase tracking-wider`}>
+                                {audit.riskLevel || 'medium'}
+                              </span>
+                            )}
+                            {st === 'completed' && <ScoreBadge score={audit.confidenceScore} />}
+                            {st === 'completed' && audit.greenwashingDetected && (
                               <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-orange-50 text-orange-600 border border-orange-200">
                                 GW
                               </span>
@@ -329,7 +358,15 @@ export default function AuditHistoryPage() {
                             ) : (
                               <ExternalLink className="w-3.5 h-3.5" />
                             )}
-                            <span className="hidden sm:inline">{openingId === audit.id ? t('history.loading') : t('history.view')}</span>
+                            <span className="hidden sm:inline">
+                              {openingId === audit.id
+                                ? t('history.loading')
+                                : isLive
+                                  ? t('history.resume')
+                                  : st === 'failed'
+                                    ? t('history.errorDetails')
+                                    : t('history.view')}
+                            </span>
                           </button>
                           <button
                             onClick={() => handleDelete(audit.id)}

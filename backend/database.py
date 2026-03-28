@@ -35,3 +35,40 @@ def init_db(app):
             # If the table already exists, this is safe to ignore.
             logger.warning(f"db.create_all() warning (safe to ignore if tables exist): {e}")
             db.session.rollback()
+        _migrate_audits_columns(app)
+
+
+def _migrate_audits_columns(app):
+    """Add columns introduced after first deploy (SQLite + PostgreSQL)."""
+    from sqlalchemy import inspect, text
+
+    try:
+        inspector = inspect(db.engine)
+        if not inspector.has_table('audits'):
+            return
+        cols = {c['name'] for c in inspector.get_columns('audits')}
+        alters = []
+        if 'status' not in cols:
+            alters.append(
+                "ALTER TABLE audits ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'completed'"
+            )
+        if 'processing_error' not in cols:
+            alters.append("ALTER TABLE audits ADD COLUMN processing_error TEXT")
+        if 'artifact_path' not in cols:
+            alters.append("ALTER TABLE audits ADD COLUMN artifact_path VARCHAR(512)")
+        if 'analysis_language' not in cols:
+            alters.append(
+                "ALTER TABLE audits ADD COLUMN analysis_language VARCHAR(10) NOT NULL DEFAULT 'en'"
+            )
+        for sql in alters:
+            try:
+                db.session.execute(text(sql))
+                db.session.commit()
+            except Exception as ex:
+                db.session.rollback()
+                logger.debug("audits migration stmt skipped (often duplicate column): %s — %s", sql[:48], ex)
+        if alters:
+            logger.info("Applied audits schema migrations (attempted %s statements)", len(alters))
+    except Exception as e:
+        db.session.rollback()
+        logger.warning("audits schema migration (safe to ignore if columns exist): %s", e)
