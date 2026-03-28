@@ -24,7 +24,8 @@ export default function AuthCallbackPage() {
     const state = params.get('state')
 
     if (err) {
-      setError(desc || err)
+      const msg = desc ? desc.replace(/\+/g, ' ') : err
+      setError(msg)
       return
     }
 

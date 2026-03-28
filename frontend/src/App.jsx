@@ -20,8 +20,8 @@ import Navbar from './components/Navbar'
 import { ToastProvider } from './components/Toast'
 
 /**
- * Cognito may register callback as site root (e.g. https://xxx.cloudfront.net/).
- * OAuth then returns to /?code=…&state=… — forward to /auth/callback so token exchange runs in one place.
+ * Cognito often redirects to site root (e.g. https://xxx.cloudfront.net/?code=… or ?error=…).
+ * Forward to /auth/callback so token exchange and error UI run inside the SPA (not Cognito’s static page).
  */
 function OAuthRootCatch() {
   const location = useLocation()
@@ -29,7 +29,9 @@ function OAuthRootCatch() {
   useEffect(() => {
     if (location.pathname !== '/') return
     const q = new URLSearchParams(location.search)
-    if (q.get('code') && q.get('state')) {
+    const hasOAuthReturn =
+      (q.get('code') && q.get('state')) || q.get('error')
+    if (hasOAuthReturn) {
       navigate(`/auth/callback${location.search}`, { replace: true })
     }
   }, [location.pathname, location.search, navigate])

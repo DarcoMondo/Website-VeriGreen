@@ -34,19 +34,32 @@ function generateOAuthState() {
 }
 
 export function isCognitoHostedUiConfigured() {
+  const custom = import.meta.env.VITE_COGNITO_HOSTED_UI_ORIGIN?.trim()
   const domain = import.meta.env.VITE_COGNITO_DOMAIN?.trim()
-  return Boolean(domain)
+  return Boolean(custom || domain)
 }
 
+/**
+ * Base URL for Hosted UI + /oauth2/token (no trailing slash).
+ * Prefer VITE_COGNITO_HOSTED_UI_ORIGIN when Cognito uses a custom domain (hides *.amazoncognito.com in the bar).
+ * Otherwise VITE_COGNITO_DOMAIN = pool prefix → https://{prefix}.auth.{region}.amazoncognito.com
+ */
 export function getHostedUiBaseUrl() {
+  const custom = import.meta.env.VITE_COGNITO_HOSTED_UI_ORIGIN?.trim()
+  if (custom) {
+    return custom.replace(/\/+$/, '')
+  }
   const domain = import.meta.env.VITE_COGNITO_DOMAIN?.trim()
   if (!domain) return null
   return `https://${domain}.auth.${COGNITO_REGION}.amazoncognito.com`
 }
 
 /**
- * Must match Cognito → App client → Hosted UI → Allowed callback URLs **exactly**
- * (including a trailing slash on the path if that is how it is registered, e.g. CloudFront root `https://xxx.cloudfront.net/`).
+ * Must match Cognito → App client → Hosted UI → Allowed callback URLs **exactly**.
+ *
+ * Default is site root WITH trailing slash (`https://origin/`) — this matches the common
+ * CloudFront + Cognito setup (and avoids "RedirectUri is not registered" when only `/` is listed).
+ * Override with VITE_COGNITO_REDIRECT_URI if you use e.g. `/auth/callback` only.
  */
 export function getOAuthRedirectUri() {
   const fromEnv = import.meta.env.VITE_COGNITO_REDIRECT_URI?.trim()
@@ -57,7 +70,7 @@ export function getOAuthRedirectUri() {
     return ''
   }
   const origin = window.location.origin.replace(/\/+$/, '')
-  return `${origin}/auth/callback`
+  return `${origin}/`
 }
 
 /** Cognito IdP name (Hosted UI), usually `Google` */
@@ -77,7 +90,9 @@ export function consumePostLoginPath() {
 export async function startGoogleHostedUiSignIn(postLoginPath = '/upload') {
   const base = getHostedUiBaseUrl()
   if (!base) {
-    throw new Error('Cognito Hosted UI domain missing (VITE_COGNITO_DOMAIN)')
+    throw new Error(
+      'Cognito Hosted UI not configured: set VITE_COGNITO_HOSTED_UI_ORIGIN or VITE_COGNITO_DOMAIN'
+    )
   }
   const redirectUri = getOAuthRedirectUri()
   const verifier = generateCodeVerifier()
