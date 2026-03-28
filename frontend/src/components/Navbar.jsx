@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Menu, X, Shield, User, LogOut, Upload, BarChart3, Home, History } from 'lucide-react'
+import { Menu, X, Shield, User, LogOut, Upload, Home, History } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
 
@@ -23,7 +23,6 @@ export default function Navbar() {
   }
   const menuItems = [
     { path: '/upload', labelKey: 'nav.uploadReport', icon: Upload },
-    { path: '/dashboard', labelKey: 'nav.results', icon: BarChart3 },
     { path: '/history', labelKey: 'nav.history', icon: History },
     { path: '/account', labelKey: 'nav.account', icon: User },
   ]

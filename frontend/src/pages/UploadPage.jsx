@@ -56,6 +56,8 @@ export default function UploadPage() {
   const [limits, setLimits] = useState(null)
   const [showLimitModal, setShowLimitModal] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  /** null = idle; -1 = upload senza Content-Length totale; 0–99 = % invio; 100 = file inviato, in attesa risposta server */
+  const [uploadProgress, setUploadProgress] = useState(null)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -143,6 +145,7 @@ export default function UploadPage() {
     }
 
     setSubmitting(true)
+    setUploadProgress(0)
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -153,7 +156,16 @@ export default function UploadPage() {
 
       setCompanyInfo({ companyName, industry, turnover: parseFloat(turnover) || 0 })
 
-      const res = await api.post('/api/upload', formData)
+      const res = await api.post('/api/upload', formData, {
+        onUploadProgress: (ev) => {
+          if (!ev.total || ev.total <= 0) {
+            setUploadProgress((p) => (p === 0 ? -1 : p))
+            return
+          }
+          const pct = Math.min(99, Math.floor((ev.loaded * 100) / ev.total))
+          setUploadProgress(ev.loaded >= ev.total ? 100 : pct)
+        },
+      })
 
       if (res.data?.auditId) {
         toast.success(t('upload.queuedToast'))
@@ -169,7 +181,25 @@ export default function UploadPage() {
       }
     } finally {
       setSubmitting(false)
+      setUploadProgress(null)
     }
+  }
+
+  const submitButtonLabel = () => {
+    if (!submitting) return t('upload.submit')
+    if (uploadProgress === 100) return t('upload.finalizing')
+    if (uploadProgress === -1) return t('upload.sendingPdf')
+    if (uploadProgress !== null && uploadProgress > 0) {
+      return t('upload.sendingPdfProgress', { pct: uploadProgress })
+    }
+    return t('upload.sendingPdf')
+  }
+
+  const progressBarWidth = () => {
+    if (uploadProgress === null) return 0
+    if (uploadProgress === -1) return 33
+    if (uploadProgress === 100) return 100
+    return Math.max(5, uploadProgress)
   }
 
   const isFormComplete = companyName && industry && file
@@ -382,8 +412,26 @@ export default function UploadPage() {
                   ) : (
                     <Shield className="w-5 h-5" />
                   )}
-                  {submitting ? t('upload.submitting') : t('upload.submit')}
+                  {submitButtonLabel()}
                 </button>
+
+                {submitting && (
+                  <div className="space-y-2">
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      {uploadProgress === -1 ? (
+                        <div className="h-full w-[32%] max-w-[45%] rounded-full bg-emerald-400 animate-pulse" />
+                      ) : (
+                        <div
+                          className="h-full rounded-full bg-emerald-500 transition-[width] duration-200 ease-out"
+                          style={{ width: `${progressBarWidth()}%` }}
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 text-center leading-relaxed">
+                      {t('upload.uploadWaitExplanation')}
+                    </p>
+                  </div>
+                )}
 
                 {/* Form progress indicator */}
                 <div className="flex items-center justify-center gap-3 text-xs text-slate-400 pt-1">

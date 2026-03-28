@@ -240,13 +240,6 @@ export default function AuditHistoryPage() {
           </div>
         )}
 
-        {hasLiveAudits && (
-          <div className="mb-6 flex items-center gap-3 text-sm text-violet-900 bg-violet-50 border border-violet-200 rounded-xl px-4 py-3">
-            <Loader2 className="w-4 h-4 text-violet-600 animate-spin shrink-0" />
-            <span>{t('history.liveUpdates')}</span>
-          </div>
-        )}
-
         {/* Stats Cards */}
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -400,26 +393,32 @@ export default function AuditHistoryPage() {
 
                         {/* Actions */}
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            onClick={() => handleOpenAudit(audit.id)}
-                            disabled={openingId === audit.id}
-                            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-70 disabled:cursor-wait"
-                          >
-                            {openingId === audit.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            )}
-                            <span className="hidden sm:inline">
-                              {openingId === audit.id
-                                ? t('history.loading')
-                                : isLive
-                                  ? t('history.statusHint')
+                          {isLive ? (
+                            <span className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-violet-700">
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                              {st === 'pending' ? t('history.statusQueued') : t('history.statusRunning')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenAudit(audit.id)}
+                              disabled={openingId === audit.id}
+                              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-70 disabled:cursor-wait"
+                            >
+                              {openingId === audit.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              )}
+                              <span className="hidden sm:inline">
+                                {openingId === audit.id
+                                  ? t('history.loading')
                                   : st === 'failed'
                                     ? t('history.errorDetails')
                                     : t('history.view')}
-                            </span>
-                          </button>
+                              </span>
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDelete(audit.id)}
                             disabled={deletingId === audit.id}

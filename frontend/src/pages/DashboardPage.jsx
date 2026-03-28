@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useState, useMemo } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap } from 'lucide-react'
@@ -48,9 +48,14 @@ export default function DashboardPage() {
     }
   }, [auditData])
 
+  useLayoutEffect(() => {
+    if (!auditData) {
+      navigate('/history', { replace: true })
+    }
+  }, [auditData, navigate])
+
   useEffect(() => {
     if (!auditData) {
-      navigate('/upload')
       return
     }
 
@@ -62,22 +67,10 @@ export default function DashboardPage() {
     if (location.pathname === '/remediation' || location.state?.tab === 'remediation') {
       setActiveTab('remediation')
     }
-  }, [auditData, safeAuditData, navigate, location, riskLocked])
+  }, [auditData, safeAuditData, location, riskLocked])
 
   if (!auditData || !safeAuditData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-600 mb-4">{t('dashboard.loading')}</p>
-          <button
-            onClick={() => navigate('/upload')}
-            className="btn-primary"
-          >
-            {t('dashboard.goToUpload')}
-          </button>
-        </div>
-      </div>
-    )
+    return null
   }
 
   const handleDelete = async () => {

@@ -249,13 +249,15 @@ class AuditorService:
             '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
             '"remediationDrafts":[{"issue":"...","currentText":"citazione dal testo","rationale":"..."}], '
             '"esrsSignals":["..."]}\n'
-            'Inserisci solo evidenze presenti in QUESTO frammento.'
+            'Inserisci solo evidenze presenti in QUESTO frammento. Includi 2–5 remediationDrafts se trovi criticità; '
+            'altrimenti almeno 1 remediationDraft generico sul rischio CSRD per il settore.'
             if is_it else
             'Return ONLY valid JSON (no markdown):\n'
             '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
             '"remediationDrafts":[{"issue":"...","currentText":"quote from excerpt","rationale":"..."}], '
             '"esrsSignals":["..."]}\n'
-            'Only include evidence from THIS excerpt.'
+            'Only include evidence from THIS excerpt. Include 2–5 remediationDrafts when issues exist; '
+            'otherwise at least 1 draft on CSRD risk for the sector.'
         )
         prompt = f"""{hdr}
 
@@ -359,7 +361,7 @@ Produce the SAME top-level JSON schema as a full audit:
   "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
 }}
 
-Return ONLY valid JSON. remediationPlan: 5-10 items merging chunk drafts; greenwashing.claims: strongest distinct claims."""
+Return ONLY valid JSON. remediationPlan: AT LEAST 8 items (mandatory), merging all chunk drafts; greenwashing.claims: strongest distinct claims."""
 
         result = self._generate_json_prompt(prompt, max_out=8192)
         result['evidenceLocker'] = {
@@ -367,7 +369,7 @@ Return ONLY valid JSON. remediationPlan: 5-10 items merging chunk drafts; greenw
             "wikipedia": external_data.get('wikipedia', {}),
             "carbonBenchmark": external_data.get('carbon_benchmark', {}),
         }
-        result = self._ensure_minimal_insights(result, language)
+        result = self._ensure_minimal_insights(result, language, company_name, industry)
         result['csrdGaps'] = self._normalize_csrd_gaps(
             result.get('csrdGaps', {}),
             result.get('regulatoryExposureIndicator', {}).get('summary', ''),
@@ -521,7 +523,7 @@ REMEDIATION: For each item provide:
 - dueDays: 30|60|90 (recommended timeline).
 - citations: array of 1-3 objects {{"title":"...", "url":"https://..."}}; prefer OFFICIAL REFERENCES above when possible.
 
-Produce 4-6 remediation items. Quote real text when found. If no exact match, explain the gap in the output language.
+MANDATORY: remediationPlan MUST contain AT LEAST 8 distinct items (target 10–12 for a thorough audit). Background processing expects a full remediation set — do not return fewer than 8. Quote real text when found; if no exact match, use a clear placeholder in the output language and still provide suggestedText.
 
 Return ONLY valid JSON:
 {{
@@ -659,7 +661,7 @@ Return ONLY valid JSON:
                 "carbonBenchmark": external_data.get('carbon_benchmark', {}),
             }
 
-            result = self._ensure_minimal_insights(result, language)
+            result = self._ensure_minimal_insights(result, language, company_name, industry)
             result['csrdGaps'] = self._normalize_csrd_gaps(
                 result.get('csrdGaps', {}),
                 result.get('regulatoryExposureIndicator', {}).get('summary', ''),
@@ -686,13 +688,124 @@ Return ONLY valid JSON:
             else:
                 logger.error(f"AI Analysis Error: {e}", exc_info=True)
             fallback = self._get_fallback_analysis(company_name, turnover, language)
-            return self._ensure_minimal_insights(fallback, language)
+            return self._ensure_minimal_insights(fallback, language, company_name, industry)
+
+    def _extend_remediation_plan_to_minimum(
+        self,
+        items: List[Dict[str, Any]],
+        company_name: str,
+        industry: str,
+        language: str,
+    ) -> List[Dict[str, Any]]:
+        """Ensure at least N remediation items using CSRD-aligned templates (deterministic fill)."""
+        try:
+            min_n = int(os.getenv('AUDIT_MIN_REMEDIATION_ITEMS', '8'))
+        except (TypeError, ValueError):
+            min_n = 8
+        min_n = max(6, min(min_n, 16))
+        out: List[Dict[str, Any]] = [dict(x) for x in items if isinstance(x, dict)]
+        is_it = (language or 'en').lower().startswith('it')
+        cn = (company_name or '—').strip()
+        ind = (industry or '—').strip()
+
+        def issue_key(s: str) -> str:
+            return (s or '').strip().lower()[:56]
+
+        seen = {issue_key(i.get('issue')) for i in out}
+
+        cite = [
+            {"title": "CSRD (Directive (EU) 2022/2464)", "url": "https://eur-lex.europa.eu/eli/dir/2022/2464/oj"},
+            {"title": "ESRS (EFRAG)", "url": "https://www.efrag.org/en/projects/esrs"},
+        ]
+
+        def push(issue: str, rationale: str, suggested: str, esrs: str) -> None:
+            nonlocal out, seen
+            if len(out) >= min_n:
+                return
+            k = issue_key(issue)
+            if k in seen:
+                return
+            seen.add(k)
+            ct = (
+                "[Citazione non trovata nel testo fornito — integrare dal report]"
+                if is_it else
+                "[Quote not in provided excerpt — align with full report]"
+            )
+            out.append({
+                "issue": issue,
+                "rationale": f"{rationale} ({cn}; {ind})",
+                "currentText": ct,
+                "suggestedText": suggested,
+                "priority": "high",
+                "esrsStandard": esrs,
+                "impact": "high",
+                "effort": "M",
+                "owner": "Sustainability",
+                "dueDays": 60,
+                "citations": cite,
+            })
+
+        if is_it:
+            tpl = [
+                ("Doppia materialità documentata", "Il CSRD richiede disclosure sul processo di double materiality.", "Descrivere governance, soglie e output del processo con riferimento a ESRS 1 e ESRS 2.", "ESRS 1 / ESRS 2"),
+                ("Metriche clima e target (ESRS E1)", "Gli in-scope devono coprire GHG, energia e obiettivi di riduzione coerenti con ESRS E1.", "Aggiungere Scope 1–2 con metodologia, intensità e target o giustificarne l’assenza.", "ESRS E1"),
+                ("Emissioni Scope 3 e filiera", "Scope 3 è spesso materiale; la disclosure deve essere quantitativa dove possibile.", "Quantificare Scope 3 materiali con boundary e fonti dati; piano per migliorare la copertura.", "ESRS E1"),
+                ("Dichiarazioni ambientali: prove (Green Claims)", "Ogni claim ambientale deve essere verificabile e non fuorviante.", "Collegare ogni claim a metriche, confini e standard di calcolo; evitare linguaggio vago senza dati.", "Green Claims / ESRS E1"),
+                ("Policies e controlli di reporting (ESRS 2)", "ESRS 2 richiede trasparenza su governance del reporting.", "Documentare ruoli, controlli interni e assicurazione limitata/reasonable se applicabile.", "ESRS 2"),
+                ("Informazioni forward-looking e transizione", "Serve chiarezza su piani e rischi di transizione.", "Aggiungere CAPEX/OPEX allineati, scenario analysis e assunzioni chiave.", "ESRS E1"),
+                ("Stakeholder engagement e DMA", "Il processo DMA deve essere ricostruibile.", "Riassumere input stakeholder e come hanno guidato la materialità.", "ESRS 1"),
+                ("Qualità dati e tracciabilità", "Le metriche di sostenibilità devono essere auditabili.", "Definire fonti, incertezza, riconciliazioni e roadmap verso limited assurance.", "ESRS 1"),
+            ]
+        else:
+            tpl = [
+                ("Documented double materiality", "CSRD requires disclosure of the double materiality process.", "Describe governance, thresholds and DMA outputs referencing ESRS 1 and ESRS 2.", "ESRS 1 / ESRS 2"),
+                ("Climate metrics and targets (ESRS E1)", "In-scope undertakings must cover GHG, energy and reduction targets per ESRS E1.", "Add Scope 1–2 with methodology, intensity metrics and targets or justify gaps.", "ESRS E1"),
+                ("Scope 3 and value chain", "Scope 3 is often material; disclosure should be quantitative where feasible.", "Quantify key Scope 3 categories with boundaries and data sources; plan to improve coverage.", "ESRS E1"),
+                ("Environmental claims: evidence (Green Claims)", "Each environmental claim must be substantiated and not misleading.", "Link claims to metrics, boundaries and calculation standards; avoid vague language without data.", "Green Claims / ESRS E1"),
+                ("Reporting policies and controls (ESRS 2)", "ESRS 2 requires transparency on reporting governance.", "Document roles, internal controls and assurance (limited/reasonable) where applicable.", "ESRS 2"),
+                ("Forward-looking and transition information", "Users need clarity on transition plans and risks.", "Add aligned CapEx/OpEx, scenario analysis and key assumptions.", "ESRS E1"),
+                ("Stakeholder engagement and DMA", "The DMA process must be reconstructible.", "Summarise stakeholder input and how it shaped materiality.", "ESRS 1"),
+                ("Data quality and traceability", "Sustainability metrics must be auditable.", "Define sources, uncertainty, reconciliations and a path toward limited assurance.", "ESRS 1"),
+            ]
+
+        for issue, rat, sug, esrs in tpl:
+            push(issue, rat, sug, esrs)
+
+        extra = 0
+        while len(out) < min_n:
+            extra += 1
+            push(
+                (
+                    f"Priorità conformità CSRD #{extra}"
+                    if is_it else
+                    f"CSRD compliance priority #{extra}"
+                ),
+                (
+                    "Area di revisione sistematica per allineamento CSRD/ESRS."
+                    if is_it else
+                    "Systematic CSRD/ESRS alignment review area.",
+                ),
+                (
+                    "Integrare disclosure mancanti o non conformi con riferimento a ESRS pertinenti e al testo del report."
+                    if is_it else
+                    "Add or fix disclosures using relevant ESRS and the report’s own narrative.",
+                ),
+                "ESRS 1",
+            )
+
+        return out
 
     # ------------------------------------------------------------------
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
     # ------------------------------------------------------------------
-    def _ensure_minimal_insights(self, result: Dict[str, Any], language: str) -> Dict[str, Any]:
-        is_it = language == 'it'
+    def _ensure_minimal_insights(
+        self,
+        result: Dict[str, Any],
+        language: str,
+        company_name: str = '',
+        industry: str = '',
+    ) -> Dict[str, Any]:
+        is_it = (language or 'en').lower().startswith('it')
         rp = result.get('remediationPlan') or []
         result['scoreDrivers'] = result.get('scoreDrivers') or []
 
@@ -751,9 +864,8 @@ Return ONLY valid JSON:
                     clean_citations.append({"title": title or url, "url": url})
             i['citations'] = clean_citations
             norm.append(i)
+        norm = self._extend_remediation_plan_to_minimum(norm, company_name, industry, language)
         result['remediationPlan'] = norm
-
-        # Nessun fallback con testo finto — mostriamo solo ciò che l'AI restituisce (con citazioni reali)
 
         gw = result.get('greenwashing') or {}
         if not (gw.get('vagueTerms') or gw.get('claims')):
@@ -870,7 +982,7 @@ Return ONLY valid JSON:
 
             if not pdf_text or len(pdf_text.strip()) < 50:
                 logger.error("PDF text is too short or empty")
-                return {
+                base_short = {
                     "companyName": company_name,
                     "industry": industry,
                     "turnover": turnover,
@@ -882,6 +994,7 @@ Return ONLY valid JSON:
                     ),
                     **self._get_fallback_analysis(company_name, turnover, language),
                 }
+                return self._ensure_minimal_insights(base_short, language, company_name, industry)
 
             # Collect external data in parallel (saves ~10–20s)
             logger.info("Fetching external data (parallel)…")
@@ -1005,6 +1118,10 @@ Return ONLY valid JSON:
                 if key not in audit_result:
                     audit_result[key] = default
 
+            audit_result = self._ensure_minimal_insights(
+                audit_result, language, company_name, industry
+            )
+
             # Final confidence validation
             ci = audit_result['regulatoryExposureIndicator'].get('confidenceIndicator')
             if not isinstance(ci, (int, float)):
@@ -1022,7 +1139,7 @@ Return ONLY valid JSON:
         except Exception as e:
             logger.error(f"Critical error in run_audit: {e}", exc_info=True)
             it_err = str(language or 'en').lower().startswith('it')
-            return {
+            base_crit = {
                 "companyName": company_name,
                 "industry": industry,
                 "turnover": turnover,
@@ -1035,3 +1152,4 @@ Return ONLY valid JSON:
                 ),
                 **self._get_fallback_analysis(company_name, turnover, language),
             }
+            return self._ensure_minimal_insights(base_crit, language, company_name, industry)
