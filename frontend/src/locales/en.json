@@ -233,6 +233,8 @@
     },
     "footer": {
       "tagline": "AI-powered CSRD compliance auditing. Detect greenwashing, identify regulatory gaps, and generate remediation plans — all in one platform.",
+      "gdprCompliant": "GDPR compliant",
+      "gdprBadgeCaption": "Compliant",
       "poweredBy": "Powered by AI",
       "navigation": "Navigation",
       "regulation": "Regulation",
