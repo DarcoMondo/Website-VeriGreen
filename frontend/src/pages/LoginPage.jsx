@@ -133,7 +133,7 @@ export default function LoginPage() {
   }
 
   const primaryBtn =
-    'w-full btn-primary text-base py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20'
+    'w-full btn-primary text-sm py-2.5 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-emerald-600/15'
 
   return (
     <>
@@ -143,7 +143,7 @@ export default function LoginPage() {
         description={t('seo.login.description')}
       />
       <AuthPageShell>
-        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-center lg:justify-center gap-5 lg:gap-8">
           <AuthMarketingAside />
           <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
             <AuthBrandHeader subtitle={t('login.title')} />
@@ -151,7 +151,7 @@ export default function LoginPage() {
               <AuthSectionTitle icon={LogIn}>{t('login.signIn')}</AuthSectionTitle>
 
               {hostedUiAvailable && (
-                <div className="mb-6 space-y-3">
+                <div className="mb-4 space-y-2">
                   <AuthGoogleButton loading={googleLoading} onClick={handleGoogleLogin}>
                     {googleLoading ? t('login.googleRedirecting') : t('login.continueWithGoogle')}
                   </AuthGoogleButton>
@@ -182,11 +182,11 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
                   <AuthFieldLabel>{t('login.email')}</AuthFieldLabel>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="email"
                       value={email}
@@ -201,7 +201,7 @@ export default function LoginPage() {
                 <div>
                   <AuthFieldLabel>{t('login.password')}</AuthFieldLabel>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="password"
                       value={password}
@@ -212,7 +212,7 @@ export default function LoginPage() {
                       autoComplete="current-password"
                     />
                   </div>
-                  <div className="mt-2 flex justify-end">
+                  <div className="mt-1 flex justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -227,7 +227,7 @@ export default function LoginPage() {
                   </div>
                 </div>
                 {error && (
-                  <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm leading-relaxed">
+                  <div className="rounded-lg bg-red-50 border border-red-200/80 text-red-800 px-3 py-2 text-xs sm:text-sm leading-relaxed">
                     {error}
                   </div>
                 )}
@@ -246,7 +246,7 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <p className="mt-8 text-center text-sm text-slate-600">
+              <p className="mt-4 text-center text-xs sm:text-sm text-slate-600">
                 {t('login.noAccount')}{' '}
                 <Link to="/signup" className="text-emerald-600 hover:text-emerald-800 font-semibold">
                   {t('login.signUp')}
@@ -255,15 +255,15 @@ export default function LoginPage() {
             </AuthFormCard>
 
             {showForgotPassword && (
-              <AuthFormCard className="w-full mt-6">
+              <AuthFormCard className="w-full mt-4">
                 <AuthSectionTitle icon={KeyRound}>{t('login.resetPasswordTitle')}</AuthSectionTitle>
 
                 {!forgotPasswordSuccess ? (
-                  <form onSubmit={handleForgotPassword} className="space-y-5">
+                  <form onSubmit={handleForgotPassword} className="space-y-3">
                     <div>
                       <AuthFieldLabel>{t('login.emailAddress')}</AuthFieldLabel>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                         <input
                           type="email"
                           value={forgotPasswordEmail}
@@ -276,12 +276,12 @@ export default function LoginPage() {
                       <p className="text-xs text-slate-500 mt-1.5">{t('login.weWillSendCode')}</p>
                     </div>
                     {forgotPasswordError && (
-                      <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm flex items-center gap-2">
+                      <div className="rounded-lg bg-red-50 border border-red-200/80 text-red-800 px-3 py-2 text-xs sm:text-sm flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5 shrink-0" />
                         {forgotPasswordError}
                       </div>
                     )}
-                    <div className="flex gap-3 pt-1">
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -289,7 +289,7 @@ export default function LoginPage() {
                           setForgotPasswordEmail('')
                           setForgotPasswordError('')
                         }}
-                        className="btn-secondary flex-1 rounded-xl py-3"
+                        className="btn-secondary flex-1 rounded-lg py-2.5 text-sm"
                       >
                         {t('common.cancel')}
                       </button>
@@ -303,8 +303,8 @@ export default function LoginPage() {
                     </div>
                   </form>
                 ) : (
-                  <form onSubmit={handleConfirmPassword} className="space-y-5">
-                    <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-4 py-3 text-sm flex items-center gap-2">
+                  <form onSubmit={handleConfirmPassword} className="space-y-3">
+                    <div className="rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-3 py-2 text-xs sm:text-sm flex items-center gap-2">
                       <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
                       {t('login.verificationCodeSent', { email: forgotPasswordEmail })}
                     </div>
@@ -322,7 +322,7 @@ export default function LoginPage() {
                     <div>
                       <AuthFieldLabel>{t('login.newPassword')}</AuthFieldLabel>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                         <input
                           type="password"
                           value={newPassword}
@@ -337,7 +337,7 @@ export default function LoginPage() {
                     <div>
                       <AuthFieldLabel>{t('login.confirmNewPassword')}</AuthFieldLabel>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                         <input
                           type="password"
                           value={confirmNewPassword}
@@ -350,18 +350,18 @@ export default function LoginPage() {
                       </div>
                     </div>
                     {confirmPasswordError && (
-                      <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm flex items-center gap-2">
+                      <div className="rounded-lg bg-red-50 border border-red-200/80 text-red-800 px-3 py-2 text-xs sm:text-sm flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5 shrink-0" />
                         {confirmPasswordError}
                       </div>
                     )}
                     {confirmPasswordSuccess && (
-                      <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-4 py-3 text-sm flex items-center gap-2">
+                      <div className="rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-900 px-3 py-2 text-xs sm:text-sm flex items-center gap-2">
                         <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
                         {t('login.passwordResetSuccess')}
                       </div>
                     )}
-                    <div className="flex gap-3 pt-1">
+                    <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -373,7 +373,7 @@ export default function LoginPage() {
                           setForgotPasswordSuccess(false)
                           setConfirmPasswordError('')
                         }}
-                        className="btn-secondary flex-1 rounded-xl py-3"
+                        className="btn-secondary flex-1 rounded-lg py-2.5 text-sm"
                       >
                         {t('common.cancel')}
                       </button>

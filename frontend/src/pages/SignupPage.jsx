@@ -94,7 +94,7 @@ export default function SignupPage() {
   }
 
   const primaryBtn =
-    'w-full btn-primary text-base py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20'
+    'w-full btn-primary text-sm py-2.5 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-emerald-600/15'
 
   if (success) {
     return (
@@ -105,7 +105,7 @@ export default function SignupPage() {
           description={t('seo.signup.description')}
         />
         <AuthPageShell>
-          <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+          <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-center lg:justify-center gap-5 lg:gap-8">
             <AuthMarketingAside />
             <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
               <AuthBrandHeader
@@ -115,21 +115,21 @@ export default function SignupPage() {
               />
               <AuthFormCard className="w-full">
                 <AuthSectionTitle icon={CheckCircle2}>{t('signup.verificationCode')}</AuthSectionTitle>
-                <form onSubmit={handleVerify} className="space-y-5">
+                <form onSubmit={handleVerify} className="space-y-3">
                   <div>
                     <AuthFieldLabel>{t('signup.verificationCode')}</AuthFieldLabel>
                     <input
                       type="text"
                       value={verificationCode}
                       onChange={(e) => setVerificationCode(e.target.value)}
-                      className={authInputClassName('pl-4 tracking-widest text-center text-lg font-mono')}
+                      className={authInputClassName('pl-4 tracking-widest text-center text-base font-mono')}
                       placeholder={t('signup.enter6DigitCode')}
                       required
                       autoComplete="one-time-code"
                     />
                   </div>
                   {error && (
-                    <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm">
+                    <div className="rounded-lg bg-red-50 border border-red-200/80 text-red-800 px-3 py-2 text-xs sm:text-sm">
                       {error}
                     </div>
                   )}
@@ -163,7 +163,7 @@ export default function SignupPage() {
         description={t('seo.signup.description')}
       />
       <AuthPageShell>
-        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-10 lg:gap-14">
+        <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-center lg:justify-center gap-5 lg:gap-8">
           <AuthMarketingAside />
           <div className="flex-1 flex flex-col items-center w-full max-w-md mx-auto lg:max-w-[440px]">
             <AuthBrandHeader subtitle={t('signup.subtitle')} />
@@ -171,7 +171,7 @@ export default function SignupPage() {
               <AuthSectionTitle icon={UserPlus}>{t('signup.createAccount')}</AuthSectionTitle>
 
               {hostedUiAvailable && (
-                <div className="mb-6 space-y-3">
+                <div className="mb-4 space-y-2">
                   <AuthGoogleButton loading={googleLoading} onClick={handleGoogleSignUp}>
                     {googleLoading ? t('signup.googleRedirecting') : t('signup.continueWithGoogle')}
                   </AuthGoogleButton>
@@ -202,11 +202,11 @@ export default function SignupPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
                   <AuthFieldLabel>{t('signup.emailAddress')}</AuthFieldLabel>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="email"
                       value={email}
@@ -221,7 +221,7 @@ export default function SignupPage() {
                 <div>
                   <AuthFieldLabel>{t('signup.password')}</AuthFieldLabel>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="password"
                       value={password}
@@ -237,7 +237,7 @@ export default function SignupPage() {
                 <div>
                   <AuthFieldLabel>{t('signup.confirmPassword')}</AuthFieldLabel>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="password"
                       value={confirmPassword}
@@ -250,7 +250,7 @@ export default function SignupPage() {
                     />
                   </div>
                 </div>
-                <label className="flex items-start gap-3 cursor-pointer group rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50/80 p-3.5 transition-colors">
+                <label className="flex items-start gap-2 cursor-pointer group rounded-lg border border-slate-100 bg-slate-50/50 hover:bg-slate-50/80 p-2.5 transition-colors">
                   <input
                     type="checkbox"
                     className="mt-0.5 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500"
@@ -282,7 +282,7 @@ export default function SignupPage() {
                   </span>
                 </label>
                 {error && (
-                  <div className="rounded-xl bg-red-50 border border-red-200/80 text-red-800 px-4 py-3 text-sm leading-relaxed">
+                  <div className="rounded-lg bg-red-50 border border-red-200/80 text-red-800 px-3 py-2 text-xs sm:text-sm leading-relaxed">
                     {error}
                   </div>
                 )}
@@ -301,7 +301,7 @@ export default function SignupPage() {
                 </button>
               </form>
 
-              <p className="mt-8 text-center text-sm text-slate-600">
+              <p className="mt-4 text-center text-xs sm:text-sm text-slate-600">
                 {t('signup.alreadyHaveAccount')}{' '}
                 <Link to="/login" className="text-emerald-600 hover:text-emerald-800 font-semibold">
                   {t('signup.signIn')}
