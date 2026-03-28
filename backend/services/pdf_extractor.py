@@ -4,23 +4,30 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Max pages for full extraction (text + tables) — fewer = faster
-MAX_FULL_PAGES = 8
-# Max pages for text-only extraction (skip expensive table parsing)
-MAX_TEXT_ONLY_PAGES = 18
-# Max total characters to extract (less = faster Gemini)
-MAX_CHARS = 22_000
+# 0 = no limit (extract entire document). Override via env for safety on huge files.
+def _env_int(name: str, default: int) -> int:
+    try:
+        v = os.getenv(name)
+        if v is None or v.strip() == '':
+            return default
+        return int(v.strip())
+    except (TypeError, ValueError):
+        return default
 
 
 class PDFExtractor:
     def extract_text(self, filepath):
-        """Extract text from PDF file using pdfplumber.
+        """Extract text (and tables) from the full PDF unless env limits apply.
 
-        Optimised for large reports:
-        - First 20 pages: full text + table extraction
-        - Pages 21-40: text only (tables are expensive)
-        - Pages 41+: skipped (prompt only uses a subset anyway)
+        Env:
+        - PDF_MAX_PAGES: max pages to read (0 = all pages).
+        - PDF_MAX_CHARS: stop after this many chars (0 = unlimited).
+        - PDF_FULL_TABLE_PAGES: pages for which table extraction runs (0 = all pages).
         """
+        max_pages = _env_int('PDF_MAX_PAGES', 0)
+        max_chars = _env_int('PDF_MAX_CHARS', 0)
+        full_table_pages = _env_int('PDF_FULL_TABLE_PAGES', 0)
+
         try:
             if not os.path.exists(filepath):
                 logger.error(f"File not found: {filepath}")
@@ -31,22 +38,23 @@ class PDFExtractor:
 
             with pdfplumber.open(filepath) as pdf:
                 page_count = len(pdf.pages)
-                pages_to_process = min(page_count, MAX_TEXT_ONLY_PAGES)
+                limit_pages = page_count if max_pages <= 0 else min(page_count, max_pages)
                 logger.info(
-                    f"PDF has {page_count} pages – will process {pages_to_process} "
-                    f"(full extraction on first {min(page_count, MAX_FULL_PAGES)})"
+                    "PDF has %s pages — extracting %s (tables on %s)",
+                    page_count,
+                    limit_pages,
+                    "all" if full_table_pages <= 0 else f"first {full_table_pages}",
                 )
 
                 for i, page in enumerate(pdf.pages):
-                    if i >= MAX_TEXT_ONLY_PAGES:
+                    if i >= limit_pages:
                         break
 
-                    # Extract regular text
                     page_text = page.extract_text() or ""
 
-                    # Extract tables only for the first N pages (expensive operation)
                     table_text = ""
-                    if i < MAX_FULL_PAGES:
+                    use_tables = full_table_pages <= 0 or i < full_table_pages
+                    if use_tables:
                         try:
                             tables = page.extract_tables()
                             if tables:
@@ -62,17 +70,17 @@ class PDFExtractor:
                         except Exception as te:
                             logger.warning(f"Table extraction failed on page {i+1}: {te}")
 
-                    # Combine text and tables
                     combined = page_text
                     if table_text:
                         combined += f"\n\n[TABLE DATA FROM PAGE {i + 1}]\n{table_text}"
 
                     text += combined + "\n\n"
 
-                    # Early exit if we already have enough text
-                    if len(text) >= MAX_CHARS:
+                    if max_chars > 0 and len(text) >= max_chars:
                         logger.info(
-                            f"Reached {MAX_CHARS} chars at page {i+1}, stopping extraction"
+                            "Reached PDF_MAX_CHARS=%s at page %s — stopping extraction",
+                            max_chars,
+                            i + 1,
                         )
                         break
 
@@ -81,7 +89,7 @@ class PDFExtractor:
                 logger.warning("No text extracted from PDF")
                 return None, page_count
 
-            logger.info(f"Extracted {len(result)} characters from {page_count} pages")
+            logger.info("Extracted %s characters from PDF (%s pages)", len(result), page_count)
             return result, page_count
 
         except Exception as e:

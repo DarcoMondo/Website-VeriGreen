@@ -1,5 +1,6 @@
 import os
 import time
+import math
 import google.generativeai as genai
 import requests
 import json
@@ -14,8 +15,12 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Maximum characters of PDF text to include in the AI prompt (less = faster)
-MAX_PDF_TEXT_FOR_PROMPT = 14_000
+# Single-request cap: above this we chunk the document and merge (full-PDF coverage).
+def _full_audit_char_limit() -> int:
+    try:
+        return int(os.getenv('GEMINI_FULL_AUDIT_MAX_CHARS', '900000'))
+    except (TypeError, ValueError):
+        return 900_000
 
 # Preferred model order – flash/lite variants are faster and cheaper
 # gemini-2.5-flash-lite deprecato (404)
@@ -136,6 +141,240 @@ class AuditorService:
                 continue
         return False
 
+    def _split_pdf_text_for_audit(self, pdf_text: str) -> List[str]:
+        """Return one segment if under context cap; otherwise overlapping chunks (full document)."""
+        soft = _full_audit_char_limit()
+        n = len(pdf_text)
+        if n <= soft:
+            return [pdf_text]
+        target = int(os.getenv('AUDIT_CHUNK_TARGET_CHARS', '115000') or '115000')
+        overlap = int(os.getenv('AUDIT_CHUNK_OVERLAP', '2500') or '2500')
+        max_chunks = int(os.getenv('AUDIT_MAX_CHUNKS', '24') or '24')
+        target = max(50_000, min(target, max(soft // 2, 60_000)))
+        est = max(1, math.ceil(n / max(target - overlap, 8000)))
+        if est > max_chunks:
+            target = max(55_000, (n // max_chunks) + overlap + 500)
+        chunks: List[str] = []
+        start = 0
+        while start < n and len(chunks) < max_chunks:
+            end = min(n, start + target)
+            chunks.append(pdf_text[start:end])
+            if end >= n:
+                break
+            start = max(0, end - overlap)
+        return chunks if chunks else [pdf_text[:soft]]
+
+    def _parse_model_json(self, response_text: str) -> Dict[str, Any]:
+        if "```json" in response_text:
+            response_text = response_text.split("```json")[1].split("```")[0]
+        elif "```" in response_text:
+            parts = response_text.split("```")
+            if len(parts) >= 3:
+                response_text = parts[1]
+            elif len(parts) == 2:
+                response_text = parts[1]
+        response_text = response_text.strip()
+        if '{' in response_text and '}' in response_text:
+            start_idx = response_text.find('{')
+            end_idx = response_text.rfind('}') + 1
+            if end_idx > start_idx:
+                response_text = response_text[start_idx:end_idx]
+        try:
+            return json.loads(response_text)
+        except json.JSONDecodeError:
+            import json_repair
+            return json_repair.loads(response_text)
+
+    def _generate_json_prompt(self, prompt: str, max_out: int = 4096) -> Dict[str, Any]:
+        if not self.model:
+            return {}
+        gen_kwargs: Dict[str, Any] = {}
+        try:
+            gen_kwargs['generation_config'] = {'temperature': 0.12, 'max_output_tokens': max_out}
+        except Exception:
+            pass
+        last_err = None
+        response = None
+        for attempt in range(1, 5):
+            try:
+                response = self.model.generate_content(prompt, **gen_kwargs)
+                last_err = None
+                break
+            except Exception as e:
+                last_err = e
+                msg = str(e).lower()
+                if ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg):
+                    time.sleep(0.5 * (2 ** (attempt - 1)))
+                    self._rotate_model()
+                elif ('404' in msg) or ('not found' in msg):
+                    self._blocked_models.add(self._model_name_used)
+                    if not self._rotate_model():
+                        break
+                else:
+                    raise
+        if last_err or not response:
+            raise last_err or RuntimeError('empty model response')
+        response_text = ''
+        if hasattr(response, 'text'):
+            response_text = response.text.strip()
+        elif hasattr(response, 'candidates') and response.candidates:
+            candidate = response.candidates[0]
+            if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
+                response_text = ''.join(
+                    part.text for part in candidate.content.parts if hasattr(part, 'text')
+                ).strip()
+        if not response_text:
+            raise ValueError('empty text from model')
+        return self._parse_model_json(response_text)
+
+    def _analyze_chunk_findings(
+        self,
+        chunk_text: str,
+        chunk_idx: int,
+        total_chunks: int,
+        company_name: str,
+        industry: str,
+        language: str,
+    ) -> Dict[str, Any]:
+        is_it = (language or 'en').lower().startswith('it')
+        hdr = (
+            f'Sei un revisore CSRD/Green Claims. Sei al frammento {chunk_idx + 1}/{total_chunks} '
+            f'del report di sostenibilità di {company_name} ({industry}).'
+            if is_it else
+            f'You are a CSRD/Green Claims reviewer. This is excerpt {chunk_idx + 1}/{total_chunks} '
+            f'of the sustainability report for {company_name} ({industry}).'
+        )
+        tail = (
+            'Restituisci SOLO JSON valido (niente markdown) con questo schema:\n'
+            '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
+            '"remediationDrafts":[{"issue":"...","currentText":"citazione dal testo","rationale":"..."}], '
+            '"esrsSignals":["..."]}\n'
+            'Inserisci solo evidenze presenti in QUESTO frammento.'
+            if is_it else
+            'Return ONLY valid JSON (no markdown):\n'
+            '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
+            '"remediationDrafts":[{"issue":"...","currentText":"quote from excerpt","rationale":"..."}], '
+            '"esrsSignals":["..."]}\n'
+            'Only include evidence from THIS excerpt.'
+        )
+        prompt = f"""{hdr}
+
+=== TESTO FRAMMENTO ===
+{chunk_text}
+=== FINE ===
+
+{tail}"""
+        return self._generate_json_prompt(prompt, max_out=3072)
+
+    def _merge_chunk_findings(
+        self,
+        partials: List[Dict[str, Any]],
+        company_name: str,
+        industry: str,
+        turnover: float,
+        external_data: Dict[str, Any],
+        language: str,
+        pdf_text: str,
+    ) -> Dict[str, Any]:
+        is_it = (language or 'en').lower().startswith('it')
+        compact: List[Dict[str, Any]] = []
+        for i, p in enumerate(partials):
+            if not isinstance(p, dict):
+                continue
+            compact.append({
+                'i': i,
+                'regulatoryNotes': (p.get('regulatoryNotes') or [])[:30],
+                'greenwashingEvidence': (p.get('greenwashingEvidence') or [])[:20],
+                'remediationDrafts': (p.get('remediationDrafts') or [])[:15],
+                'esrsSignals': (p.get('esrsSignals') or [])[:25],
+            })
+        blob = json.dumps(compact, ensure_ascii=False)
+        max_blob = 700_000
+        if len(blob) > max_blob:
+            blob = blob[:max_blob] + '…'
+        head = pdf_text[:22_000]
+        tail_ex = pdf_text[-22_000:] if len(pdf_text) > 44_000 else ''
+
+        news_summary = ""
+        if external_data.get('news_articles'):
+            news_header = "Notizie recenti:" if is_it else "Recent News:"
+            news_summary = f"\n\n{news_header}\n"
+            for article in external_data['news_articles'][:3]:
+                news_summary += f"- {article.get('title', 'N/A')}: {article.get('description', 'N/A')[:120]}\n"
+
+        wiki_section = ""
+        wiki_text = external_data.get('wikipedia', {}).get('summary', '')
+        if wiki_text:
+            wiki_section = f"\n\nWIKI:\n{wiki_text[:350]}"
+
+        reference_pack = (
+            "OFFICIAL REFERENCES (use these for citations when relevant):\n"
+            "- CSRD (Directive (EU) 2022/2464): https://eur-lex.europa.eu/eli/dir/2022/2464/oj\n"
+            "- ESRS (EFRAG standards portal): https://www.efrag.org/en/projects/esrs\n"
+            "- Green Claims Initiative (EU): https://environment.ec.europa.eu/topics/circular-economy/green-claims_en\n"
+        )
+
+        lang_instruction = (
+            "CRITICAL — OUTPUT LANGUAGE ITALIAN: Every human-readable string in the JSON MUST be in Italian."
+            if is_it else
+            "CRITICAL — OUTPUT LANGUAGE ENGLISH: All narrative fields in English."
+        )
+
+        merge_intro = (
+            'Hai ricevuto estratti strutturati da TUTTI i frammenti del PDF (analisi completa). '
+            'Consolidali in UN solo JSON finale coerente, senza duplicati ovvi, prioritizzando i rischi maggiori.'
+            if is_it else
+            'You received structured excerpts from ALL parts of the PDF (full-document pass). '
+            'Merge into ONE coherent final JSON, deduplicate obvious repeats, prioritize highest risks.'
+        )
+
+        prompt = f"""{merge_intro}
+
+Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
+
+{lang_instruction}
+
+=== INIZIO DOCUMENTO (estratti) ===
+{head}
+=== FINE DOCUMENTO (estratti) ===
+{tail_ex}
+
+=== DATI AGGREGATI DA TUTTI I FRAMMENTI (JSON) ===
+{blob}
+=== FINE DATI ===
+{wiki_section}
+{news_summary}
+
+{reference_pack}
+
+Produce the SAME top-level JSON schema as a full audit:
+{{
+  "regulatoryExposureIndicator": {{"confidenceIndicator": 0.6, "level": "medium", "summary": "...", "reasons": []}},
+  "scoreDrivers": [{{"title":"...", "weight": 0.2, "severity":"high", "evidence":"...", "esrsStandard":"ESRS 2"}}],
+  "greenwashing": {{"greenwashingRiskSignalsDetected": true, "vagueTerms": [], "claims": [{{"claim": "...", "issue": "...", "severity": "medium"}}]}},
+  "csrdGaps": {{"esrs1": {{"compliant": false, "issues": []}}, "esrs2": {{"compliant": true, "issues": []}}}},
+  "remediationPlan": [
+    {{"issue": "...", "rationale": "...", "currentText": "...", "suggestedText": "...", "priority": "high", "esrsStandard": "ESRS 2", "impact":"high", "effort":"M", "owner":"Legal", "dueDays":30, "citations":[{{"title":"CSRD (EU) 2022/2464","url":"https://eur-lex.europa.eu/eli/dir/2022/2464/oj"}}]}}
+  ],
+  "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
+}}
+
+Return ONLY valid JSON. remediationPlan: 5-10 items merging chunk drafts; greenwashing.claims: strongest distinct claims."""
+
+        result = self._generate_json_prompt(prompt, max_out=8192)
+        result['evidenceLocker'] = {
+            "newsArticles": external_data.get('news_articles', []),
+            "wikipedia": external_data.get('wikipedia', {}),
+            "carbonBenchmark": external_data.get('carbon_benchmark', {}),
+        }
+        result = self._ensure_minimal_insights(result, language)
+        result['csrdGaps'] = self._normalize_csrd_gaps(
+            result.get('csrdGaps', {}),
+            result.get('regulatoryExposureIndicator', {}).get('summary', ''),
+            language,
+        )
+        return result
+
     # ------------------------------------------------------------------
     # External data helpers
     # ------------------------------------------------------------------
@@ -239,7 +478,13 @@ class AuditorService:
             wiki_section = f"\n\nWIKI:\n{wiki_text[:350]}"
 
         if pdf_text:
-            pdf_section = pdf_text[:MAX_PDF_TEXT_FOR_PROMPT]
+            cap = _full_audit_char_limit()
+            pdf_section = pdf_text if len(pdf_text) <= cap else pdf_text[:cap]
+            if len(pdf_text) > cap:
+                logger.warning(
+                    "PDF text longer than GEMINI_FULL_AUDIT_MAX_CHARS=%s — prompt truncated in single-pass call",
+                    cap,
+                )
         else:
             pdf_section = "Nessun testo estratto" if is_it else "No text extracted"
 
@@ -299,7 +544,7 @@ Return ONLY valid JSON:
             try:
                 gen_kwargs['generation_config'] = {
                     'temperature': 0.15,
-                    'max_output_tokens': 4096,
+                    'max_output_tokens': 8192,
                 }
             except Exception:
                 pass
@@ -664,21 +909,63 @@ Return ONLY valid JSON:
             except Exception as e:
                 logger.warning(f"Error fetching external data: {e}")
 
-            # Run AI analysis
+            # Run AI analysis (full PDF: single prompt under cap, else chunk + merge)
+            pdf_meta = {
+                "extractedCharacters": len(pdf_text),
+                "mode": "single",
+                "chunksUsed": 1,
+            }
             if not self.model:
                 logger.error("Model not initialised – returning fallback")
                 analysis_result = self._get_fallback_analysis(company_name, turnover, language)
             else:
-                logger.info(f"Running AI analysis with {self._model_name_used}…")
+                chunks = self._split_pdf_text_for_audit(pdf_text)
+                pdf_meta["chunksUsed"] = len(chunks)
+                pdf_meta["mode"] = "single" if len(chunks) == 1 else "chunked"
+                logger.info(
+                    "Running AI analysis with %s (%s, %s chunks, %s chars)…",
+                    self._model_name_used,
+                    pdf_meta["mode"],
+                    len(chunks),
+                    pdf_meta["extractedCharacters"],
+                )
                 try:
-                    analysis_result = self.analyze_with_gemini(
-                        company_name=company_name,
-                        industry=industry,
-                        turnover=turnover,
-                        pdf_text=pdf_text,
-                        external_data=external_data,
-                        language=language,
-                    )
+                    if len(chunks) == 1:
+                        analysis_result = self.analyze_with_gemini(
+                            company_name=company_name,
+                            industry=industry,
+                            turnover=turnover,
+                            pdf_text=pdf_text,
+                            external_data=external_data,
+                            language=language,
+                        )
+                    else:
+                        partials: List[Dict[str, Any]] = []
+                        for i, ch in enumerate(chunks):
+                            try:
+                                partials.append(
+                                    self._analyze_chunk_findings(
+                                        ch, i, len(chunks), company_name, industry, language
+                                    )
+                                )
+                            except Exception as ce:
+                                logger.warning("Chunk %s/%s failed: %s", i + 1, len(chunks), ce)
+                                partials.append({
+                                    "chunkError": str(ce)[:500],
+                                    "regulatoryNotes": [],
+                                    "greenwashingEvidence": [],
+                                    "remediationDrafts": [],
+                                    "esrsSignals": [],
+                                })
+                        analysis_result = self._merge_chunk_findings(
+                            partials,
+                            company_name,
+                            industry,
+                            turnover,
+                            external_data,
+                            language,
+                            pdf_text,
+                        )
                 except Exception as e:
                     logger.error(f"Error in AI analysis: {e}", exc_info=True)
                     analysis_result = self._get_fallback_analysis(company_name, turnover, language)
@@ -692,6 +979,7 @@ Return ONLY valid JSON:
                 **analysis_result,
             }
             audit_result["outputLanguage"] = "it" if it else "en"
+            audit_result["pdfAnalysisMeta"] = pdf_meta
 
             # Ensure all required top-level keys exist
             defaults = {

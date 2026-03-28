@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X, Globe, Loader2 } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
+import { useToast } from '../components/Toast'
 import api from '../utils/axiosConfig'
 
 const INDUSTRY_KEYS = [
@@ -37,7 +38,8 @@ const INDUSTRY_API_VALUES = {
 export default function UploadPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const { setCompanyInfo, setAuditData } = useAuditContext()
+  const { setCompanyInfo } = useAuditContext()
+  const toast = useToast()
   const [companyName, setCompanyName] = useState('')
   const [industry, setIndustry] = useState('')
   const [turnover, setTurnover] = useState('')
@@ -153,21 +155,11 @@ export default function UploadPage() {
 
       const res = await api.post('/api/upload', formData)
 
-      if (res.status === 202 && res.data?.auditId) {
-        navigate(`/processing/${res.data.auditId}`)
+      if (res.data?.auditId) {
+        toast.success(t('upload.queuedToast'))
+        navigate(`/history?highlight=${res.data.auditId}`)
         return
       }
-
-      const d = res.data
-      if (d && !d.regulatoryExposureIndicator) {
-        d.regulatoryExposureIndicator = {
-          confidenceIndicator: 0.5,
-          level: 'medium',
-          summary: 'Response validation - using defaults',
-        }
-      }
-      setAuditData(d)
-      navigate('/dashboard')
     } catch (err) {
       const data = err.response?.data
       if (err.response?.status === 402 && data?.code === 'LIMIT_EXCEEDED') {
@@ -473,11 +465,10 @@ export default function UploadPage() {
                       pending: 'border-l-violet-400',
                     }
                     const st = audit.status || 'completed'
-                    const dest = (st === 'pending' || st === 'processing') ? `/processing/${audit.id}` : '/history'
                     return (
                       <Link
                         key={audit.id}
-                        to={dest}
+                        to={st === 'pending' || st === 'processing' ? `/history?highlight=${audit.id}` : '/history'}
                         className={`block p-3 rounded-lg border border-slate-100 border-l-[3px] ${riskColors[audit.riskLevel] || riskColors.pending} hover:bg-slate-50 transition-colors group`}
                       >
                         <div className="flex items-center justify-between gap-2">

@@ -1,5 +1,6 @@
 import logging
 import os
+import threading
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -252,32 +253,30 @@ def upload_file():
 
         from worker_tasks import run_audit_pipeline
 
+        def _run_audit_background(aid: int):
+            with app.app_context():
+                try:
+                    run_audit_pipeline(aid)
+                except Exception as bg_err:
+                    logger.exception("Background audit %s failed: %s", aid, bg_err)
+
         if enqueue_audit_job(audit.id):
-            return jsonify({
-                'auditId': audit.id,
-                'auditUuid': audit.uuid,
-                'status': 'pending',
-                'async': True,
-                'message': 'Audit queued. Poll GET /api/audits/<id> until status is completed.',
-            }), 202
+            pass
+        else:
+            threading.Thread(
+                target=_run_audit_background,
+                args=(audit.id,),
+                daemon=True,
+                name=f"audit-{audit.id}",
+            ).start()
 
-        run_audit_pipeline(audit.id)
-        db.session.expire_all()
-        audit = db.session.get(Audit, audit.id)
-        if audit.status == 'failed':
-            return jsonify({
-                'error': audit.processing_error or 'Audit failed',
-                'auditId': audit.id,
-                'auditUuid': audit.uuid,
-                'status': 'failed',
-            }), 500
-
-        audit_result = audit.results if isinstance(audit.results, dict) else {}
-        audit_result = {**audit_result}
-        audit_result['auditId'] = audit.id
-        audit_result['auditUuid'] = audit.uuid
-        audit_result['status'] = 'completed'
-        return jsonify(audit_result), 200
+        return jsonify({
+            'auditId': audit.id,
+            'auditUuid': audit.uuid,
+            'status': 'pending',
+            'async': True,
+            'message': 'Audit is processing in the background. Check history for status.',
+        }), 202
 
     except Exception as e:
         db.session.rollback()

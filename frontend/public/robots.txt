@@ -4,7 +4,6 @@ Allow: /
 # App areas require login — avoid duplicate/thin URLs in the index
 Disallow: /upload
 Disallow: /scanning
-Disallow: /processing
 Disallow: /dashboard
 Disallow: /remediation
 Disallow: /history

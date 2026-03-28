@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   History, Shield, AlertTriangle, CheckCircle, Clock,
@@ -69,6 +69,7 @@ function CustomTooltip({ active, payload, t, locale }) {
 export default function AuditHistoryPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { setAuditData } = useAuditContext()
   const toast = useToast()
   const [audits, setAudits] = useState([])
@@ -81,12 +82,10 @@ export default function AuditHistoryPage() {
   const [openingId, setOpeningId] = useState(null)
   const [page, setPage] = useState(1)
 
-  useEffect(() => {
-    fetchData()
-  }, [])
+  const highlightId = searchParams.get('highlight')
 
-  const fetchData = async () => {
-    setLoading(true)
+  const fetchData = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true)
     try {
       const [auditsRes, statsRes] = await Promise.all([
         api.get('/api/audits'),
@@ -94,18 +93,60 @@ export default function AuditHistoryPage() {
       ])
       setAudits(auditsRes.data.audits || [])
       setStats(statsRes.data)
+      setError('')
     } catch (err) {
-      setError(t('history.loadFailed'))
+      if (!quiet) setError(t('history.loadFailed'))
       console.error(err)
     } finally {
-      setLoading(false)
+      if (!quiet) setLoading(false)
     }
-  }
+  }, [t])
+
+  useEffect(() => {
+    fetchData(false)
+  }, [fetchData])
+
+  const hasLiveAudits = useMemo(
+    () => audits.some((a) => a.status === 'pending' || a.status === 'processing'),
+    [audits],
+  )
+
+  useEffect(() => {
+    if (!hasLiveAudits) return undefined
+    const id = setInterval(() => fetchData(true), 3500)
+    return () => clearInterval(id)
+  }, [hasLiveAudits, fetchData])
+
+  useEffect(() => {
+    if (!highlightId || loading) return undefined
+    const exists = audits.some((a) => String(a.id) === String(highlightId))
+    if (!exists) return undefined
+    const t0 = requestAnimationFrame(() => {
+      document.getElementById(`audit-row-${highlightId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    })
+    const t1 = setTimeout(() => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('highlight')
+          return next
+        },
+        { replace: true },
+      )
+    }, 5000)
+    return () => {
+      cancelAnimationFrame(t0)
+      clearTimeout(t1)
+    }
+  }, [highlightId, audits, loading, setSearchParams])
 
   const handleOpenAudit = async (auditId) => {
     const row = audits.find((a) => a.id === auditId)
     if (row?.status === 'pending' || row?.status === 'processing') {
-      navigate(`/processing/${auditId}`)
+      toast.info(t('history.stillProcessing'))
       return
     }
     setOpeningId(auditId)
@@ -118,7 +159,7 @@ export default function AuditHistoryPage() {
         return
       }
       if (audit.status === 'pending' || audit.status === 'processing') {
-        navigate(`/processing/${auditId}`)
+        toast.info(t('history.stillProcessing'))
         setOpeningId(null)
         return
       }
@@ -196,6 +237,13 @@ export default function AuditHistoryPage() {
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm">
             {error}
+          </div>
+        )}
+
+        {hasLiveAudits && (
+          <div className="mb-6 flex items-center gap-3 text-sm text-violet-900 bg-violet-50 border border-violet-200 rounded-xl px-4 py-3">
+            <Loader2 className="w-4 h-4 text-violet-600 animate-spin shrink-0" />
+            <span>{t('history.liveUpdates')}</span>
           </div>
         )}
 
@@ -299,10 +347,14 @@ export default function AuditHistoryPage() {
                   const riskColors = RISK_COLORS[audit.riskLevel] || RISK_COLORS.medium
                   const date = new Date(audit.createdAt)
                   const isLive = st === 'pending' || st === 'processing'
+                  const isHighlighted = highlightId && String(audit.id) === String(highlightId)
                   return (
                     <div
                       key={audit.id}
-                      className="p-4 hover:bg-slate-50/80 transition-colors group stagger-item"
+                      id={`audit-row-${audit.id}`}
+                      className={`p-4 hover:bg-slate-50/80 transition-colors group stagger-item rounded-xl ${
+                        isHighlighted ? 'ring-2 ring-violet-400 ring-offset-2 bg-violet-50/40' : ''
+                      }`}
                       style={{ animationDelay: `${index * 50}ms` }}
                     >
                       <div className="flex items-center gap-3 sm:gap-4">
@@ -362,7 +414,7 @@ export default function AuditHistoryPage() {
                               {openingId === audit.id
                                 ? t('history.loading')
                                 : isLive
-                                  ? t('history.resume')
+                                  ? t('history.statusHint')
                                   : st === 'failed'
                                     ? t('history.errorDetails')
                                     : t('history.view')}

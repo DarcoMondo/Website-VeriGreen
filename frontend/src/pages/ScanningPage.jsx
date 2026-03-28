@@ -80,12 +80,12 @@ export default function ScanningPage() {
         const response = await apiPromise
 
         if (cancelled) return
-        if (response.status === 202 && response.data?.auditId) {
+        if (response.data?.auditId) {
           setStatusMessage(t('scanning.complete'))
           setIsComplete(true)
           await new Promise(r => setTimeout(r, 400))
           if (cancelled) return
-          navigate(`/processing/${response.data.auditId}`, { replace: true })
+          navigate(`/history?highlight=${response.data.auditId}`, { replace: true })
           return
         }
         if (response.data) {
