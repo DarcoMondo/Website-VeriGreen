@@ -84,6 +84,7 @@ services:
         - VITE_COGNITO_CLIENT_ID=${VITE_COGNITO_CLIENT_ID}
         - VITE_COGNITO_REGION=${VITE_COGNITO_REGION:-eu-west-1}
         - VITE_COGNITO_DOMAIN=${VITE_COGNITO_DOMAIN}
+        # Must match Cognito Allowed callback URLs exactly (e.g. CloudFront root with slash: https://xxxx.cloudfront.net/)
         - VITE_COGNITO_REDIRECT_URI=${VITE_COGNITO_REDIRECT_URI}
         - VITE_COGNITO_GOOGLE_PROVIDER=${VITE_COGNITO_GOOGLE_PROVIDER}
     container_name: verigreen-frontend

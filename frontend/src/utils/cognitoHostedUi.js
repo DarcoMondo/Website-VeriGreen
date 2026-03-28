@@ -16,18 +16,18 @@ async function sha256(plain) {
   return crypto.subtle.digest('SHA-256', data)
 }
 
-export async function codeChallengeS256(verifier) {
+async function codeChallengeS256(verifier) {
   const hash = await sha256(verifier)
   return base64UrlEncode(hash)
 }
 
-export function generateCodeVerifier() {
+function generateCodeVerifier() {
   const array = new Uint8Array(32)
   crypto.getRandomValues(array)
   return base64UrlEncode(array)
 }
 
-export function generateOAuthState() {
+function generateOAuthState() {
   const array = new Uint8Array(16)
   crypto.getRandomValues(array)
   return base64UrlEncode(array)
@@ -45,13 +45,13 @@ export function getHostedUiBaseUrl() {
 }
 
 /**
- * Must match an entry in Cognito → App client → Hosted UI → Allowed callback URLs
- * (exact string: scheme + host + port + path, no trailing slash).
+ * Must match Cognito → App client → Hosted UI → Allowed callback URLs **exactly**
+ * (including a trailing slash on the path if that is how it is registered, e.g. CloudFront root `https://xxx.cloudfront.net/`).
  */
 export function getOAuthRedirectUri() {
   const fromEnv = import.meta.env.VITE_COGNITO_REDIRECT_URI?.trim()
   if (fromEnv) {
-    return fromEnv.replace(/\/+$/, '')
+    return fromEnv
   }
   if (typeof window === 'undefined') {
     return ''

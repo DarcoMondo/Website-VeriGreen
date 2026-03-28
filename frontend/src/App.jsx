@@ -1,10 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import LandingPage from './pages/LandingPage'
 import UploadPage from './pages/UploadPage'
 import ScanningPage from './pages/ScanningPage'
 import DashboardPage from './pages/DashboardPage'
-import RemediationPage from './pages/RemediationPage'
 import AuditHistoryPage from './pages/AuditHistoryPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
@@ -19,6 +18,23 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
 import { ToastProvider } from './components/Toast'
+
+/**
+ * Cognito may register callback as site root (e.g. https://xxx.cloudfront.net/).
+ * OAuth then returns to /?code=…&state=… — forward to /auth/callback so token exchange runs in one place.
+ */
+function OAuthRootCatch() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (location.pathname !== '/') return
+    const q = new URLSearchParams(location.search)
+    if (q.get('code') && q.get('state')) {
+      navigate(`/auth/callback${location.search}`, { replace: true })
+    }
+  }, [location.pathname, location.search, navigate])
+  return null
+}
 
 function AppLayout() {
   const location = useLocation()
@@ -110,6 +126,7 @@ function App() {
       <ToastProvider>
         <AuditContext.Provider value={{ auditData, setAuditData, companyInfo, setCompanyInfo, uploadData, setUploadData }}>
           <Router>
+            <OAuthRootCatch />
             <AppLayout />
           </Router>
         </AuditContext.Provider>
