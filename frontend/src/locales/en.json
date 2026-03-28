@@ -31,7 +31,7 @@
     },
     "contact": {
       "title": "Contact VeriGreen | Plans & support",
-      "description": "Contact VeriGreen for demos, pricing, and support. Ask about CSRD compliance auditing, ESRS gap analysis, and enterprise plans."
+      "description": "Request a VeriGreen demo: CSRD pre-audit, Green Claims, and remediation. Contact us for Pro, Business, and Enterprise."
     },
     "about": {
       "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
@@ -135,8 +135,12 @@
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "contact": {
-      "badge": "Contact",
-      "title": "Send us your request"
+      "badge": "Get in touch",
+      "title": "Interested in VeriGreen for your team?",
+      "subtitle": "Share your details and we’ll reach out with a tailored walkthrough of CSRD, Green Claims, and remediation workflows — no obligation.",
+      "bullet1": "Live demo on your report (or a sample file)",
+      "bullet2": "Pro, Business, and Enterprise options for volume and support",
+      "bullet3": "We usually reply within 24–48 business hours"
     },
     "finalCta": {
       "badge": "Upload, scan, and fix — all in one platform",
@@ -343,10 +347,11 @@
     "messageRequired": "Message is required",
     "sendError": "Failed to send. Please try again later.",
     "title": "Contact VeriGreen",
-    "subtitle": "Tell us what you need. We'll get back to you soon.",
+    "subtitle": "Tell us about your use case — we’ll follow up with next steps and a demo if it’s a fit.",
     "name": "Name",
     "email": "Email",
-    "message": "message",
+    "message": "Message",
+    "messageLabel": "How can we help?",
     "sendMessage": "Send message",
     "sending": "Sending...",
     "success": "Message sent",
@@ -357,7 +362,7 @@
     "planOfInterest": "Plan of interest",
     "placeholderName": "Your name",
     "placeholderEmail": "you@example.com",
-    "placeholderMessage": "Describe your needs or upgrade request...",
+    "placeholderMessage": "E.g. team size, reports per year, CSRD timelines, interest in a demo or higher plan…",
     "backToHome": "Back to home",
     "responseTime": "Response time: usually within 24–48 hours."
   },
@@ -468,7 +473,7 @@
     "externalContextDesc": "Corporate claims cross-referenced with news, Wikipedia, and carbon benchmarks",
     "correctionList": "Correction List",
     "itemsToReview": "items to review",
-    "incriminatedText": "Text from PDF (verbatim)",
+    "incriminatedText": "Text from PDF",
     "remediationAsShouldBe": "Correction for compliance",
     "noRemediationItems": "No critical remediation items identified",
     "noRemediationDesc": "No critical areas requiring immediate review were identified in this preliminary assessment.",

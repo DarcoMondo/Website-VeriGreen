@@ -31,7 +31,7 @@
     },
     "contact": {
       "title": "Contatti VeriGreen | Piani e assistenza",
-      "description": "Contatta VeriGreen per demo, prezzi e supporto. Informazioni su audit CSRD, analisi gap ESRS e piani enterprise."
+      "description": "Richiedi una demo VeriGreen: pre-audit CSRD, Green Claims e remediation. Contatti per Pro, Business ed Enterprise."
     },
     "about": {
       "title": "Chi siamo | VeriGreen pre-audit CSRD e screening greenwashing",
@@ -135,8 +135,12 @@
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "contact": {
-      "badge": "Contatto",
-      "title": "Inviaci la tua richiesta"
+      "badge": "Richiedi informazioni",
+      "title": "Interessato a VeriGreen per il tuo team?",
+      "subtitle": "Lascia nome e email: ti contattiamo per una demo su CSRD, Green Claims e piano di remediation — senza impegno.",
+      "bullet1": "Demo su report reale o esempio guidato dal team",
+      "bullet2": "Piani Pro, Business ed Enterprise per volumi e supporto",
+      "bullet3": "Risposta di solito entro 24–48 ore lavorative"
     },
     "finalCta": {
       "badge": "Upload, scansione e correzione — tutto in una piattaforma",
@@ -343,10 +347,11 @@
     "messageRequired": "Il messaggio è obbligatorio",
     "sendError": "Invio fallito. Riprova più tardi.",
     "title": "Contatta VeriGreen",
-    "subtitle": "Scrivici cosa ti serve. Ti risponderemo presto.",
+    "subtitle": "Raccontaci il tuo contesto: ti rispondiamo con i prossimi passi e, se vuoi, una demo.",
     "name": "Nome",
     "email": "Email",
-    "message": "messaggio",
+    "message": "Messaggio",
+    "messageLabel": "Come possiamo aiutarti?",
     "sendMessage": "Invia messaggio",
     "sending": "Invio in corso...",
     "success": "Messaggio inviato",
@@ -357,7 +362,7 @@
     "planOfInterest": "Piano di interesse",
     "placeholderName": "Il tuo nome",
     "placeholderEmail": "tuo@esempio.com",
-    "placeholderMessage": "Descrivi le tue esigenze o la richiesta di upgrade...",
+    "placeholderMessage": "Es. dimensione team, numero di report all’anno, scadenze CSRD, interesse a demo o piano superiore…",
     "backToHome": "Torna alla home",
     "responseTime": "Tempi di risposta: di solito entro 24–48 ore."
   },
@@ -468,7 +473,7 @@
     "externalContextDesc": "Dichiarazioni aziendali confrontate con notizie, Wikipedia e benchmark carbon",
     "correctionList": "Elenco correzioni",
     "itemsToReview": "elementi da revisionare",
-    "incriminatedText": "Testo dal PDF (paro paro)",
+    "incriminatedText": "Testo dal PDF",
     "remediationAsShouldBe": "Correzione per compliance",
     "noRemediationItems": "Nessun elemento di rimedio critico identificato",
     "noRemediationDesc": "Nessuna area critica richiedente revisione immediata identificata in questa valutazione preliminare.",

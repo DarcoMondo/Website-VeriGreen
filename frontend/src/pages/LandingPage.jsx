@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import LandingContactForm from '../components/LandingContactForm'
+import ContactLeadIntro from '../components/ContactLeadIntro'
 import SeoHead from '../components/SeoHead'
 import LandingNav from '../components/LandingNav'
 
@@ -415,10 +416,10 @@ export default function LandingPage() {
             <img src={UNSPLASH.forest} alt="Forest" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-br from-slate-900/92 via-emerald-900/85 to-slate-900/92" />
           </div>
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-8 text-left">
-              <h3 className="text-xl font-bold text-white mb-2">{t('landing.contact.title')}</h3>
-              <LandingContactForm />
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6 sm:p-8 text-left">
+              <ContactLeadIntro />
+              <LandingContactForm showHeader={false} />
             </div>
           </div>
         </section>
