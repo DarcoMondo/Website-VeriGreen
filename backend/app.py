@@ -54,7 +54,7 @@ init_db(app)
 
 # Import models AFTER db init
 from sqlalchemy import text
-from models import Audit, User
+from models import Audit, User, UploadQuotaLog
 
 logger = logging.getLogger(__name__)
 
@@ -88,14 +88,25 @@ def get_or_create_user(user_sub):
     return user
 
 
-def count_audits_today(user_sub):
-    """Count audits created today (UTC) for this user."""
+def count_uploads_today(user_sub):
+    """Upload events today (UTC). Not reduced when user deletes an audit."""
     start_of_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     r = db.session.execute(
-        text("SELECT COUNT(*) FROM audits WHERE user_sub = :sub AND created_at >= :start"),
-        {"sub": user_sub, "start": start_of_day}
+        text(
+            "SELECT COUNT(*) FROM upload_quota_log WHERE user_sub = :sub AND created_at >= :start"
+        ),
+        {"sub": user_sub, "start": start_of_day},
     ).scalar()
-    return r or 0
+    return int(r or 0)
+
+
+def count_user_audits(user_sub):
+    """Current audits in history (deleting one frees a slot up to plan cap)."""
+    r = db.session.execute(
+        text("SELECT COUNT(*) FROM audits WHERE user_sub = :sub"),
+        {"sub": user_sub},
+    ).scalar()
+    return int(r or 0)
 
 
 # ============================================================
@@ -183,11 +194,15 @@ def user_limits():
         if not user_sub:
             return jsonify({"error": "User sub missing"}), 401
         user = get_or_create_user(user_sub)
-        used_today = count_audits_today(user_sub)
+        used_today = count_uploads_today(user_sub)
+        in_history = count_user_audits(user_sub)
+        cap = user.document_limit
         return jsonify({
-            'documentLimit': user.document_limit,
-            'scansLimit': user.scans_limit,
+            'documentLimit': cap,
+            'historyLimit': cap,
             'documentsUsedToday': used_today,
+            'documentsInHistory': in_history,
+            'scansLimit': user.scans_limit,
             'scansUsedToday': used_today,
             'planTier': infer_plan_tier(user.document_limit, user.scans_limit),
         }), 200
@@ -204,16 +219,29 @@ def user_limits():
 @require_auth
 def upload_file():
     try:
-        # Enforce daily limits (documents + scans per day)
         user = get_or_create_user(request.user['sub'])
-        used_today = count_audits_today(request.user['sub'])
-        if used_today >= user.document_limit or used_today >= user.scans_limit:
+        used_today = count_uploads_today(request.user['sub'])
+        in_history = count_user_audits(request.user['sub'])
+        cap = user.document_limit
+
+        if used_today >= cap:
             return jsonify({
-                "error": "You have reached your plan's daily limit. Contact us to upgrade.",
-                "code": "LIMIT_EXCEEDED",
-                "documentLimit": user.document_limit,
-                "scansLimit": user.scans_limit,
-                "usedToday": used_today,
+                "error": "You have reached your plan's daily upload limit (UTC). It resets at midnight UTC.",
+                "code": "DAILY_LIMIT_EXCEEDED",
+                "documentLimit": cap,
+                "historyLimit": cap,
+                "documentsUsedToday": used_today,
+                "documentsInHistory": in_history,
+            }), 402
+
+        if in_history >= cap:
+            return jsonify({
+                "error": "Your history is full for this plan. Delete an audit to free a slot, or upgrade.",
+                "code": "HISTORY_LIMIT_EXCEEDED",
+                "documentLimit": cap,
+                "historyLimit": cap,
+                "documentsUsedToday": used_today,
+                "documentsInHistory": in_history,
             }), 402
 
         if 'file' not in request.files:
@@ -265,6 +293,10 @@ def upload_file():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], artifact_name)
         file.save(filepath)
         audit.artifact_path = artifact_name
+        log_ts = audit.created_at or datetime.now(timezone.utc)
+        db.session.add(
+            UploadQuotaLog(user_sub=request.user['sub'], created_at=log_ts)
+        )
         db.session.commit()
 
         from worker_tasks import run_audit_pipeline

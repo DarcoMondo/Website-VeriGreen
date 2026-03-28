@@ -3,6 +3,16 @@ from datetime import datetime, timezone
 from database import db
 
 
+class UploadQuotaLog(db.Model):
+    """One row per document upload (UTC day quota). Rows are never deleted — deleting an audit does not restore daily quota."""
+
+    __tablename__ = 'upload_quota_log'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_sub = db.Column(db.String(255), nullable=False, index=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
 class User(db.Model):
     """User limits (document_limit, scans_limit). Created on first use; default Free tier."""
     __tablename__ = 'users'

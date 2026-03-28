@@ -74,11 +74,6 @@ export default function Navbar() {
             <div className="shrink-0">
               <LanguageSwitcher variant="compact" />
             </div>
-            {user?.email && (
-              <span className="text-xs text-slate-400 mr-1.5 hidden lg:block max-w-[140px] truncate">
-                {user.email}
-              </span>
-            )}
             <button
               onClick={handleSignOut}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all duration-200"
@@ -132,11 +127,6 @@ export default function Navbar() {
                   </Link>
                 )
               })}
-              {user?.email && (
-                <div className="px-4 py-2 text-xs text-slate-400 mt-2">
-                  {user.email}
-                </div>
-              )}
               <div className="border-t border-slate-200 mt-2 pt-2">
                 <button
                   onClick={handleSignOut}

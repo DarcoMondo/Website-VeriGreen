@@ -1,4 +1,6 @@
 import logging
+from datetime import datetime, timezone
+
 from flask_sqlalchemy import SQLAlchemy
 
 logger = logging.getLogger(__name__)
@@ -26,7 +28,7 @@ def init_db(app):
     db.init_app(app)
 
     with app.app_context():
-        from models import Audit, User  # noqa: F401
+        from models import Audit, User, UploadQuotaLog  # noqa: F401
         try:
             db.create_all()
             logger.info("Database tables created/verified successfully")
@@ -36,6 +38,7 @@ def init_db(app):
             logger.warning(f"db.create_all() warning (safe to ignore if tables exist): {e}")
             db.session.rollback()
         _migrate_audits_columns(app)
+        _migrate_upload_quota_log_backfill(app)
 
 
 def _migrate_audits_columns(app):
@@ -72,3 +75,31 @@ def _migrate_audits_columns(app):
     except Exception as e:
         db.session.rollback()
         logger.warning("audits schema migration (safe to ignore if columns exist): %s", e)
+
+
+def _migrate_upload_quota_log_backfill(app):
+    """If upload_quota_log is empty, seed today's uploads from audits (one-time after deploy)."""
+    from sqlalchemy import inspect, text
+
+    try:
+        inspector = inspect(db.engine)
+        if not inspector.has_table('upload_quota_log'):
+            return
+        n = db.session.execute(text('SELECT COUNT(*) FROM upload_quota_log')).scalar() or 0
+        if n > 0:
+            return
+        start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        db.session.execute(
+            text(
+                """
+                INSERT INTO upload_quota_log (user_sub, created_at)
+                SELECT user_sub, created_at FROM audits WHERE created_at >= :start
+                """
+            ),
+            {'start': start},
+        )
+        db.session.commit()
+        logger.info('Backfilled upload_quota_log from audits created today (UTC)')
+    except Exception as e:
+        db.session.rollback()
+        logger.warning('upload_quota_log backfill (safe to ignore if already populated): %s', e)

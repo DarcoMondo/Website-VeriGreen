@@ -108,8 +108,15 @@ export default function ScanningPage() {
       } catch (err) {
         if (cancelled) return
         const data = err.response?.data
-        if (err.response?.status === 402 && data?.code === 'LIMIT_EXCEEDED') {
-          setError('LIMIT_EXCEEDED')
+        if (
+          err.response?.status === 402 &&
+          (data?.code === 'LIMIT_EXCEEDED' ||
+            data?.code === 'DAILY_LIMIT_EXCEEDED' ||
+            data?.code === 'HISTORY_LIMIT_EXCEEDED')
+        ) {
+          setError(
+            data?.code === 'HISTORY_LIMIT_EXCEEDED' ? 'HISTORY_LIMIT_EXCEEDED' : 'LIMIT_EXCEEDED'
+          )
           return
         }
         const isTimeout = err.code === 'ECONNABORTED' || err.message?.includes('timeout')
@@ -236,14 +243,20 @@ export default function ScanningPage() {
           {/* Error */}
           {error && (
             <div className="mt-6 rounded-xl text-sm overflow-hidden">
-              {error === 'LIMIT_EXCEEDED' ? (
+              {error === 'LIMIT_EXCEEDED' || error === 'HISTORY_LIMIT_EXCEEDED' ? (
                 <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-4">
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold mb-1">{t('scanning.dailyLimitReached')}</p>
+                      <p className="font-semibold mb-1">
+                        {error === 'HISTORY_LIMIT_EXCEEDED'
+                          ? t('scanning.historyLimitReached')
+                          : t('scanning.dailyLimitReached')}
+                      </p>
                       <p className="text-amber-800 mb-4">
-                        {t('scanning.dailyLimitMessage')}
+                        {error === 'HISTORY_LIMIT_EXCEEDED'
+                          ? t('scanning.historyLimitMessage')
+                          : t('scanning.dailyLimitMessage')}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <Link

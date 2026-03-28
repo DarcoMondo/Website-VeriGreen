@@ -124,12 +124,17 @@ export default function AccountPage() {
 
   const dailyCap = useMemo(() => {
     if (!limits) return 0
-    return Math.min(limits.documentLimit ?? 0, limits.scansLimit ?? 0)
+    return Math.min(limits.documentLimit ?? 0, limits.scansLimit ?? 999999)
   }, [limits])
 
+  const historyCap = limits?.historyLimit ?? limits?.documentLimit ?? 0
   const usedToday = limits?.documentsUsedToday ?? 0
-  const showUsageBar = dailyCap > 0 && dailyCap < 5000
-  const usagePct = showUsageBar ? Math.min(100, Math.round((usedToday / dailyCap) * 100)) : 0
+  const inHistory = limits?.documentsInHistory ?? 0
+  const showUsageBars = dailyCap > 0 && dailyCap < 5000
+  const usageDailyPct = showUsageBars ? Math.min(100, Math.round((usedToday / dailyCap) * 100)) : 0
+  const usageHistoryPct = showUsageBars && historyCap > 0
+    ? Math.min(100, Math.round((inHistory / historyCap) * 100))
+    : 0
 
   const bullets = t(`account.plan.${planTier}.bullets`, { returnObjects: true })
   const bulletList = Array.isArray(bullets) ? bullets : []
@@ -254,8 +259,7 @@ export default function AccountPage() {
                   {(planTier === 'custom' || planTier === 'enterprise') && limits && (
                     <p className="text-xs text-white/75 mt-2 font-mono bg-black/10 inline-block px-2 py-1 rounded-md">
                       {t('account.planLimitsMeta', {
-                        documentLimit: limits.documentLimit,
-                        scansLimit: limits.scansLimit,
+                        limit: limits.documentLimit,
                       })}
                     </p>
                   )}
@@ -285,24 +289,44 @@ export default function AccountPage() {
               </div>
             ) : limits ? (
               <>
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-sm font-semibold text-slate-800">{t('account.planUsageTitle')}</span>
-                    <span className="text-sm font-bold text-slate-900 tabular-nums">
-                      {usedToday} / {dailyCap >= 5000 ? '—' : dailyCap}
-                    </span>
-                  </div>
-                  {showUsageBar ? (
-                    <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          usagePct >= 90 ? 'bg-amber-500' : 'bg-emerald-500'
-                        }`}
-                        style={{ width: `${usagePct}%` }}
-                      />
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-sm font-semibold text-slate-800">{t('account.planDailyUploadsTitle')}</span>
+                      <span className="text-sm font-bold text-slate-900 tabular-nums">
+                        {usedToday} / {dailyCap >= 5000 ? '—' : dailyCap}
+                      </span>
                     </div>
-                  ) : null}
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">{t('account.planUsageHint')}</p>
+                    {showUsageBars ? (
+                      <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            usageDailyPct >= 90 ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
+                          style={{ width: `${usageDailyPct}%` }}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-sm font-semibold text-slate-800">{t('account.planHistoryTitle')}</span>
+                      <span className="text-sm font-bold text-slate-900 tabular-nums">
+                        {inHistory} / {historyCap >= 5000 ? '—' : historyCap}
+                      </span>
+                    </div>
+                    {showUsageBars ? (
+                      <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            usageHistoryPct >= 90 ? 'bg-amber-500' : 'bg-teal-500'
+                          }`}
+                          style={{ width: `${usageHistoryPct}%` }}
+                        />
+                      </div>
+                    ) : null}
+                    <p className="text-xs text-slate-500 mt-2 leading-relaxed">{t('account.planUsageHint')}</p>
+                  </div>
                 </div>
 
                 <div>
@@ -387,20 +411,14 @@ export default function AccountPage() {
           </div>
         </section>
 
-        {/* Security: password (hidden for Google-only federated users — no local Cognito password) */}
+        {/* Security — omit entirely for Google sign-in (no Cognito password to manage) */}
+        {!user?.isGoogleFederated && (
         <section className="card">
           <h2 className="text-lg font-semibold text-slate-800 mb-1 flex items-center gap-2">
             <Shield className="w-5 h-5 text-emerald-600" />
             {t('account.securitySection')}
           </h2>
-          {user?.isGoogleFederated ? (
-            <div className="max-w-xl rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-4 text-sm text-slate-700 leading-relaxed">
-              <p className="font-medium text-slate-800 mb-1.5">{t('account.googleSignInPasswordTitle')}</p>
-              <p className="text-slate-600">{t('account.googleSignInPasswordBody')}</p>
-            </div>
-          ) : (
-            <>
-              <p className="text-sm text-slate-500 mb-5">{t('account.changePassword')}</p>
+            <p className="text-sm text-slate-500 mb-5">{t('account.changePassword')}</p>
               <form onSubmit={handleChangePassword} className="space-y-4 max-w-xl">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('account.currentPassword')}</label>
@@ -460,9 +478,8 @@ export default function AccountPage() {
                   {passwordLoading ? t('account.changing') : t('account.changePassword')}
                 </button>
               </form>
-            </>
-          )}
         </section>
+        )}
 
         {/* Danger zone */}
         <section className="rounded-2xl border border-red-200 bg-red-50/30 p-5 sm:p-6">

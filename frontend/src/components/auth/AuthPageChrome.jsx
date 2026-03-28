@@ -6,28 +6,31 @@ import AuthNav from '../AuthNav'
 /** Full viewport shell — same palette as landing (#pricing: bg-slate-50) */
 export function AuthPageShell({ children }) {
   return (
-    <div className="min-h-dvh relative overflow-x-hidden bg-slate-50">
+    <div className="min-h-dvh min-h-[100svh] relative overflow-x-hidden bg-slate-50">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
-        <div className="absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-emerald-600/5 blur-3xl" />
+        <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl hidden sm:block" />
+        <div className="absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-emerald-600/5 blur-3xl hidden sm:block" />
       </div>
       <AuthNav />
-      <div className="relative z-10 flex min-h-dvh flex-col pt-16">
-        <div className="flex flex-1 items-center justify-center px-3 py-3 sm:px-4 sm:py-4 min-h-0 max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          {children}
+      <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
+        {/* Mobile: scroll full page; desktop: centered with max height */}
+        <div className="flex flex-1 w-full min-h-0 items-stretch justify-center px-0 sm:px-4 py-0 sm:py-4 lg:items-center overflow-y-auto overscroll-y-contain">
+          <div className="w-full max-w-[min(100%,880px)] mx-auto flex flex-col min-h-0 lg:min-h-0 lg:max-h-[calc(100dvh-4.5rem)] lg:justify-center">
+            {children}
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-/** One card — landing stats / pricing card vocabulary */
+/** One card — landing stats / pricing card vocabulary; mobile-first full-width */
 export function AuthUnifiedLayout({ children }) {
   return (
-    <div className="w-full max-w-[min(100%,880px)] mx-auto flex flex-col lg:flex-row rounded-2xl overflow-hidden bg-white shadow-xl border border-slate-100 min-h-0">
+    <div className="w-full flex flex-col lg:flex-row rounded-none sm:rounded-2xl overflow-hidden bg-white border-y border-slate-200/90 sm:border sm:border-slate-100 sm:shadow-xl min-h-0 flex-1 lg:flex-none lg:min-h-0 lg:max-h-[min(100%,calc(100dvh-4.5rem))]">
       <AuthMarketingColumn />
-      <div className="flex-1 flex flex-col justify-center min-w-0 min-h-0 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
-        <div className="px-5 py-6 sm:px-8 sm:py-8">{children}</div>
+      <div className="flex-1 flex flex-col justify-start lg:justify-center min-w-0 min-h-0 overflow-y-auto lg:overflow-y-auto">
+        <div className="px-4 py-5 sm:px-8 sm:py-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   )
@@ -39,11 +42,11 @@ export function AuthMarketingColumn() {
 
   return (
     <>
-      <div className="lg:hidden shrink-0 px-4 py-3.5 text-center bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white border-b border-white/10">
+      <div className="lg:hidden shrink-0 px-4 py-3.5 sm:py-4 text-left sm:text-center bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white border-b border-white/10">
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200/95">
           {t('authChrome.badge')}
         </p>
-        <p className="text-[13px] font-semibold mt-1 leading-snug text-white/95 max-w-sm mx-auto">
+        <p className="text-[13px] sm:text-sm font-semibold mt-1.5 leading-snug text-white/95 max-w-lg sm:mx-auto">
           {t('authChrome.title')}
         </p>
       </div>
@@ -114,13 +117,13 @@ export function AuthBrandHeader({ subtitle, title, icon: Icon = Shield }) {
 
 export function AuthFormHeading({ eyebrow, title }) {
   return (
-    <div className="mb-6">
+    <div className="mb-5 sm:mb-6">
       {eyebrow ? (
         <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-3">
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="text-2xl sm:text-[1.65rem] font-extrabold tracking-tight text-slate-900">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">{title}</h2>
     </div>
   )
 }

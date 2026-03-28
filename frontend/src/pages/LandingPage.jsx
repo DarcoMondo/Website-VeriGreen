@@ -13,7 +13,6 @@ import LandingContactForm from '../components/LandingContactForm'
 import ContactLeadIntro from '../components/ContactLeadIntro'
 import SeoHead from '../components/SeoHead'
 import LandingNav from '../components/LandingNav'
-import GdprComplianceBadge from '../components/GdprComplianceBadge'
 
 function useInView(options = {}) {
   const ref = useRef(null)
@@ -460,7 +459,6 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <GdprComplianceBadge variant="dark" />
               <p className="text-sm text-slate-500">{t('landing.footer.copyright', { year: new Date().getFullYear() })}</p>
             </div>
           </div>

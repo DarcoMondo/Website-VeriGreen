@@ -55,6 +55,8 @@ export default function UploadPage() {
   const [loadingRecent, setLoadingRecent] = useState(true)
   const [limits, setLimits] = useState(null)
   const [showLimitModal, setShowLimitModal] = useState(false)
+  /** DAILY_LIMIT_EXCEEDED | HISTORY_LIMIT_EXCEEDED | LIMIT_EXCEEDED (legacy) */
+  const [limitModalCode, setLimitModalCode] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   /** null = idle; -1 = upload senza Content-Length totale; 0–99 = % invio; 100 = file inviato, in attesa risposta server */
   const [uploadProgress, setUploadProgress] = useState(null)
@@ -139,9 +141,21 @@ export default function UploadPage() {
       return
     }
 
-    if (limits && (limits.documentsUsedToday >= limits.documentLimit || limits.scansUsedToday >= limits.scansLimit)) {
-      setShowLimitModal(true)
-      return
+    if (limits) {
+      const cap = limits.documentLimit ?? 0
+      const histCap = limits.historyLimit ?? cap
+      const dailyFull = cap > 0 && limits.documentsUsedToday >= cap
+      const histFull = histCap > 0 && (limits.documentsInHistory ?? 0) >= histCap
+      if (dailyFull) {
+        setLimitModalCode('DAILY_LIMIT_EXCEEDED')
+        setShowLimitModal(true)
+        return
+      }
+      if (histFull) {
+        setLimitModalCode('HISTORY_LIMIT_EXCEEDED')
+        setShowLimitModal(true)
+        return
+      }
     }
 
     setSubmitting(true)
@@ -174,7 +188,17 @@ export default function UploadPage() {
       }
     } catch (err) {
       const data = err.response?.data
-      if (err.response?.status === 402 && data?.code === 'LIMIT_EXCEEDED') {
+      if (
+        err.response?.status === 402 &&
+        (data?.code === 'LIMIT_EXCEEDED' ||
+          data?.code === 'DAILY_LIMIT_EXCEEDED' ||
+          data?.code === 'HISTORY_LIMIT_EXCEEDED')
+      ) {
+        setLimitModalCode(
+          data?.code === 'HISTORY_LIMIT_EXCEEDED'
+            ? 'HISTORY_LIMIT_EXCEEDED'
+            : 'DAILY_LIMIT_EXCEEDED'
+        )
         setShowLimitModal(true)
       } else {
         setError(data?.error || err.message || t('upload.prepareFailed'))
@@ -221,10 +245,16 @@ export default function UploadPage() {
                 {t('upload.subtitle')}
               </p>
               {limits && (
-                <p className="text-sm text-slate-500 mt-2 flex items-center gap-1.5">
-                  <span className="font-medium text-slate-700">{t('upload.today')}:</span>
-                  {limits.documentsUsedToday}/{limits.documentLimit} {t('upload.documents')} · {limits.scansUsedToday}/{limits.scansLimit} {t('upload.scans')}
-                </p>
+                <div className="text-sm text-slate-500 mt-2 space-y-0.5">
+                  <p>
+                    <span className="font-medium text-slate-700">{t('upload.dailyUploads')}:</span>{' '}
+                    {limits.documentsUsedToday}/{limits.documentLimit} <span className="text-slate-400">(UTC)</span>
+                  </p>
+                  <p>
+                    <span className="font-medium text-slate-700">{t('upload.historyStorage')}:</span>{' '}
+                    {limits.documentsInHistory ?? 0}/{limits.historyLimit ?? limits.documentLimit}
+                  </p>
+                </div>
               )}
             </div>
           </div>
@@ -569,15 +599,19 @@ export default function UploadPage() {
                     <AlertTriangle className="w-6 h-6 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">{t('limitModal.title')}</h3>
-                    <p className="text-sm text-slate-500 mt-0.5">
-                      {t('limitModal.message')}
-                    </p>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {limitModalCode === 'HISTORY_LIMIT_EXCEEDED'
+                        ? t('limitModal.titleHistory')
+                        : t('limitModal.titleDaily')}
+                    </h3>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowLimitModal(false)}
+                  onClick={() => {
+                    setShowLimitModal(false)
+                    setLimitModalCode(null)
+                  }}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                   aria-label={t('common.close')}
                 >
@@ -585,7 +619,9 @@ export default function UploadPage() {
                 </button>
               </div>
               <p className="text-slate-600 text-sm mb-6">
-                {t('limitModal.message')}
+                {limitModalCode === 'HISTORY_LIMIT_EXCEEDED'
+                  ? t('limitModal.messageHistory')
+                  : t('limitModal.messageDaily')}
               </p>
               <div className="flex gap-3">
                 <Link
@@ -596,7 +632,10 @@ export default function UploadPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setShowLimitModal(false)}
+                  onClick={() => {
+                    setShowLimitModal(false)
+                    setLimitModalCode(null)
+                  }}
                   className="px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   {t('common.cancel')}

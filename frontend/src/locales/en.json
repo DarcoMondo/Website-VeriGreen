@@ -202,22 +202,22 @@
       "aiFixes": "AI-Generated Fixes"
     },
     "pricingFeatures": {
-      "free1": "3 documents / day",
-      "free2": "3 scans / day",
+      "free1": "3 uploads / day (UTC), max 3 in history",
+      "free2": "Deletes don’t restore today’s upload count",
       "free3": "ESRS & Green Claims report",
       "free4": "PDF export",
-      "pro1": "50 documents / day",
-      "pro2": "50 scans / day",
+      "pro1": "50 uploads / day, max 50 in history",
+      "pro2": "Same fair-use rules as Free",
       "pro3": "Everything in Free",
       "pro4": "Priority processing",
-      "pro5": "Extended audit history",
-      "business1": "200 documents / day",
-      "business2": "200 scans / day",
+      "pro5": "Higher volume for teams",
+      "business1": "200 uploads / day, max 200 in history",
+      "business2": "Same fair-use rules as Pro",
       "business3": "Everything in Pro",
       "business4": "Dedicated technical support",
       "business5": "Custom onboarding",
-      "enterprise1": "Unlimited documents",
-      "enterprise2": "Unlimited scans",
+      "enterprise1": "Custom upload & history caps",
+      "enterprise2": "Agreed fair-use with your team",
       "enterprise3": "Everything in Business",
       "enterprise4": "Dedicated account manager",
       "enterprise5": "SLA & custom integrations"
@@ -230,7 +230,7 @@
       "pdfTitle": "PDFs are cleaned up",
       "pdfDesc": "After analysis, the uploaded file is removed from the server. Your audit results remain linked to your account.",
       "upgradeTitle": "Upgrade when you need it",
-      "upgradeDesc": "Daily limits depend on your plan. When you hit them, you'll be prompted to contact us for an upgrade."
+      "upgradeDesc": "Each plan has a daily upload cap (UTC) and a maximum number of audits kept in history. When you hit either, you’ll see a clear message and can upgrade."
     },
     "faq": {
       "fileTypesQ": "Which file types are supported?",
@@ -238,7 +238,7 @@
       "creditCardQ": "Do I need a credit card to try?",
       "creditCardA": "No credit card needed. Start with Free and upload your first report.",
       "limitPopupQ": "What triggers the limit popup?",
-      "limitPopupA": "When daily document/scan limits are reached, the upload returns LIMIT_EXCEEDED and you'll get an upgrade CTA.",
+      "limitPopupA": "When your daily upload cap (UTC) is reached or your history is full for your plan, upload is blocked until the next UTC day or you delete an audit to free a slot.",
       "afterAuditQ": "What do I receive after the audit?",
       "afterAuditA": "A compliance overview with scoring, detected gaps, and a prioritized remediation plan you can use in your report."
     },
@@ -265,6 +265,8 @@
     "title": "New Compliance Audit",
     "subtitle": "Upload a sustainability report to run an AI-powered pre-audit screening",
     "today": "Today",
+    "dailyUploads": "Uploads today",
+    "historyStorage": "Audits in history",
     "documents": "documents",
     "scans": "scans",
     "configTitle": "Audit Configuration",
@@ -434,8 +436,10 @@
     "noDataReceived": "Audit completed but no data received",
     "auditFailed": "Failed to complete audit. Please try again.",
     "timeoutError": "The analysis is taking longer than expected. Try a smaller PDF or wait and try again.",
-    "dailyLimitReached": "Daily limit reached",
-    "dailyLimitMessage": "You've used all scans available today for your plan. Contact us to upgrade.",
+    "dailyLimitReached": "Daily upload limit",
+    "dailyLimitMessage": "You've used all document uploads allowed for today (UTC) for your plan. Contact us to upgrade.",
+    "historyLimitReached": "History full",
+    "historyLimitMessage": "You've reached the maximum audits stored for your plan. Delete one from History or upgrade.",
     "contactToUpgrade": "Contact us to upgrade",
     "backToUpload": "Back to Upload",
     "analysisFailed": "Analysis failed",
@@ -473,8 +477,12 @@
     "genericFailure": "Something went wrong during analysis."
   },
   "limitModal": {
-    "title": "Daily limit reached",
-    "message": "You've used all your daily documents and scans. Upgrade your plan to continue.",
+    "title": "Limit reached",
+    "titleDaily": "Daily upload limit",
+    "titleHistory": "History full",
+    "message": "You've reached a plan limit. Upgrade or adjust your usage to continue.",
+    "messageDaily": "You've used all document uploads allowed for today (UTC). The count does not go down if you delete audits. It resets at midnight UTC.",
+    "messageHistory": "You're storing the maximum number of audits for your plan. Delete one from History to free a slot, or upgrade for a higher cap.",
     "contact": "Contact us to upgrade"
   },
   "dashboard": {
@@ -831,8 +839,10 @@
     "subtitle": "Your plan, usage, and security in one place.",
     "planCardTitle": "Active plan",
     "planUsageTitle": "Today’s usage",
-    "planUsageHint": "Audits started today vs your daily cap (UTC). Documents and scans share the same limit.",
-    "planLimitsMeta": "{{documentLimit}} documents/day · {{scansLimit}} scans/day · UTC reset",
+    "planDailyUploadsTitle": "Uploads today (UTC)",
+    "planHistoryTitle": "Audits in history",
+    "planUsageHint": "Daily uploads reset at midnight UTC and are counted even if you delete an audit. History shows how many audits you’re storing; delete one to free a slot.",
+    "planLimitsMeta": "{{limit}} uploads/day (UTC) · max {{limit}} in history",
     "planUpgradeCta": "Upgrade plan",
     "planContactCta": "Talk to us",
     "planEnterpriseNote": "Tailored plan — contact us to change limits or SLAs.",
@@ -844,8 +854,8 @@
         "name": "Free",
         "tagline": "Get started with pre-audit and sustainability reports.",
         "bullets": [
-          "Up to 3 documents per day",
-          "Up to 3 scans per day",
+          "3 document uploads per day (UTC) — count kept if you delete",
+          "Up to 3 audits in history at once",
           "ESRS & Green Claims reporting",
           "PDF export of your audit"
         ]
@@ -854,19 +864,19 @@
         "name": "Pro",
         "tagline": "For teams working on multiple reports each week.",
         "bullets": [
-          "Up to 50 documents per day",
-          "Up to 50 scans per day",
+          "50 uploads per day (UTC), up to 50 audits in history",
+          "Same rules as Free: daily count survives deletes",
           "Everything in Free",
           "Priority processing",
-          "Extended audit history"
+          "Built for weekly reporting volume"
         ]
       },
       "business": {
         "name": "Business",
         "tagline": "Higher volume and dedicated support.",
         "bullets": [
-          "Up to 200 documents per day",
-          "Up to 200 scans per day",
+          "200 uploads per day (UTC), up to 200 audits in history",
+          "Same fair-use model as other tiers",
           "Everything in Pro",
           "Dedicated technical support",
           "Custom onboarding"
@@ -876,7 +886,7 @@
         "name": "Enterprise",
         "tagline": "High or custom limits for complex organisations.",
         "bullets": [
-          "Custom document/scan limits",
+          "Custom upload & history limits",
           "Dedicated account manager",
           "SLAs and tailored integrations",
           "Aligned to your compliance workflow"
@@ -886,7 +896,7 @@
         "name": "Custom plan",
         "tagline": "Limits configured for your account.",
         "bullets": [
-          "Dedicated document and scan limits",
+          "Dedicated upload and history limits",
           "Contact us to align the plan with your needs"
         ]
       }
