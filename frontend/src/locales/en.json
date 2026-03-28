@@ -44,7 +44,19 @@
     "terms": {
       "title": "Terms of Service | VeriGreen",
       "description": "Terms and conditions for using VeriGreen."
+    },
+    "authCallback": {
+      "title": "Signing in | VeriGreen",
+      "description": "Completing secure sign-in with your account."
     }
+  },
+  "auth": {
+    "callbackWorking": "Completing sign-in…",
+    "callbackError": "Sign-in failed",
+    "callbackErrorTitle": "We could not complete sign-in",
+    "callbackMissingParams": "Missing sign-in data. Please start again from the login or sign-up page.",
+    "backToLogin": "Back to sign in",
+    "googleLegalNote": "By continuing with Google you accept our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
   },
   "nav": {
     "home": "Home",
@@ -328,7 +340,10 @@
     "resetting": "Resetting...",
     "success": "Success!",
     "placeholderEmail": "your.email@example.com",
-    "placeholderPassword": "Enter your password"
+    "placeholderPassword": "Enter your password",
+    "continueWithGoogle": "Continue with Google",
+    "orContinueWithEmail": "Or continue with email",
+    "googleRedirecting": "Redirecting…"
   },
   "signup": {
     "title": "Create your account",
@@ -354,7 +369,10 @@
     "placeholderPassword": "At least 8 characters",
     "placeholderConfirmPassword": "Confirm your password",
     "mustAcceptLegal": "You must accept the terms and privacy policy to sign up.",
-    "legalCheckbox": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>."
+    "legalCheckbox": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
+    "continueWithGoogle": "Continue with Google",
+    "orContinueWithEmail": "Or continue with email",
+    "googleRedirecting": "Redirecting…"
   },
   "contact": {
     "nameRequired": "Name is required",

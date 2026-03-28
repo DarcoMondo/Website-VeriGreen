@@ -17,3 +17,7 @@ export const userPool = new CognitoUserPool(poolData)
 // Export for use in other files
 export const COGNITO_CLIENT_ID = poolData.ClientId
 
+/** AWS region for Cognito Hosted UI URLs */
+export const COGNITO_REGION =
+  import.meta.env.VITE_COGNITO_REGION?.trim() || 'eu-west-1'
+

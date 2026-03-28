@@ -1,8 +1,19 @@
-import { createContext, useState, useEffect } from 'react'
-import { CognitoUser, AuthenticationDetails } from 'amazon-cognito-identity-js'
+import { createContext, useState, useEffect, useCallback, useMemo } from 'react'
+import {
+  CognitoUser,
+  AuthenticationDetails,
+  CognitoUserSession,
+  CognitoIdToken,
+  CognitoAccessToken,
+  CognitoRefreshToken,
+} from 'amazon-cognito-identity-js'
 import { userPool, COGNITO_CLIENT_ID } from '../config/cognito'
 import { jwtDecode } from 'jwt-decode'
 import { calculateSecretHash } from '../utils/cognitoHelper'
+import {
+  isCognitoHostedUiConfigured,
+  startGoogleHostedUiSignIn,
+} from '../utils/cognitoHostedUi'
 
 export const AuthContext = createContext(null)
 
@@ -45,6 +56,52 @@ export function AuthProvider({ children }) {
     }
     checkAuth()
   }, [])
+
+  const applyOAuthTokens = useCallback((tokens) => {
+    const idToken = tokens.id_token
+    const accessToken = tokens.access_token
+    const refreshToken = tokens.refresh_token
+    if (!idToken || !accessToken) {
+      return Promise.reject(new Error('Invalid sign-in response'))
+    }
+    const decoded = jwtDecode(idToken)
+    const username = decoded['cognito:username']
+    if (!username) {
+      return Promise.reject(new Error('Invalid account token'))
+    }
+
+    const session = new CognitoUserSession({
+      IdToken: new CognitoIdToken({ IdToken: idToken }),
+      AccessToken: new CognitoAccessToken({ AccessToken: accessToken }),
+      ...(refreshToken && {
+        RefreshToken: new CognitoRefreshToken(refreshToken),
+      }),
+    })
+
+    const cognitoUser = new CognitoUser({
+      Username: username,
+      Pool: userPool,
+    })
+    cognitoUser.setSignInUserSession(session)
+
+    setUser({
+      username: decoded['cognito:username'] || decoded.email,
+      email: decoded.email,
+      sub: decoded.sub,
+    })
+    setToken(idToken)
+    return Promise.resolve()
+  }, [])
+
+  const signInWithGoogle = useCallback(async (options = {}) => {
+    if (!isCognitoHostedUiConfigured()) {
+      throw new Error('Google sign-in is not configured')
+    }
+    const postLoginPath = options.postLoginPath ?? '/upload'
+    await startGoogleHostedUiSignIn(postLoginPath)
+  }, [])
+
+  const hostedUiAvailable = useMemo(() => isCognitoHostedUiConfigured(), [])
 
   const signIn = async (username, password) => {
     try {
@@ -292,6 +349,9 @@ export function AuthProvider({ children }) {
         user,
         loading,
         signIn,
+        signInWithGoogle,
+        applyOAuthTokens,
+        hostedUiAvailable,
         signUp,
         confirmSignUp,
         signOut,

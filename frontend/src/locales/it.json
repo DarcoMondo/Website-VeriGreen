@@ -44,7 +44,19 @@
     "terms": {
       "title": "Termini di servizio | VeriGreen",
       "description": "Condizioni d’uso del servizio VeriGreen."
+    },
+    "authCallback": {
+      "title": "Accesso in corso | VeriGreen",
+      "description": "Completamento dell’accesso sicuro al tuo account."
     }
+  },
+  "auth": {
+    "callbackWorking": "Completamento accesso…",
+    "callbackError": "Accesso non riuscito",
+    "callbackErrorTitle": "Non siamo riusciti a completare l’accesso",
+    "callbackMissingParams": "Dati di accesso mancanti. Ricomincia dalla pagina di login o registrazione.",
+    "backToLogin": "Torna al login",
+    "googleLegalNote": "Continuando con Google accetti i <terms>termini di servizio</terms> e l’<privacy>informativa sulla privacy</privacy>."
   },
   "nav": {
     "home": "Home",
@@ -328,7 +340,10 @@
     "resetting": "Reimpostazione...",
     "success": "Fatto!",
     "placeholderEmail": "tua.email@esempio.com",
-    "placeholderPassword": "Inserisci la tua password"
+    "placeholderPassword": "Inserisci la tua password",
+    "continueWithGoogle": "Continua con Google",
+    "orContinueWithEmail": "Oppure continua con l’email",
+    "googleRedirecting": "Reindirizzamento…"
   },
   "signup": {
     "title": "Crea il tuo account",
@@ -354,7 +369,10 @@
     "placeholderPassword": "Almeno 8 caratteri",
     "placeholderConfirmPassword": "Conferma la password",
     "mustAcceptLegal": "Per registrarti devi accettare termini e privacy.",
-    "legalCheckbox": "Accetto i <terms>termini di servizio</terms> e l’<privacy>informativa sulla privacy</privacy>."
+    "legalCheckbox": "Accetto i <terms>termini di servizio</terms> e l’<privacy>informativa sulla privacy</privacy>.",
+    "continueWithGoogle": "Continua con Google",
+    "orContinueWithEmail": "Oppure continua con l’email",
+    "googleRedirecting": "Reindirizzamento…"
   },
   "contact": {
     "nameRequired": "Il nome è obbligatorio",

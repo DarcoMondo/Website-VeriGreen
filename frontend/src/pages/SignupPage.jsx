@@ -4,12 +4,20 @@ import { useTranslation, Trans } from 'react-i18next'
 import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import AuthNav from '../components/AuthNav'
+import AuthGoogleButton from '../components/AuthGoogleButton'
 import SeoHead from '../components/SeoHead'
 
 export default function SignupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { signUp, confirmSignUp, isAuthenticated, loading: authLoading } = useAuth()
+  const {
+    signUp,
+    confirmSignUp,
+    isAuthenticated,
+    loading: authLoading,
+    signInWithGoogle,
+    hostedUiAvailable,
+  } = useAuth()
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -26,6 +34,18 @@ export default function SignupPage() {
   const [verificationCode, setVerificationCode] = useState('')
   const [username, setUsername] = useState('')
   const [acceptedLegal, setAcceptedLegal] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+
+  const handleGoogleSignUp = async () => {
+    setError('')
+    setGoogleLoading(true)
+    try {
+      await signInWithGoogle({ postLoginPath: '/upload' })
+    } catch (err) {
+      setError(err.message || t('signup.signUpError'))
+      setGoogleLoading(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -126,6 +146,44 @@ export default function SignupPage() {
             <UserPlus className="w-6 h-6 text-emerald-600" />
             {t('signup.createAccount')}
           </h2>
+          {hostedUiAvailable && (
+            <div className="mb-6 space-y-3">
+              <AuthGoogleButton loading={googleLoading} onClick={handleGoogleSignUp}>
+                {googleLoading ? t('signup.googleRedirecting') : t('signup.continueWithGoogle')}
+              </AuthGoogleButton>
+              <p className="text-xs text-slate-500 text-center leading-snug px-1">
+                <Trans
+                  i18nKey="auth.googleLegalNote"
+                  components={{
+                    terms: (
+                      <Link
+                        to="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                      />
+                    ),
+                    privacy: (
+                      <Link
+                        to="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-600 font-medium underline hover:text-emerald-700"
+                      />
+                    ),
+                  }}
+                />
+              </p>
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center" aria-hidden>
+                  <span className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase tracking-wide">
+                  <span className="bg-white px-2 text-slate-400">{t('signup.orContinueWithEmail')}</span>
+                </div>
+              </div>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">{t('signup.emailAddress')}</label>
