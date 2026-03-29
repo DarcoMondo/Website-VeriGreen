@@ -944,6 +944,7 @@
     "deleteEmailUnavailable": "We could not read your account email. Contact support to delete your account.",
     "deleteFailed": "Failed to delete account.",
     "deleteAdminDisabled": "The server cannot remove your login yet (missing AWS permission cognito-idp:AdminDeleteUser on the API). Ask the operator to attach this to the backend IAM role or user.",
+    "deleteAwsCredentialsMissing": "The API container has no AWS credentials, so Cognito cannot be updated. The operator must set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the backend .env (IAM user with cognito-idp:AdminDeleteUser), or run on AWS with an IAM task/instance role. Then restart the backend.",
     "deleteCognitoFailed": "Your data was removed, but deleting the login failed. Contact support so we can finish removing your Cognito user.",
     "deleting": "Deleting...",
     "confirmDeletion": "Confirm Deletion",

@@ -944,6 +944,7 @@
     "deleteEmailUnavailable": "Non riusciamo a leggere l’email dell’account. Contattaci per eliminare l’account.",
     "deleteFailed": "Eliminazione account fallita.",
     "deleteAdminDisabled": "Il server non può ancora rimuovere l’accesso (manca il permesso IAM cognito-idp:AdminDeleteUser sul backend). Chi gestisce l’infrastruttura deve abilitarlo sul ruolo/utente AWS dell’API.",
+    "deleteAwsCredentialsMissing": "Il container dell’API non ha credenziali AWS, quindi non può chiamare Cognito. Chi gestisce il deploy deve impostare AWS_ACCESS_KEY_ID e AWS_SECRET_ACCESS_KEY nel .env del backend (utente IAM con cognito-idp:AdminDeleteUser) oppure usare un ruolo IAM su ECS/EC2. Poi riavviare il backend.",
     "deleteCognitoFailed": "I dati applicativi sono stati rimossi, ma la cancellazione dell’accesso Cognito è fallita. Contatta il supporto per completare la rimozione.",
     "deleting": "Eliminazione in corso...",
     "confirmDeletion": "Conferma eliminazione",

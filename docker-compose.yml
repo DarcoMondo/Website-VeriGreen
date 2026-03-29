@@ -24,6 +24,14 @@ services:
       - verigreen-network
     restart: unless-stopped
 
+  # Account deletion calls Cognito AdminDeleteUser via boto3. Inside Docker there is no instance profile unless
+  # you pass credentials. Add to your project .env (never commit real keys):
+  #   AWS_ACCESS_KEY_ID=...
+  #   AWS_SECRET_ACCESS_KEY=...
+  #   AWS_DEFAULT_REGION=eu-west-1   # same as COGNITO_REGION
+  # IAM user/role needs: cognito-idp:AdminDeleteUser on the User Pool ARN.
+  # On ECS/EC2 with task/instance role, omit keys and attach that policy to the role.
+
   backend:
     build:
       context: ./backend

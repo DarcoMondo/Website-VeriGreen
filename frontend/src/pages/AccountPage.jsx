@@ -208,6 +208,7 @@ export default function AccountPage() {
       else if (code === 'NO_ACCOUNT_EMAIL') setDeleteError(t('account.deleteEmailUnavailable'))
       else if (code === 'NO_COGNITO_USERNAME') setDeleteError(t('account.deleteEmailUnavailable'))
       else if (code === 'ADMIN_DELETE_DISABLED') setDeleteError(t('account.deleteAdminDisabled'))
+      else if (code === 'AWS_CREDENTIALS_MISSING') setDeleteError(t('account.deleteAwsCredentialsMissing'))
       else if (code === 'COGNITO_DELETE_FAILED') setDeleteError(t('account.deleteCognitoFailed'))
       else setDeleteError(err.message || t('account.deleteFailed'))
       setDeleteLoading(false)

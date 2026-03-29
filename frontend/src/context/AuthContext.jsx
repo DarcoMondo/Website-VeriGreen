@@ -280,6 +280,7 @@ export function AuthProvider({ children }) {
       if (code === 'NO_ACCOUNT_EMAIL') throw new Error('NO_ACCOUNT_EMAIL')
       if (code === 'NO_COGNITO_USERNAME') throw new Error('NO_COGNITO_USERNAME')
       if (code === 'ADMIN_DELETE_DISABLED') throw new Error('ADMIN_DELETE_DISABLED')
+      if (code === 'AWS_CREDENTIALS_MISSING') throw new Error('AWS_CREDENTIALS_MISSING')
       if (code === 'COGNITO_DELETE_FAILED') throw new Error('COGNITO_DELETE_FAILED')
       const msg = err?.response?.data?.error || err?.message || 'DELETE_FAILED'
       throw new Error(msg)

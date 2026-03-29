@@ -10,7 +10,7 @@ from services.audit_queue import enqueue_audit_job
 from services.audit_lifecycle import reconcile_stuck_audits_for_user
 from middleware.auth import require_auth
 from database import db, init_db
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, NoCredentialsError
 
 # Load environment variables from .env file in project root
 env_paths = [
@@ -588,6 +588,15 @@ def delete_account():
                 "code": "ADMIN_DELETE_DISABLED",
             }), 503
         return jsonify({"error": "Failed to remove login account", "code": "COGNITO_DELETE_FAILED"}), 502
+    except NoCredentialsError:
+        logger.error(
+            "delete_account: no AWS credentials in process (Docker needs AWS_ACCESS_KEY_ID/SECRET "
+            "or a task/instance role with cognito-idp:AdminDeleteUser)"
+        )
+        return jsonify({
+            "error": "Server has no AWS credentials; cannot call Cognito.",
+            "code": "AWS_CREDENTIALS_MISSING",
+        }), 503
     except Exception as e:
         logger.exception("delete_account cognito: %s", e)
         return jsonify({"error": "Failed to remove login account", "code": "COGNITO_DELETE_FAILED"}), 502
