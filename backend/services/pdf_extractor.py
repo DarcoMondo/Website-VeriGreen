@@ -16,21 +16,25 @@ def _env_int(name: str, default: int) -> int:
 
 
 class PDFExtractor:
-    def extract_text(self, filepath):
+    def extract_text(self, filepath, audit_id=None):
         """Extract text (and tables) from the full PDF unless env limits apply.
 
         Env:
         - PDF_MAX_PAGES: max pages to read (0 = all pages).
         - PDF_MAX_CHARS: stop after this many chars (0 = unlimited).
         - PDF_FULL_TABLE_PAGES: pages for which table extraction runs (0 = all pages).
+        - PDF_LOG_EVERY_N_PAGES: log progress every N pages (0 = only start/end).
         """
         max_pages = _env_int('PDF_MAX_PAGES', 0)
         max_chars = _env_int('PDF_MAX_CHARS', 0)
         full_table_pages = _env_int('PDF_FULL_TABLE_PAGES', 0)
+        log_every = _env_int('PDF_LOG_EVERY_N_PAGES', 10)
+
+        ap = f"audit_id={audit_id} " if audit_id is not None else ""
 
         try:
             if not os.path.exists(filepath):
-                logger.error(f"File not found: {filepath}")
+                logger.error("%sPDF extract | phase=open err=file_not_found path=%s", ap, filepath)
                 return None, 0
 
             text = ""
@@ -40,10 +44,11 @@ class PDFExtractor:
                 page_count = len(pdf.pages)
                 limit_pages = page_count if max_pages <= 0 else min(page_count, max_pages)
                 logger.info(
-                    "PDF has %s pages — extracting %s (tables on %s)",
+                    "%sPDF extract | phase=open_ok total_pages=%s extracting_pages=%s tables_mode=%s",
+                    ap,
                     page_count,
                     limit_pages,
-                    "all" if full_table_pages <= 0 else f"first {full_table_pages}",
+                    "all" if full_table_pages <= 0 else f"first_{full_table_pages}",
                 )
 
                 for i, page in enumerate(pdf.pages):
@@ -68,7 +73,12 @@ class PDFExtractor:
                                             table_text += " | ".join(cleaned_row) + "\n"
                                     table_text += "\n"
                         except Exception as te:
-                            logger.warning(f"Table extraction failed on page {i+1}: {te}")
+                            logger.warning(
+                                "%sPDF extract | phase=page_tables page=%s err=%s",
+                                ap,
+                                i + 1,
+                                te,
+                            )
 
                     combined = page_text
                     if table_text:
@@ -78,20 +88,45 @@ class PDFExtractor:
 
                     if max_chars > 0 and len(text) >= max_chars:
                         logger.info(
-                            "Reached PDF_MAX_CHARS=%s at page %s — stopping extraction",
+                            "%sPDF extract | phase=truncated reason=max_chars limit=%s at_page=%s",
+                            ap,
                             max_chars,
                             i + 1,
                         )
                         break
 
+                    if log_every > 0 and (i + 1) % log_every == 0:
+                        logger.info(
+                            "%sPDF extract | phase=progress page=%s/%s acc_chars=%s",
+                            ap,
+                            i + 1,
+                            limit_pages,
+                            len(text),
+                        )
+
             result = text.strip()
             if not result:
-                logger.warning("No text extracted from PDF")
+                logger.warning(
+                    "%sPDF extract | phase=done err=empty_text pdf_pages=%s",
+                    ap,
+                    page_count,
+                )
                 return None, page_count
 
-            logger.info("Extracted %s characters from PDF (%s pages)", len(result), page_count)
+            logger.info(
+                "%sPDF extract | phase=done ok chars=%s pdf_pages=%s",
+                ap,
+                len(result),
+                page_count,
+            )
             return result, page_count
 
         except Exception as e:
-            logger.error(f"PDF extraction error: {e}", exc_info=True)
+            logger.error(
+                "%sPDF extract | phase=fatal type=%s err=%s",
+                ap,
+                type(e).__name__,
+                e,
+                exc_info=True,
+            )
             return None, 0

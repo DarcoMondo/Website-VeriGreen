@@ -50,6 +50,7 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # PDF audits run here — if this service is stopped, uploads stay "pending" until STUCK_PENDING_MINUTES, then fail on next history load.
   worker:
     build:
       context: ./backend
@@ -62,6 +63,7 @@ services:
       - FLASK_ENV=production
       - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
       - REDIS_URL=redis://redis:6379/0
+      # Optional tuning (also valid on backend): GEMINI_HTTP_TIMEOUT_MS=1800000  GEMINI_MODEL=gemini-2.0-flash  AUDIT_JOB_TIMEOUT=14400  STUCK_PROCESSING_MINUTES=480  STUCK_PENDING_MINUTES=120
     volumes:
       - uploads:/app/uploads
       - /var/log:/var/log

@@ -19,13 +19,29 @@ def enqueue_audit_job(audit_id: int) -> bool:
 
         conn = Redis.from_url(url, socket_connect_timeout=3)
         q = Queue(QUEUE_NAME, connection=conn)
-        q.enqueue(process_audit_job, audit_id, job_timeout=7200)
+        try:
+            job_timeout = int(os.getenv('AUDIT_JOB_TIMEOUT', '14400') or '14400')
+        except (TypeError, ValueError):
+            job_timeout = 14400
+        job_timeout = max(600, job_timeout)
+        job = q.enqueue(process_audit_job, audit_id, job_timeout=job_timeout)
+        try:
+            job_id = job.id
+        except Exception:
+            job_id = None
         logger.info(
-            "RQ queue | PDF audit job enqueued audit_id=%s queue=%s",
+            "RQ queue | audit_id=%s enqueued queue=%s job_id=%s job_timeout_s=%s",
             audit_id,
             QUEUE_NAME,
+            job_id,
+            job_timeout,
         )
         return True
     except Exception as e:
-        logger.warning("RQ enqueue failed; falling back to synchronous processing: %s", e)
+        logger.warning(
+            "RQ queue | audit_id=%s enqueue_failed type=%s err=%s (caller may use background thread)",
+            audit_id,
+            type(e).__name__,
+            e,
+        )
         return False

@@ -43,6 +43,16 @@ PREFERRED_MODEL_KEYWORDS = [
 EXCLUDED_KEYWORDS = ['tts', 'image', 'vision', 'embedding', 'aqa']
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        raw = os.getenv(name)
+        if raw is None or str(raw).strip() == '':
+            return default
+        return int(str(raw).strip())
+    except (TypeError, ValueError):
+        return default
+
+
 class AuditorService:
     def __init__(self):
         self.google_api_key = os.getenv('GOOGLE_API_KEY')
@@ -60,29 +70,45 @@ class AuditorService:
             return
 
         try:
-            self._genai_client = google_genai.Client(api_key=self.google_api_key)
+            http_timeout_ms = _env_int('GEMINI_HTTP_TIMEOUT_MS', 1_800_000)  # 30 minutes per HTTP call
+            self._genai_client = google_genai.Client(
+                api_key=self.google_api_key,
+                http_options=types.HttpOptions(timeout=http_timeout_ms),
+            )
+            logger.info('Gemini HTTP timeout set to %sms', http_timeout_ms)
 
-            # Discover available models that support generateContent
+            forced_model = (os.getenv('GEMINI_MODEL') or '').strip()
             available_models: list[str] = []
-            try:
-                for m in self._genai_client.models.list():
-                    methods = getattr(m, 'supported_actions', None) or []
-                    if 'generateContent' not in methods:
-                        continue
-                    raw = (m.name or '').replace('models/', '')
-                    if raw:
-                        available_models.append(raw)
-            except Exception as e:
-                logger.warning(f"Could not list models: {e}")
 
-            if available_models:
-                logger.info(f"Available generateContent models ({len(available_models)}): {available_models[:10]}")
+            if forced_model:
+                logger.info('GEMINI_MODEL override active — skipping API model discovery (%s)', forced_model)
             else:
-                logger.warning("No models discovered via list_models, using fallback list")
+                try:
+                    for m in self._genai_client.models.list():
+                        methods = getattr(m, 'supported_actions', None) or []
+                        if 'generateContent' not in methods:
+                            continue
+                        raw = (m.name or '').replace('models/', '')
+                        if raw:
+                            available_models.append(raw)
+                except Exception as e:
+                    logger.warning('Could not list models: %s', e)
+                    available_models = []
+
+                if available_models:
+                    logger.info(
+                        'Available generateContent models (%s): %s',
+                        len(available_models),
+                        available_models[:10],
+                    )
+                else:
+                    logger.warning('No models discovered via list_models, using fallback list')
 
             # Build ordered list: preferred keywords matched against available, then fallbacks
-            ordered: list[str] = []
-            if available_models:
+            if forced_model:
+                ordered = [forced_model]
+            elif available_models:
+                ordered = []
                 for keyword in PREFERRED_MODEL_KEYWORDS:
                     for am in available_models:
                         if keyword in am and am not in ordered:
@@ -474,10 +500,11 @@ Return ONLY valid JSON. remediationPlan: AT LEAST 8 items (mandatory), merging a
     # ------------------------------------------------------------------
     def analyze_with_gemini(self, company_name: str, industry: str, turnover: float,
                            pdf_text: str, external_data: Dict[str, Any],
-                           language: str = 'en') -> Dict[str, Any]:
+                           language: str = 'en', *, audit_id: int | None = None) -> Dict[str, Any]:
+        ap = f"[audit_id={audit_id}] " if audit_id is not None else ""
 
         if not self._genai_client:
-            logger.error("Cannot run analysis: Model not initialised.")
+            logger.error("%sGemini single-pass | phase=abort err=model_not_initialised", ap)
             return self._get_fallback_analysis(company_name, turnover, language)
 
         is_it = (language or 'en').lower().startswith('it')
@@ -514,7 +541,9 @@ Return ONLY valid JSON. remediationPlan: AT LEAST 8 items (mandatory), merging a
             pdf_section = pdf_text if len(pdf_text) <= cap else pdf_text[:cap]
             if len(pdf_text) > cap:
                 logger.warning(
-                    "PDF text longer than GEMINI_FULL_AUDIT_MAX_CHARS=%s — prompt truncated in single-pass call",
+                    "%sGemini single-pass | phase=prompt pdf_chars=%s cap=%s truncated=1",
+                    ap,
+                    len(pdf_text),
                     cap,
                 )
         else:
@@ -569,7 +598,12 @@ Return ONLY valid JSON:
 
         response_text = ""
         try:
-            logger.info(f"Sending request to AI provider ({self._model_name_used})…")
+            logger.info(
+                "%sGemini single-pass | phase=request_start model=%s prompt_chars=%s",
+                ap,
+                self._model_name_used,
+                len(prompt),
+            )
 
             # Handle 429 throttling with backoff + optional model rotation
             last_err = None
@@ -579,25 +613,45 @@ Return ONLY valid JSON:
                         prompt, temperature=0.15, max_output_tokens=8192
                     )
                     last_err = None
+                    logger.info(
+                        "%sGemini single-pass | phase=request_ok attempt=%s model=%s",
+                        ap,
+                        attempt,
+                        self._model_name_used,
+                    )
                     break
                 except Exception as e:
                     last_err = e
                     msg = str(e).lower()
                     is_429 = ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg) or ('quota' in msg)
                     is_404 = ('404' in msg) or ('not found' in msg) or ('no longer available' in msg)
+                    logger.warning(
+                        "%sGemini single-pass | phase=request_err attempt=%s type=%s retryable_429=%s retryable_404=%s err=%s",
+                        ap,
+                        attempt,
+                        type(e).__name__,
+                        is_429,
+                        is_404,
+                        str(e)[:300],
+                    )
                     if not (is_429 or is_404):
                         raise
                     if is_404:
                         # Mark model unavailable for this runtime and move on
                         self._blocked_models.add(self._model_name_used)
-                        logger.warning(f"Blocking unavailable model: {self._model_name_used}")
+                        logger.warning("%sGemini single-pass | blocking model=%s (404)", ap, self._model_name_used)
                         if not self._rotate_model():
-                            logger.warning("No alternative model available after 404")
+                            logger.warning("%sGemini single-pass | no alternative model after 404", ap)
                             break
                         continue
                     # short exponential backoff (keeps request under nginx timeout)
                     sleep_s = 0.6 * (2 ** (attempt - 1))
-                    logger.warning(f"AI provider throttling (attempt {attempt}/5). Sleeping {sleep_s:.1f}s…")
+                    logger.warning(
+                        "%sGemini single-pass | throttle backoff_s=%s next_attempt=%s",
+                        ap,
+                        sleep_s,
+                        attempt + 1,
+                    )
                     time.sleep(sleep_s)
                     if attempt >= 2:
                         self._rotate_model()
@@ -608,23 +662,23 @@ Return ONLY valid JSON:
                 raise last_err
 
             if not response:
-                logger.error("AI provider returned empty response")
+                logger.error("%sGemini single-pass | phase=response err=empty_response_object", ap)
                 return self._get_fallback_analysis(company_name, turnover, language)
 
             # Extract text from response
             response_text = self._response_text(response)
             if not response_text and not getattr(response, 'candidates', None):
-                logger.error(f"Unexpected response format: {type(response)}")
+                logger.error("%sGemini single-pass | phase=response err=unexpected_format type=%s", ap, type(response))
                 return self._get_fallback_analysis(company_name, turnover, language)
 
             if not response_text:
-                logger.error("AI provider returned empty text")
+                logger.error("%sGemini single-pass | phase=response err=empty_text", ap)
                 # Check for safety blocking
                 if hasattr(response, 'prompt_feedback'):
-                    logger.error(f"Prompt feedback: {response.prompt_feedback}")
+                    logger.error("%sGemini single-pass | prompt_feedback=%s", ap, response.prompt_feedback)
                 return self._get_fallback_analysis(company_name, turnover, language)
 
-            logger.info(f"Received AI provider response ({len(response_text)} chars)")
+            logger.info("%sGemini single-pass | phase=response_text ok chars=%s", ap, len(response_text))
 
             # Clean JSON from markdown fences
             if "```json" in response_text:
@@ -651,9 +705,9 @@ Return ONLY valid JSON:
                 try:
                     import json_repair
                     result = json_repair.loads(response_text)
-                    logger.info("Repaired malformed JSON from AI provider")
+                    logger.info("%sGemini single-pass | json_repair ok", ap)
                 except Exception as repair_err:
-                    logger.error(f"JSON repair failed: {repair_err}")
+                    logger.error("%sGemini single-pass | json_repair_failed err=%s", ap, repair_err)
                     raise
 
             # Validate confidenceIndicator
@@ -682,24 +736,25 @@ Return ONLY valid JSON:
             )
 
             logger.info(
-                f"Analysis done. Confidence: "
-                f"{result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A')} "
-                f"Remediation: {len(result.get('remediationPlan', []))} items"
+                "%sGemini single-pass | phase=parse_ok confidence=%s remediation_items=%s",
+                ap,
+                result.get('regulatoryExposureIndicator', {}).get('confidenceIndicator', 'N/A'),
+                len(result.get('remediationPlan', [])),
             )
             return result
 
         except json.JSONDecodeError as je:
-            logger.error(f"AI provider returned invalid JSON: {je}")
-            logger.error(f"Response (first 500): {response_text[:500]}")
+            logger.error("%sGemini single-pass | phase=parse err=json_decode %s", ap, je)
+            logger.error("%sGemini single-pass | response_head=%r", ap, response_text[:500])
             return self._get_fallback_analysis(company_name, turnover, language)
         except Exception as e:
             # If throttled, return a richer fallback (still useful for UI)
             msg = str(e).lower()
             is_429 = ('429' in msg) or ('resource exhausted' in msg) or ('rate limit' in msg) or ('quota' in msg)
             if is_429:
-                logger.error(f"AI throttled (429): {e}")
+                logger.error("%sGemini single-pass | fatal err=throttled_429 %s", ap, e)
             else:
-                logger.error(f"AI Analysis Error: {e}", exc_info=True)
+                logger.error("%sGemini single-pass | fatal type=%s err=%s", ap, type(e).__name__, e, exc_info=True)
             fallback = self._get_fallback_analysis(company_name, turnover, language)
             return self._ensure_minimal_insights(fallback, language, company_name, industry)
 
@@ -1073,6 +1128,7 @@ Return ONLY valid JSON:
                             pdf_text=pdf_text,
                             external_data=external_data,
                             language=language,
+                            audit_id=audit_id,
                         )
                         logger.info("%sSingle-pass model call completed", ap)
                     else:

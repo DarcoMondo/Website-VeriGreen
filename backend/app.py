@@ -7,6 +7,7 @@ from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from services.audit_queue import enqueue_audit_job
+from services.audit_lifecycle import reconcile_stuck_audits_for_user
 from middleware.auth import require_auth
 from database import db, init_db
 
@@ -355,6 +356,7 @@ def list_audits():
         user_sub = request.user.get('sub')
         if not user_sub:
             return jsonify({"error": "User sub missing"}), 401
+        reconcile_stuck_audits_for_user(db.session, user_sub)
         # Raw SQL to avoid ORM/psycopg2 issues with huge results column
         stmt = text("""
             SELECT id, uuid, company_name, industry, turnover, file_name, file_pages,
@@ -397,6 +399,7 @@ def list_audits():
 def get_audit(audit_id):
     """Get a specific audit by ID (must belong to current user)."""
     try:
+        reconcile_stuck_audits_for_user(db.session, request.user['sub'])
         audit = Audit.query.filter_by(
             id=audit_id,
             user_sub=request.user['sub']
