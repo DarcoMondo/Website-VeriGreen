@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState, useMemo } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap, BookMarked } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
@@ -130,6 +130,42 @@ export default function DashboardPage() {
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>
 
+        <div className="mb-6 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-slate-50/80 p-4 sm:p-5 shadow-sm">
+          <h2 className="text-sm font-bold text-emerald-900 flex items-center gap-2 mb-2">
+            <BookMarked className="w-4 h-4 shrink-0" />
+            {t('dashboard.readerGuideTitle')}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            {t('dashboard.readerGuideIntro')}
+          </p>
+          <ol className="space-y-3 text-xs sm:text-sm text-slate-700 list-none">
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">1.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep1Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep1Desc')}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">2.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep2Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep2Desc')}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">3.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep3Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep3Desc')}
+              </span>
+            </li>
+          </ol>
+        </div>
+
         {/* Summary Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
@@ -141,7 +177,10 @@ export default function DashboardPage() {
               <p className="text-sm font-bold text-slate-900 truncate">{companyName}</p>
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
+          <div
+            className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3"
+            title={t('dashboard.complianceScoreHelp')}
+          >
             <div className={`p-2 rounded-lg ${
               displayScore >= 70 ? 'bg-emerald-100' : displayScore >= 40 ? 'bg-amber-100' : 'bg-red-100'
             }`}>
@@ -149,9 +188,10 @@ export default function DashboardPage() {
                 displayScore >= 70 ? 'text-emerald-600' : displayScore >= 40 ? 'text-amber-600' : 'text-red-600'
               }`} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-slate-400 font-medium">{t('dashboard.complianceScore')}</p>
               <p className="text-sm font-bold text-slate-900">{displayScore}/100</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 leading-snug line-clamp-2">{t('dashboard.complianceScoreHelp')}</p>
             </div>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
@@ -185,21 +225,21 @@ export default function DashboardPage() {
               <span className="text-xs text-slate-500">{t('dashboard.scoreDriversSubtitle')}</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {scoreDrivers.slice(0, 6).map((d, i) => (
+              {scoreDrivers.slice(0, 8).map((d, i) => (
                 <div key={i} className="p-3 rounded-lg border border-slate-200 bg-slate-50">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold text-slate-900 leading-snug">{d.title || t('common.notAvailable')}</p>
                     {d.severity ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-white text-slate-700">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-white text-slate-700 shrink-0">
                         {t(`dashboard.remediationImpact.${String(d.severity).toLowerCase()}`, { defaultValue: String(d.severity) })}
                       </span>
                     ) : null}
                   </div>
                   {d.evidence ? (
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{d.evidence}</p>
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed border-l-2 border-emerald-200 pl-2.5">{d.evidence}</p>
                   ) : null}
                   {d.esrsStandard ? (
-                    <p className="text-[10px] text-slate-500 mt-2">{d.esrsStandard}</p>
+                    <p className="text-[10px] text-slate-500 mt-2 font-medium">{d.esrsStandard}</p>
                   ) : null}
                 </div>
               ))}

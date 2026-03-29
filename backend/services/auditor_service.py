@@ -6,6 +6,7 @@ from google.genai import types
 import requests
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any
 from datetime import datetime, timezone
@@ -51,6 +52,58 @@ def _env_int(name: str, default: int) -> int:
         return int(str(raw).strip())
     except (TypeError, ValueError):
         return default
+
+
+def _gemini_max_output_tokens(env_name: str, default: int, hard_cap: int = 16384) -> int:
+    """Cap model output length; raise via env only if answers look truncated (cost scales with output tokens)."""
+    v = _env_int(env_name, default)
+    return max(1024, min(v, hard_cap))
+
+
+def _gemini_temperature(explicit: float | None = None) -> float:
+    """Low temperature (default 0) for reproducible, less speculative JSON."""
+    if explicit is not None:
+        return max(0.0, min(2.0, float(explicit)))
+    try:
+        v = float(os.getenv('GEMINI_TEMPERATURE', '0'))
+    except (TypeError, ValueError):
+        v = 0.0
+    return max(0.0, min(2.0, v))
+
+
+def _gemini_seed() -> int | None:
+    raw = (os.getenv('GEMINI_SEED') or '').strip()
+    if not raw:
+        return None
+    try:
+        return int(raw, 10)
+    except (TypeError, ValueError):
+        return None
+
+
+# Veracity: model must anchor on report text; do not invent quotes or company facts.
+_GROUNDING_RULES = """
+GROUNDING / ANTI-HALLUCINATION (mandatory):
+- The sustainability report body in this prompt (full text, fragment, or merged excerpts) is the ONLY source of truth for verbatim quotes, company-specific facts, figures, dates, targets, and "what the report states".
+- Wikipedia and news snippets are BACKGROUND for cross-check only. Never present them as if they were sentences from the report. Do not invent fines, investigations, or events not supported by the report.
+- remediationPlan[].currentText: MUST be an exact contiguous substring copied from the report when you describe existing wording. If you cannot copy an exact substring, use the required placeholder (e.g. [Quote not found in provided text] / [Citazione non trovata nel testo fornito]) — never a plausible but fabricated quote.
+- greenwashing.claims[].claim: same rule — exact substring from the report, or omit that claim entry entirely.
+- regulatoryExposureIndicator.reasons[] and scoreDrivers[].evidence: each entry must reflect themes or wording actually present. If you cannot tie a line to the text, omit it — do not fabricate to reach a count.
+- Prefer fewer grounded items over filling quotas with generic or invented content. suggestedText and rationale may be prescriptive (they are not quotes from the report).
+"""
+
+
+# Depth targets are ceilings when the document supports them — grounding rules override counts.
+_INSIGHT_DEPTH_BLOCK = """
+INSIGHT DEPTH — human-readable fields (same output language as required above). Obey GROUNDING / ANTI-HALLUCINATION first; omit rather than invent.
+
+- regulatoryExposureIndicator.summary: up to 4–8 sentences; themes must be traceable to THIS document (not a generic CSRD essay).
+- regulatoryExposureIndicator.reasons: up to 8 bullets; each must point to a specific gap, section, metric, or claim evidenced in the document.
+- scoreDrivers: up to 8 items; each "evidence" should include a short verbatim substring from the document (≤200 chars). If no substring fits, skip that driver.
+- greenwashing: set greenwashingRiskSignalsDetected true only if at least one claim uses an exact document substring in claims[].claim; otherwise false and empty lists.
+- csrdGaps: for compliant=false, issues must say what is missing or weak in the document, not a generic law summary alone.
+- remediationPlan[].rationale: 2–3 sentences — "so what" for the team; may reference ESRS/Green Claims but must tie to the specific issue.
+"""
 
 
 class AuditorService:
@@ -163,18 +216,25 @@ class AuditorService:
         self,
         prompt: str,
         *,
-        temperature: float,
+        temperature: float | None = None,
         max_output_tokens: int,
+        response_mime_type: str | None = None,
     ):
         if not self._genai_client:
             raise RuntimeError('Gemini client not initialised')
+        cfg_kw: Dict[str, Any] = {
+            'temperature': _gemini_temperature(temperature),
+            'max_output_tokens': max_output_tokens,
+        }
+        seed = _gemini_seed()
+        if seed is not None:
+            cfg_kw['seed'] = seed
+        if response_mime_type:
+            cfg_kw['response_mime_type'] = response_mime_type
         return self._genai_client.models.generate_content(
             model=self._model_name_used,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=temperature,
-                max_output_tokens=max_output_tokens,
-            ),
+            config=types.GenerateContentConfig(**cfg_kw),
         )
 
     @staticmethod
@@ -253,7 +313,9 @@ class AuditorService:
         for attempt in range(1, 5):
             try:
                 response = self._gemini_generate_content(
-                    prompt, temperature=0.12, max_output_tokens=max_out
+                    prompt,
+                    max_output_tokens=max_out,
+                    response_mime_type='application/json',
                 )
                 last_err = None
                 break
@@ -301,19 +363,29 @@ class AuditorService:
             f'of the sustainability report for {company_name} ({industry}).'
         )
         tail = (
+            'REGOLE: non inventare citazioni; currentText e claim devono essere sottostringhe ESATTE di QUESTO frammento, '
+            'altrimenti stringa vuota o ometti la voce.\n'
             'Restituisci SOLO JSON valido (niente markdown) con questo schema:\n'
             '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
             '"remediationDrafts":[{"issue":"...","currentText":"citazione dal testo","rationale":"..."}], '
             '"esrsSignals":["..."]}\n'
-            'Inserisci solo evidenze presenti in QUESTO frammento. Includi 2–5 remediationDrafts se trovi criticità; '
-            'altrimenti almeno 1 remediationDraft generico sul rischio CSRD per il settore.'
+            'Solo evidenze presenti in QUESTO frammento. regulatoryNotes: fino a 6 punti quando il testo offre spunti; '
+            'ognuno concreto (no frasi generiche). esrsSignals: fino a 6 stringhe legate a ESRS/Green Claims se applicabile. '
+            'greenwashingEvidence: fino a 5 voci; claim/issue solo se supportati dal frammento. '
+            'remediationDrafts: solo se ci sono criticità nel frammento; rationale 2 frasi (perché conta + cosa fare). '
+            'Se il frammento non contiene criticità, remediationDrafts: []. Non riempire con rischi generici di settore.'
             if is_it else
+            'RULES: do not invent quotes; currentText and claims must be EXACT substrings of THIS excerpt, '
+            'otherwise use empty string or omit the entry.\n'
             'Return ONLY valid JSON (no markdown):\n'
             '{"regulatoryNotes":["..."], "greenwashingEvidence":[{"claim":"...","issue":"..."}], '
             '"remediationDrafts":[{"issue":"...","currentText":"quote from excerpt","rationale":"..."}], '
             '"esrsSignals":["..."]}\n'
-            'Only include evidence from THIS excerpt. Include 2–5 remediationDrafts when issues exist; '
-            'otherwise at least 1 draft on CSRD risk for the sector.'
+            'Only evidence from THIS excerpt. regulatoryNotes: up to 6 bullets when the text allows; each specific '
+            '(no generic platitudes). esrsSignals: up to 6 strings tied to ESRS / Green Claims when applicable. '
+            'greenwashingEvidence: up to 5 items; claim/issue only when supported by the excerpt. '
+            'remediationDrafts: only when this excerpt contains real issues; rationale 2 sentences (why it matters + what to do). '
+            'If the excerpt has no issues, remediationDrafts: []. Do not pad with generic sector CSRD boilerplate.'
         )
         prompt = f"""{hdr}
 
@@ -322,7 +394,10 @@ class AuditorService:
 === FINE ===
 
 {tail}"""
-        return self._generate_json_prompt(prompt, max_out=3072)
+        return self._generate_json_prompt(
+            prompt,
+            max_out=_gemini_max_output_tokens('GEMINI_MAX_OUTPUT_CHUNK', 3072, hard_cap=8192),
+        )
 
     def _merge_chunk_findings(
         self,
@@ -392,6 +467,8 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
 {lang_instruction}
 
+{_GROUNDING_RULES}
+
 === INIZIO DOCUMENTO (estratti) ===
 {head}
 === FINE DOCUMENTO (estratti) ===
@@ -417,9 +494,14 @@ Produce the SAME top-level JSON schema as a full audit:
   "evidenceLocker": {{"newsArticles": [], "wikipedia": {{}}, "carbonBenchmark": {{}}}}
 }}
 
-Return ONLY valid JSON. remediationPlan: AT LEAST 8 items (mandatory), merging all chunk drafts; greenwashing.claims: strongest distinct claims."""
+{_INSIGHT_DEPTH_BLOCK}
 
-        result = self._generate_json_prompt(prompt, max_out=8192)
+Return ONLY valid JSON. remediationPlan: merge all grounded chunk drafts first (exact quotes only); add consolidated items only when tied to the document excerpts above — do not invent eight generic rows (the server may append a separate checklist). greenwashing.claims: strongest distinct grounded claims only. scoreDrivers and regulatoryExposureIndicator.reasons: as many as are clearly grounded after merge, no filler."""
+
+        result = self._generate_json_prompt(
+            prompt,
+            max_out=_gemini_max_output_tokens('GEMINI_MAX_OUTPUT_MERGE', 8192),
+        )
         result['evidenceLocker'] = {
             "newsArticles": external_data.get('news_articles', []),
             "wikipedia": external_data.get('wikipedia', {}),
@@ -563,6 +645,8 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
 {lang_instruction}
 
+{_GROUNDING_RULES}
+
 === DOCUMENT TEXT ===
 {pdf_section}
 {wiki_section}
@@ -571,9 +655,11 @@ Company: {company_name} | Industry: {industry} | Turnover: €{turnover:,.0f}
 
 {reference_pack}
 
+{_INSIGHT_DEPTH_BLOCK}
+
 REMEDIATION: For each item provide:
 - issue: Short UI title (same language as required above).
-- rationale: One or two sentences (same language as required above).
+- rationale: Two or three sentences (same language as required above).
 - currentText: EXACT sentence from document when possible; otherwise a clear placeholder in the output language.
 - suggestedText: ESRS / Green-Claims compliant rewrite in the output language (Italian if Italian requested).
 - impact: high|medium|low (business/regulatory impact if left unaddressed).
@@ -582,7 +668,7 @@ REMEDIATION: For each item provide:
 - dueDays: 30|60|90 (recommended timeline).
 - citations: array of 1-3 objects {{"title":"...", "url":"https://..."}}; prefer OFFICIAL REFERENCES above when possible.
 
-MANDATORY: remediationPlan MUST contain AT LEAST 8 distinct items (target 10–12 for a thorough audit). Background processing expects a full remediation set — do not return fewer than 8. Quote real text when found; if no exact match, use a clear placeholder in the output language and still provide suggestedText.
+remediationPlan: list every distinct GROUNDED finding from the document first (verbatim currentText or placeholder). Target up to 12 when the document supports it. Do NOT pad with invented quotes to reach a count — the server appends a standard CSRD checklist when needed. Quote real text only when it is an exact substring of === DOCUMENT TEXT ===; if no exact match, use the placeholder and still provide suggestedText.
 
 Return ONLY valid JSON:
 {{
@@ -610,7 +696,9 @@ Return ONLY valid JSON:
             for attempt in range(1, 6):
                 try:
                     response = self._gemini_generate_content(
-                        prompt, temperature=0.15, max_output_tokens=8192
+                        prompt,
+                        max_output_tokens=_gemini_max_output_tokens('GEMINI_MAX_OUTPUT_SINGLE', 8192),
+                        response_mime_type='application/json',
                     )
                     last_err = None
                     logger.info(
@@ -863,6 +951,104 @@ Return ONLY valid JSON:
 
         return out
 
+    @staticmethod
+    def _normalize_pdf_for_substrings(pdf_text: str) -> str:
+        s = (pdf_text or '').replace('\u00a0', ' ').replace('\r\n', '\n')
+        s = s.lower()
+        s = re.sub(r'\s+', ' ', s)
+        return s.strip()
+
+    @staticmethod
+    def _skip_quote_verification(text: str) -> bool:
+        """True if empty, short, placeholder, or bracketed meta — skip PDF substring check."""
+        t = (text or '').strip()
+        if len(t) < 8:
+            return True
+        low = t.lower()
+        markers = (
+            '[quote', '[citazione', '[cercare', '[search', 'non trovata', 'not found',
+            'not in provided', 'integrare dal report', 'align with full report',
+            'quote not in', 'verify in pdf', 'verificare nel pdf', 'estratto',
+            'non trovata nel testo',
+        )
+        if t.startswith('['):
+            return True
+        return any(m in low for m in markers)
+
+    def _clamp_ungrounded_quotes(
+        self,
+        result: Dict[str, Any],
+        pdf_text: str,
+        language: str,
+    ) -> Dict[str, Any]:
+        """Drop or replace quote fields that are not contiguous substrings of extracted PDF text."""
+        is_it = (language or 'en').lower().startswith('it')
+        placeholder = (
+            '[Citazione non trovata nel testo estratto — verificare nel PDF]'
+            if is_it else
+            '[Quote not found in extracted text — verify in PDF]'
+        )
+        hay = self._normalize_pdf_for_substrings(pdf_text)
+        if len(hay) < 50:
+            return result
+        n_clamped = 0
+
+        for item in result.get('remediationPlan') or []:
+            if not isinstance(item, dict):
+                continue
+            ct = (item.get('currentText') or '').strip()
+            if not ct or self._skip_quote_verification(ct):
+                continue
+            stripped = ct.strip(' \t\n"\'\u201c\u201d\u2018\u2019')
+            needle = self._normalize_pdf_for_substrings(stripped)
+            if len(needle) < 12:
+                continue
+            if needle not in hay:
+                item['currentText'] = placeholder
+                n_clamped += 1
+
+        gw = result.get('greenwashing') or {}
+        claims_raw = gw.get('claims') if isinstance(gw.get('claims'), list) else []
+        kept: List[Dict[str, Any]] = []
+        for c in claims_raw:
+            if not isinstance(c, dict):
+                continue
+            cq = (c.get('claim') or '').strip()
+            if not cq or self._skip_quote_verification(cq):
+                kept.append(c)
+                continue
+            stripped = cq.strip(' \t\n"\'\u201c\u201d\u2018\u2019')
+            needle = self._normalize_pdf_for_substrings(stripped)
+            if len(needle) >= 12 and needle not in hay:
+                n_clamped += 1
+                continue
+            kept.append(c)
+
+        vague_raw = gw.get('vagueTerms') if isinstance(gw.get('vagueTerms'), list) else []
+        vague_kept: List[str] = []
+        for v in vague_raw:
+            if not isinstance(v, str):
+                continue
+            vt = v.strip()
+            if not vt:
+                continue
+            if len(vt) < 4 or self._skip_quote_verification(vt):
+                vague_kept.append(vt)
+                continue
+            vn = self._normalize_pdf_for_substrings(vt)
+            if len(vn) >= 4 and vn not in hay:
+                n_clamped += 1
+                continue
+            vague_kept.append(vt)
+
+        gw = {**gw, 'claims': kept, 'vagueTerms': vague_kept}
+        gw['greenwashingRiskSignalsDetected'] = bool(kept or vague_kept)
+        result['greenwashing'] = gw
+
+        if n_clamped:
+            logger.info('Quote grounding clamp: %s field(s) adjusted or dropped', n_clamped)
+        return result
+
     # ------------------------------------------------------------------
     # Post-process: sempre insight utili (remediation con testo descrittivo, non "—")
     # ------------------------------------------------------------------
@@ -936,18 +1122,16 @@ Return ONLY valid JSON:
         result['remediationPlan'] = norm
 
         gw = result.get('greenwashing') or {}
-        if not (gw.get('vagueTerms') or gw.get('claims')):
-            result['greenwashing'] = {
-                **gw,
-                "greenwashingRiskSignalsDetected": True,
-                "vagueTerms": (
-                    ["sostenibile", "eco-friendly", "ci impegniamo"]
-                    if is_it else
-                    ["sustainable", "eco-friendly", "committed to"]
-                ),
-                "claims": [{"claim": "Cerca nel report frasi tipo 'siamo impegnati', 'sostenibile', 'eco-friendly' senza dati" if is_it else "Search report for phrases like 'committed to', 'sustainable', 'eco-friendly' without data", "issue": "Green Claims richiede metriche e evidenze specifiche" if is_it else "Green Claims requires specific metrics and evidence", "severity": "medium"}],
-            }
-
+        claims = gw.get('claims') if isinstance(gw.get('claims'), list) else []
+        vague = gw.get('vagueTerms') if isinstance(gw.get('vagueTerms'), list) else []
+        claims = [c for c in claims if isinstance(c, dict)]
+        vague = [v for v in vague if isinstance(v, str) and v.strip()]
+        result['greenwashing'] = {
+            **gw,
+            "greenwashingRiskSignalsDetected": bool(claims or vague),
+            "vagueTerms": vague,
+            "claims": claims,
+        }
         # Ensure scoreDrivers has a minimal structure if provided incorrectly
         if not isinstance(result.get('scoreDrivers'), list):
             result['scoreDrivers'] = []
@@ -1219,6 +1403,7 @@ Return ONLY valid JSON:
             audit_result = self._ensure_minimal_insights(
                 audit_result, language, company_name, industry
             )
+            audit_result = self._clamp_ungrounded_quotes(audit_result, pdf_text, language)
 
             # Final confidence validation
             ci = audit_result['regulatoryExposureIndicator'].get('confidenceIndicator')

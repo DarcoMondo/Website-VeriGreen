@@ -63,7 +63,9 @@ services:
       - FLASK_ENV=production
       - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
       - REDIS_URL=redis://redis:6379/0
-      # Optional tuning (also valid on backend): GEMINI_HTTP_TIMEOUT_MS=1800000  GEMINI_MODEL=gemini-2.0-flash  AUDIT_JOB_TIMEOUT=14400  STUCK_PROCESSING_MINUTES=480  STUCK_PENDING_MINUTES=120
+      # Optional: GEMINI_HTTP_TIMEOUT_MS  GEMINI_MODEL  AUDIT_JOB_TIMEOUT  STUCK_*  PDF_*
+      # Output caps (raise only if JSON looks cut off; more output tokens = slightly higher cost):
+      #   GEMINI_MAX_OUTPUT_SINGLE=8192  GEMINI_MAX_OUTPUT_MERGE=8192  GEMINI_MAX_OUTPUT_CHUNK=3072
     volumes:
       - uploads:/app/uploads
       - /var/log:/var/log

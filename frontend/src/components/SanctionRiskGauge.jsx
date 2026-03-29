@@ -109,7 +109,7 @@ export default function SanctionRiskGauge({ riskData }) {
           {t('dashboard.regulatoryExposureIndicatorDesc')}
         </div>
         {summaryText ? (
-          <p className="text-sm text-slate-600 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+          <p className="text-sm text-slate-600 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100 whitespace-pre-wrap leading-relaxed">
             {summaryText}
           </p>
         ) : null}
@@ -118,11 +118,15 @@ export default function SanctionRiskGauge({ riskData }) {
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
               {t('dashboard.riskSignalsIdentified')}
             </p>
-            <ul className="space-y-1.5">
-              {riskData.reasons.slice(0, 4).map((reason, idx) => (
-                <li key={idx} className="text-xs text-slate-600 flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
-                  <span>{reason}</span>
+            <ul className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              {riskData.reasons.map((reason, idx) => (
+                <li key={idx} className="text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+                  <span
+                    className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: getColor() }}
+                    aria-hidden
+                  />
+                  <span className="leading-relaxed">{reason}</span>
                 </li>
               ))}
             </ul>

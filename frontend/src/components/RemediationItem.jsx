@@ -38,6 +38,7 @@ export default function RemediationItem({ item, index, forPdf = false }) {
   const effort = item.effort || null
   const owner = item.owner || null
   const citations = Array.isArray(item.citations) ? item.citations : []
+  const dueDays = item.dueDays != null && item.dueDays !== '' ? item.dueDays : null
 
   const getPriorityColor = (p) => {
     switch (p?.toLowerCase()) {
@@ -106,12 +107,23 @@ export default function RemediationItem({ item, index, forPdf = false }) {
             ) : null}
           </div>
           {rationale ? (
-            <p className="text-sm text-slate-600 leading-relaxed mb-4">{rationale}</p>
+            <div className="mb-4">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                {t('dashboard.rationaleLabel')}
+              </p>
+              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{rationale}</p>
+            </div>
+          ) : null}
+          {dueDays != null ? (
+            <p className="text-sm text-slate-600 mb-4">
+              <span className="font-semibold text-slate-800">{t('dashboard.dueInDays')}:</span>{' '}
+              {t('dashboard.remediationDueDays', { days: dueDays })}
+            </p>
           ) : null}
 
           <div className="flex flex-col gap-4 w-full">
             <div className="p-4 bg-red-50/80 rounded-xl border border-red-100 w-full box-border">
-              <h5 className="text-xs font-semibold text-red-700 flex items-center gap-1 uppercase tracking-wider mb-2">
+              <h5 className="text-xs font-semibold text-red-800 flex items-center gap-1 uppercase tracking-wider mb-2">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 {t('dashboard.incriminatedText')}
               </h5>
@@ -120,7 +132,7 @@ export default function RemediationItem({ item, index, forPdf = false }) {
               </p>
             </div>
             <div className="p-4 bg-emerald-50/80 rounded-xl border border-emerald-100 w-full box-border">
-              <h5 className="text-xs font-semibold text-emerald-700 flex items-center gap-1 uppercase tracking-wider mb-2">
+              <h5 className="text-xs font-semibold text-emerald-800 flex items-center gap-1 uppercase tracking-wider mb-2">
                 <CheckCircle className="w-3.5 h-3.5 shrink-0" />
                 {t('dashboard.remediationAsShouldBe')}
               </h5>
@@ -188,7 +200,7 @@ export default function RemediationItem({ item, index, forPdf = false }) {
           <div className="flex flex-wrap gap-1.5 mb-1">
             {metaLabel(t, 'dashboard.owner', ownerLabel)}
           </div>
-          {rationale ? <p className="text-xs text-slate-500 line-clamp-2">{rationale}</p> : null}
+          {rationale ? <p className="text-xs text-slate-500 line-clamp-3">{rationale}</p> : null}
         </div>
         <div className="shrink-0 mt-1 text-slate-400">
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -197,10 +209,24 @@ export default function RemediationItem({ item, index, forPdf = false }) {
 
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0">
+          {rationale ? (
+            <div className="mb-4 pb-4 border-b border-slate-100">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                {t('dashboard.rationaleLabel')}
+              </p>
+              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{rationale}</p>
+            </div>
+          ) : null}
+          {dueDays != null ? (
+            <p className="text-xs text-slate-500 mb-3">
+              <span className="font-semibold text-slate-700">{t('dashboard.dueInDays')}:</span>{' '}
+              {t('dashboard.remediationDueDays', { days: dueDays })}
+            </p>
+          ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3.5 bg-red-50/50 rounded-xl border border-red-100">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="text-xs font-semibold text-red-700 flex items-center gap-1 uppercase tracking-wider">
+                <h5 className="text-xs font-semibold text-red-800 flex items-center gap-1 uppercase tracking-wider">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   {t('dashboard.incriminatedText')}
                 </h5>
@@ -222,7 +248,7 @@ export default function RemediationItem({ item, index, forPdf = false }) {
 
             <div className="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="text-xs font-semibold text-emerald-700 flex items-center gap-1 uppercase tracking-wider">
+                <h5 className="text-xs font-semibold text-emerald-800 flex items-center gap-1 uppercase tracking-wider">
                   <CheckCircle className="w-3.5 h-3.5" />
                   {t('dashboard.remediationAsShouldBe')}
                 </h5>
