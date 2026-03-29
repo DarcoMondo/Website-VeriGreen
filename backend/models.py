@@ -24,12 +24,6 @@ class User(db.Model):
     updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
                           onupdate=lambda: datetime.now(timezone.utc))
 
-    def to_dict(self):
-        return {
-            'documentLimit': self.document_limit,
-            'scansLimit': self.scans_limit,
-        }
-
 
 class Audit(db.Model):
     __tablename__ = 'audits'
@@ -75,36 +69,6 @@ class Audit(db.Model):
         if include_results:
             data['results'] = self.results
         return data
-
-    def to_summary(self, include_results=True):
-        """Light version for listing (no full results). Set include_results=False to avoid loading results column."""
-        remediation_count = 0
-        greenwashing_detected = False
-        st = self.status or 'completed'
-        if include_results and self.results and st == 'completed':
-            results = self.results if isinstance(self.results, dict) else {}
-            greenwashing = results.get('greenwashing') or {}
-            if isinstance(greenwashing, dict):
-                greenwashing_detected = greenwashing.get('greenwashingRiskSignalsDetected', False)
-            remediation_plan = results.get('remediationPlan') or []
-            if isinstance(remediation_plan, list):
-                remediation_count = len(remediation_plan)
-
-        return {
-            'id': self.id,
-            'uuid': self.uuid or '',
-            'companyName': self.company_name or '',
-            'industry': self.industry or '',
-            'turnover': self.turnover if self.turnover is not None else 0,
-            'fileName': self.file_name or '',
-            'filePages': self.file_pages,
-            'confidenceScore': self.confidence_score,
-            'riskLevel': self.risk_level or ('pending' if st in ('pending', 'processing') else 'medium'),
-            'status': st,
-            'createdAt': self.created_at.isoformat() if self.created_at else None,
-            'remediationCount': remediation_count,
-            'greenwashingDetected': greenwashing_detected,
-        }
 
     def __repr__(self):
         return f'<Audit {self.id}: {self.company_name} ({self.risk_level})>'

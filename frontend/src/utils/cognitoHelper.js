@@ -35,7 +35,7 @@ export async function calculateSecretHash(username, clientId, clientSecret) {
  * Google (federated) users have no local Cognito password — ChangePassword does not apply.
  * Detects Hosted UI / Google IdP via `identities` claim or default `Google_*` username prefix.
  */
-export function isGoogleFederatedFromIdTokenPayload(decoded) {
+function isGoogleFederatedFromIdTokenPayload(decoded) {
   if (!decoded || typeof decoded !== 'object') return false
   const username = String(decoded['cognito:username'] || '')
   if (/^Google_/i.test(username)) return true

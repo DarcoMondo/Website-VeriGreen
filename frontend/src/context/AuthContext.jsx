@@ -21,7 +21,6 @@ export const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [token, setToken] = useState(null)
 
   useEffect(() => {
     // Check if user is already logged in
@@ -32,19 +31,16 @@ export function AuthProvider({ children }) {
           cognitoUser.getSession((err, session) => {
             if (err || !session.isValid()) {
               setUser(null)
-              setToken(null)
               setLoading(false)
               return
             }
             const idToken = session.getIdToken().getJwtToken()
             const decoded = jwtDecode(idToken)
             setUser(userFromIdTokenPayload(decoded))
-            setToken(idToken)
             setLoading(false)
           })
         } catch (error) {
           setUser(null)
-          setToken(null)
           setLoading(false)
         }
       } else {
@@ -82,7 +78,6 @@ export function AuthProvider({ children }) {
     cognitoUser.setSignInUserSession(session)
 
     setUser(userFromIdTokenPayload(decoded))
-    setToken(idToken)
     return Promise.resolve()
   }, [])
 
@@ -127,7 +122,6 @@ export function AuthProvider({ children }) {
             const idToken = result.getIdToken().getJwtToken()
             const decoded = jwtDecode(idToken)
             setUser(userFromIdTokenPayload(decoded))
-            setToken(idToken)
             resolve(result)
           },
           onFailure: (err) => {
@@ -222,7 +216,6 @@ export function AuthProvider({ children }) {
       cognitoUser.signOut()
     }
     setUser(null)
-    setToken(null)
   }
 
   const changePassword = (oldPassword, newPassword) => {
@@ -288,7 +281,6 @@ export function AuthProvider({ children }) {
 
     cognitoUser.signOut()
     setUser(null)
-    setToken(null)
   }
 
   const forgotPassword = (username) => {
@@ -327,10 +319,6 @@ export function AuthProvider({ children }) {
     })
   }
 
-  const getToken = () => {
-    return token
-  }
-
   return (
     <AuthContext.Provider
       value={{
@@ -347,7 +335,6 @@ export function AuthProvider({ children }) {
         deleteAccount,
         forgotPassword,
         confirmPassword,
-        getToken,
         isAuthenticated: !!user
       }}
     >
