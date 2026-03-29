@@ -65,10 +65,14 @@ def require_auth(f):
             return jsonify({"error": "Invalid or expired token"}), 401
         
         # Add user info to request context
+        cognito_username = decoded_token.get('cognito:username')
+        email = decoded_token.get('email')
         request.user = {
             'sub': decoded_token.get('sub'),
-            'email': decoded_token.get('email'),
-            'username': decoded_token.get('cognito:username') or decoded_token.get('email')
+            'email': email,
+            'username': cognito_username or email,
+            # Pool username for AdminDeleteUser (federated users need cognito:username, not sub)
+            'cognito_username': cognito_username or email or decoded_token.get('sub'),
         }
         
         return f(*args, **kwargs)

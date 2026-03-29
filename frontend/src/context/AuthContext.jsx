@@ -14,6 +14,7 @@ import {
   isCognitoHostedUiConfigured,
   startGoogleHostedUiSignIn,
 } from '../utils/cognitoHostedUi'
+import api from '../utils/axiosConfig'
 
 export const AuthContext = createContext(null)
 
@@ -249,49 +250,44 @@ export function AuthProvider({ children }) {
     })
   }
 
-  /** confirmationEmail must match the signed-in account email (case-insensitive). Uses access token — no password (works for Google-only users). */
-  const deleteAccount = (confirmationEmail) => {
-    return new Promise((resolve, reject) => {
-      const cognitoUser = userPool.getCurrentUser()
-      if (!cognitoUser) {
-        reject(new Error('User not authenticated'))
-        return
-      }
+  /**
+   * Deletes DB data + Cognito user via backend AdminDeleteUser (no client OAuth admin scope).
+   * confirmationEmail must match the signed-in account email (case-insensitive).
+   */
+  const deleteAccount = async (confirmationEmail) => {
+    const cognitoUser = userPool.getCurrentUser()
+    if (!cognitoUser) {
+      throw new Error('User not authenticated')
+    }
 
-      const expectedRaw = (user?.email || user?.username || '').trim()
-      if (!expectedRaw) {
-        reject(new Error('NO_ACCOUNT_EMAIL'))
-        return
-      }
-      const expected = expectedRaw.toLowerCase()
-      const provided = (confirmationEmail || '').trim().toLowerCase()
-      if (provided !== expected) {
-        reject(new Error('EMAIL_MISMATCH'))
-        return
-      }
+    const expectedRaw = (user?.email || user?.username || '').trim()
+    if (!expectedRaw) {
+      throw new Error('NO_ACCOUNT_EMAIL')
+    }
+    const expected = expectedRaw.toLowerCase()
+    const provided = (confirmationEmail || '').trim().toLowerCase()
+    if (provided !== expected) {
+      throw new Error('EMAIL_MISMATCH')
+    }
 
-      cognitoUser.getSession((err, session) => {
-        if (err || !session.isValid()) {
-          reject(new Error('Invalid session'))
-          return
-        }
-
-        cognitoUser.deleteUser((delErr, result) => {
-          if (delErr) {
-            const msg = String(delErr.message || delErr.code || '')
-            if (/required scopes/i.test(msg) || /not have required scopes/i.test(msg)) {
-              reject(new Error('COGNITO_MISSING_DELETE_SCOPE'))
-              return
-            }
-            reject(delErr)
-            return
-          }
-          setUser(null)
-          setToken(null)
-          resolve(result)
-        })
+    try {
+      await api.delete('/api/account', {
+        data: { confirmationEmail: confirmationEmail.trim() },
       })
-    })
+    } catch (err) {
+      const code = err?.response?.data?.code
+      if (code === 'EMAIL_MISMATCH') throw new Error('EMAIL_MISMATCH')
+      if (code === 'NO_ACCOUNT_EMAIL') throw new Error('NO_ACCOUNT_EMAIL')
+      if (code === 'NO_COGNITO_USERNAME') throw new Error('NO_COGNITO_USERNAME')
+      if (code === 'ADMIN_DELETE_DISABLED') throw new Error('ADMIN_DELETE_DISABLED')
+      if (code === 'COGNITO_DELETE_FAILED') throw new Error('COGNITO_DELETE_FAILED')
+      const msg = err?.response?.data?.error || err?.message || 'DELETE_FAILED'
+      throw new Error(msg)
+    }
+
+    cognitoUser.signOut()
+    setUser(null)
+    setToken(null)
   }
 
   const forgotPassword = (username) => {

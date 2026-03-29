@@ -10,6 +10,7 @@ from services.audit_queue import enqueue_audit_job
 from services.audit_lifecycle import reconcile_stuck_audits_for_user
 from middleware.auth import require_auth
 from database import db, init_db
+from botocore.exceptions import ClientError
 
 # Load environment variables from .env file in project root
 env_paths = [
@@ -527,6 +528,71 @@ def user_stats():
         db.session.rollback()
         logger.exception("user_stats: %s", e)
         return jsonify({"error": str(e)}), 500
+
+
+# ============================================================
+# DELETE ACCOUNT (server-side Cognito AdminDeleteUser — no extra OAuth scopes)
+# ============================================================
+@app.route('/api/account', methods=['DELETE'])
+@require_auth
+def delete_account():
+    """Remove DB rows and PDFs, then delete the Cognito user. Requires IAM cognito-idp:AdminDeleteUser."""
+    from services.cognito_admin import admin_delete_user
+
+    data = request.get_json() or {}
+    confirmation = (data.get('confirmationEmail') or '').strip().lower()
+    token_email = (request.user.get('email') or '').strip().lower()
+    if not token_email:
+        return jsonify({"error": "Account email not available", "code": "NO_ACCOUNT_EMAIL"}), 400
+    if confirmation != token_email:
+        return jsonify({"error": "Email does not match", "code": "EMAIL_MISMATCH"}), 400
+
+    user_sub = request.user.get('sub')
+    pool_user = (request.user.get('cognito_username') or '').strip()
+    if not user_sub:
+        return jsonify({"error": "Invalid token"}), 401
+    if not pool_user:
+        return jsonify({"error": "Cannot resolve Cognito username", "code": "NO_COGNITO_USERNAME"}), 400
+
+    try:
+        audits = Audit.query.filter_by(user_sub=user_sub).all()
+        for audit in audits:
+            if audit.artifact_path:
+                apath = os.path.join(app.config['UPLOAD_FOLDER'], audit.artifact_path)
+                if os.path.isfile(apath):
+                    try:
+                        os.remove(apath)
+                    except OSError:
+                        pass
+            db.session.delete(audit)
+        db.session.execute(text("DELETE FROM upload_quota_log WHERE user_sub = :sub"), {"sub": user_sub})
+        urow = db.session.get(User, user_sub)
+        if urow:
+            db.session.delete(urow)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        logger.exception("delete_account db: %s", e)
+        return jsonify({"error": "Failed to remove account data"}), 500
+
+    try:
+        admin_delete_user(pool_user)
+    except ClientError as e:
+        err_code = (e.response.get('Error') or {}).get('Code', '')
+        if err_code == 'UserNotFoundException':
+            return jsonify({"message": "Account deleted"}), 200
+        logger.exception("delete_account cognito ClientError: %s", err_code)
+        if err_code == 'AccessDeniedException':
+            return jsonify({
+                "error": "Server missing permission to delete login (IAM: cognito-idp:AdminDeleteUser).",
+                "code": "ADMIN_DELETE_DISABLED",
+            }), 503
+        return jsonify({"error": "Failed to remove login account", "code": "COGNITO_DELETE_FAILED"}), 502
+    except Exception as e:
+        logger.exception("delete_account cognito: %s", e)
+        return jsonify({"error": "Failed to remove login account", "code": "COGNITO_DELETE_FAILED"}), 502
+
+    return jsonify({"message": "Account deleted"}), 200
 
 
 if __name__ == '__main__':

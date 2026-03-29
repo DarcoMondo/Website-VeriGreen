@@ -206,7 +206,9 @@ export default function AccountPage() {
       const code = err?.message
       if (code === 'EMAIL_MISMATCH') setDeleteError(t('account.deleteEmailMismatch'))
       else if (code === 'NO_ACCOUNT_EMAIL') setDeleteError(t('account.deleteEmailUnavailable'))
-      else if (code === 'COGNITO_MISSING_DELETE_SCOPE') setDeleteError(t('account.deleteScopeError'))
+      else if (code === 'NO_COGNITO_USERNAME') setDeleteError(t('account.deleteEmailUnavailable'))
+      else if (code === 'ADMIN_DELETE_DISABLED') setDeleteError(t('account.deleteAdminDisabled'))
+      else if (code === 'COGNITO_DELETE_FAILED') setDeleteError(t('account.deleteCognitoFailed'))
       else setDeleteError(err.message || t('account.deleteFailed'))
       setDeleteLoading(false)
     }
