@@ -103,10 +103,16 @@ export async function startGoogleHostedUiSignIn(postLoginPath = '/upload') {
   sessionStorage.setItem(STORAGE_STATE, state)
   sessionStorage.setItem(STORAGE_POST_LOGIN, postLoginPath)
 
+  // aws.cognito.signin.user.admin is required for Cognito DeleteUser (account deletion) with the access token.
+  // Must also be enabled on the User Pool app client → Hosted UI → Allowed OAuth scopes.
+  const oauthScopes =
+    import.meta.env.VITE_COGNITO_OAUTH_SCOPES?.trim() ||
+    'openid email profile aws.cognito.signin.user.admin'
+
   const params = new URLSearchParams({
     client_id: COGNITO_CLIENT_ID,
     response_type: 'code',
-    scope: 'openid email profile',
+    scope: oauthScopes,
     redirect_uri: redirectUri,
     identity_provider: getGoogleIdentityProvider(),
     state,

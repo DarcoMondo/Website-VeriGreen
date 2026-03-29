@@ -943,6 +943,7 @@
     "deleteEmailMismatch": "That email does not match this account.",
     "deleteEmailUnavailable": "We could not read your account email. Contact support to delete your account.",
     "deleteFailed": "Failed to delete account.",
+    "deleteScopeError": "Your session cannot delete the account yet. Sign out, sign in with Google again, then retry. If it still fails, in AWS Cognito open your app client → Hosted UI and enable the OAuth scope aws.cognito.signin.user.admin (then redeploy the frontend that requests this scope).",
     "deleting": "Deleting...",
     "confirmDeletion": "Confirm Deletion",
     "audits": "Audits",

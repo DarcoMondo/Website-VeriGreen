@@ -278,6 +278,11 @@ export function AuthProvider({ children }) {
 
         cognitoUser.deleteUser((delErr, result) => {
           if (delErr) {
+            const msg = String(delErr.message || delErr.code || '')
+            if (/required scopes/i.test(msg) || /not have required scopes/i.test(msg)) {
+              reject(new Error('COGNITO_MISSING_DELETE_SCOPE'))
+              return
+            }
             reject(delErr)
             return
           }

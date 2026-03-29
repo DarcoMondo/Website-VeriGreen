@@ -943,6 +943,7 @@
     "deleteEmailMismatch": "Questa email non corrisponde all’account connesso.",
     "deleteEmailUnavailable": "Non riusciamo a leggere l’email dell’account. Contattaci per eliminare l’account.",
     "deleteFailed": "Eliminazione account fallita.",
+    "deleteScopeError": "La sessione non ha i permessi per eliminare l’account. Esci, accedi di nuovo con Google e riprova. Se l’errore resta, in AWS Cognito → app client → Hosted UI abilita lo scope OAuth aws.cognito.signin.user.admin e assicurati che il frontend richieda quello scope al login.",
     "deleting": "Eliminazione in corso...",
     "confirmDeletion": "Conferma eliminazione",
     "audits": "Audit",
