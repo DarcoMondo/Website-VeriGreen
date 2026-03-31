@@ -64,9 +64,9 @@ const STEP_KEYS = [
 ]
 
 const STAT_KEYS = [
-  { value: '50,000+', labelKey: 'landing.stats.companies', icon: Building },
+  { value: '~50k', labelKey: 'landing.stats.companies', icon: Building },
   { value: '12', labelKey: 'landing.stats.esrs', icon: FileText },
-  { value: '5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
+  { value: '≤5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
   { value: '100MB', labelKey: 'landing.stats.size', icon: Upload },
 ]
 
@@ -94,8 +94,24 @@ export default function LandingPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', name: 'VeriGreen', url: baseUrl, description: 'AI-powered CSRD and Green Claims Directive compliance auditing.', logo: `${baseUrl}/og-image.jpg` },
-      { '@type': 'WebApplication', name: 'VeriGreen', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: baseUrl, description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+      {
+        '@type': 'Organization',
+        name: 'VeriGreen',
+        url: baseUrl,
+        description:
+          'AI-assisted preliminary screening for sustainability reports: CSRD / ESRS gaps, greenwashing-style wording, and indicative EU regulatory context — not legal advice.',
+        logo: `${baseUrl}/og-image.jpg`,
+      },
+      {
+        '@type': 'WebApplication',
+        name: 'VeriGreen',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: baseUrl,
+        description:
+          'Upload a PDF for a first-pass review against CSRD-related ESRS themes and EU environmental-claim expectations. Outputs are indicative; qualified professionals remain responsible for compliance.',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      },
     ],
   }
 

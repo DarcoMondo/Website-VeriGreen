@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
-import { UserPlus, Mail, Lock, Shield, CheckCircle2 } from 'lucide-react'
+import { UserPlus, Mail, Lock, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import AuthGoogleButton from '../components/AuthGoogleButton'
 import SeoHead from '../components/SeoHead'
@@ -109,14 +109,10 @@ export default function SignupPage() {
         <AuthPageShell>
           <AuthUnifiedLayout>
             <AuthFormHeading eyebrow={t('signup.verifyEyebrow')} title={t('signup.verifyEmailTitle')} />
-            <p className="text-sm text-slate-500 -mt-3 mb-6 leading-relaxed">
-              {t('signup.verificationCodeSent', { email })}
+            <p className="flex items-start gap-2 text-sm text-slate-600 mb-4 -mt-1">
+              <Mail className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
+              <span>{t('signup.verificationCodeSent', { email })}</span>
             </p>
-            <div className="flex justify-center mb-6">
-              <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center">
-                <Shield className="w-8 h-8 text-emerald-600" strokeWidth={1.5} />
-              </div>
-            </div>
             <form onSubmit={handleVerify} className="space-y-3.5">
               <div>
                 <AuthFieldLabel>{t('signup.verificationCode')}</AuthFieldLabel>
@@ -165,14 +161,13 @@ export default function SignupPage() {
       <AuthPageShell>
         <AuthUnifiedLayout>
           <AuthFormHeading eyebrow={t('signup.eyebrow')} title={t('signup.createAccount')} />
-          <p className="text-sm text-slate-500 -mt-3 mb-5 leading-relaxed">{t('signup.subtitle')}</p>
 
           {hostedUiAvailable && (
-            <div className="mb-5 space-y-3">
+            <div className="mb-4 space-y-2.5">
               <AuthGoogleButton loading={googleLoading} onClick={handleGoogleSignUp}>
                 {googleLoading ? t('signup.googleRedirecting') : t('signup.continueWithGoogle')}
               </AuthGoogleButton>
-              <p className="text-[11px] text-slate-500 text-center leading-snug px-1">
+              <p className="text-[10px] sm:text-[11px] text-slate-500 text-center leading-snug px-1">
                 <Trans
                   i18nKey="auth.googleLegalNote"
                   components={{
