@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap, BookMarked } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap, BookMarked, LayoutDashboard, History as HistoryIcon, Upload as UploadIcon } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
@@ -49,12 +49,6 @@ export default function DashboardPage() {
     }
   }, [auditData])
 
-  useLayoutEffect(() => {
-    if (!auditData) {
-      navigate('/history', { replace: true })
-    }
-  }, [auditData, navigate])
-
   useEffect(() => {
     if (!auditData) {
       return
@@ -71,7 +65,39 @@ export default function DashboardPage() {
   }, [auditData, safeAuditData, location, riskLocked])
 
   if (!auditData || !safeAuditData) {
-    return null
+    return (
+      <AppBackofficeShell>
+        <div className="max-w-lg mx-auto">
+          <div className="card text-center p-8 sm:p-10 border-slate-200/90 shadow-lg shadow-slate-200/40">
+            <div className="inline-flex rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100 mb-6">
+              <LayoutDashboard className="w-10 h-10 text-emerald-600" strokeWidth={1.75} />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
+              {t('dashboard.hubTitle')}
+            </h1>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-8 max-w-md mx-auto">
+              {t('dashboard.hubSubtitle')}
+            </p>
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3">
+              <Link
+                to="/history"
+                className="btn-primary inline-flex items-center justify-center gap-2 py-3.5 rounded-xl shadow-md"
+              >
+                <HistoryIcon className="w-5 h-5 shrink-0" />
+                {t('dashboard.openHistory')}
+              </Link>
+              <Link
+                to="/upload"
+                className="btn-secondary inline-flex items-center justify-center gap-2 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50"
+              >
+                <UploadIcon className="w-5 h-5 shrink-0" />
+                {t('nav.uploadReport')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </AppBackofficeShell>
+    )
   }
 
   const handleDelete = async () => {

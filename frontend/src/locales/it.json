@@ -415,7 +415,9 @@
     "placeholderName": "Il tuo nome",
     "placeholderEmail": "tuo@esempio.com",
     "placeholderMessage": "Scrivi qui il tuo messaggio",
-    "responseTime": "Tempi di risposta: di solito entro 24–48 ore."
+    "responseTime": "Tempi di risposta: di solito entro 24–48 ore.",
+    "back": "Indietro",
+    "backAria": "Torna alla pagina precedente"
   },
   "scanning": {
     "analyzing": "Analisi di {{company}}",
@@ -492,6 +494,9 @@
   },
   "dashboard": {
     "loading": "Caricamento dati audit...",
+    "hubTitle": "Dashboard",
+    "hubSubtitle": "Nessun report è aperto in questa sessione. Apri un audit dalla cronologia o carica un nuovo PDF: punteggi, rischi e piano di rimedio compaiono qui dopo il caricamento.",
+    "openHistory": "Cronologia audit",
     "goToUpload": "Vai alla pagina Upload",
     "audits": "Audit",
     "company": "Azienda",
