@@ -475,13 +475,13 @@ export default function LandingPage() {
                 className="order-1 sm:order-2 inline-flex flex-col items-center sm:items-end gap-1.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 rounded-lg"
                 aria-label={t('landing.footer.gdprBadgeAria')}
               >
-                <span className="rounded-lg bg-white p-2 sm:p-2.5 ring-1 ring-white/10 shadow-sm transition group-hover:ring-emerald-400/30">
+                <span className="rounded-lg bg-white p-2.5 sm:p-3 ring-1 ring-white/10 shadow-sm transition group-hover:ring-emerald-400/30">
                   <img
                     src="/images/gdpr-compliant-badge.png"
                     alt=""
-                    className="h-9 sm:h-10 w-auto max-h-10 object-contain object-center"
-                    width={120}
-                    height={40}
+                    className="h-12 sm:h-14 w-auto max-h-14 object-contain object-center"
+                    width={144}
+                    height={48}
                     loading="lazy"
                     decoding="async"
                   />
