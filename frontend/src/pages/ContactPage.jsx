@@ -52,18 +52,18 @@ export default function ContactPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900/92 via-emerald-900/85 to-slate-900/92" />
 
         <header className="absolute top-0 left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5">
-          <div className="max-w-4xl mx-auto w-full flex flex-row items-center justify-between gap-3">
+          <div className="max-w-4xl mx-auto w-full flex flex-row items-center justify-between gap-3 rounded-2xl border border-white/40 bg-white/95 px-3 py-2.5 shadow-lg shadow-black/20 backdrop-blur-md sm:px-4">
             <button
               type="button"
               onClick={handleBack}
               aria-label={t('contact.backAria')}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-sm font-semibold text-white/90 backdrop-blur-md transition-colors hover:border-white/50 hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/90 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900/90"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100 hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0 opacity-95" strokeWidth={2.25} aria-hidden />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={2.25} aria-hidden />
               {t('contact.back')}
             </button>
             <div className="shrink-0">
-              <LanguageSwitcher variant="compact" light />
+              <LanguageSwitcher variant="compact" light={false} />
             </div>
           </div>
         </header>

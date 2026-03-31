@@ -1,49 +1,91 @@
+import { useState, useRef, useEffect, useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChevronDown } from 'lucide-react'
 
 const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'it', label: 'Italiano' },
+  { code: 'en', flagUrl: 'https://flagcdn.com/w40/gb.png', label: 'English' },
+  { code: 'it', flagUrl: 'https://flagcdn.com/w40/it.png', label: 'Italiano' },
 ]
 
-/**
- * Selettore lingua con <select> nativo: stesso pattern di molti siti istituzionali ed e-commerce,
- * accessibile da tastiera e screen reader, senza bandiere (le bandiere ≠ lingue — es. inglese non è solo UK).
- */
 export default function LanguageSwitcher({ variant = 'default', light = false, className = '' }) {
   const { t, i18n } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef(null)
+  const labelId = useId()
 
-  const value =
-    LANGUAGES.find((l) => i18n.resolvedLanguage?.startsWith(l.code))?.code ||
-    LANGUAGES.find((l) => i18n.language?.startsWith(l.code))?.code ||
-    'en'
+  const currentLang =
+    LANGUAGES.find((l) => i18n.resolvedLanguage?.startsWith(l.code)) ||
+    LANGUAGES.find((l) => i18n.language?.startsWith(l.code)) ||
+    LANGUAGES[0]
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleSelect = (lang) => {
+    i18n.changeLanguage(lang.code)
+    setOpen(false)
+  }
 
   const compact = variant === 'compact'
-  const padding = compact ? 'pl-3 pr-9 py-2' : 'pl-3.5 pr-10 py-2.5'
-  const textSize = 'text-sm font-medium'
+  const baseClasses = compact
+    ? 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border'
+    : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border'
 
-  const theme = light
-    ? 'text-white border-white/35 bg-white/10 hover:bg-white/15 focus:border-white/55 focus:ring-emerald-400/50'
-    : 'text-slate-800 border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 focus:border-emerald-400 focus:ring-emerald-500/25'
+  const themeClasses = light
+    ? 'text-slate-900 bg-white/95 border-slate-200/90 shadow-md hover:bg-white hover:border-slate-300'
+    : 'text-slate-700 hover:text-emerald-700 bg-white border-slate-200 hover:border-emerald-200 hover:bg-emerald-50/60 shadow-sm'
 
   return (
-    <div className={className}>
-      <label htmlFor="verigreen-lang-select" className="sr-only">
+    <div ref={containerRef} className={`relative ${className}`}>
+      <span id={labelId} className="sr-only">
         {t('common.selectLanguage')}
-      </label>
-      <select
-        id="verigreen-lang-select"
-        value={value}
-        onChange={(e) => i18n.changeLanguage(e.target.value)}
+      </span>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className={`${baseClasses} ${themeClasses}`}
         title={t('common.selectLanguage')}
-        aria-label={t('common.selectLanguage')}
-        className={`${padding} ${textSize} w-full min-w-[8.5rem] max-w-full cursor-pointer rounded-lg border shadow-sm transition-colors focus:outline-none focus:ring-2 ${theme}`}
+        aria-labelledby={labelId}
+        aria-haspopup="listbox"
+        aria-expanded={open}
       >
-        {LANGUAGES.map((lang) => (
-          <option key={lang.code} value={lang.code}>
-            {lang.label}
-          </option>
-        ))}
-      </select>
+        <img src={currentLang.flagUrl} alt="" className="w-5 h-4 object-cover rounded-sm shrink-0" />
+        <span>{currentLang.label}</span>
+        <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-labelledby={labelId}
+          className="absolute right-0 mt-1.5 min-w-[11rem] py-1 bg-white rounded-xl shadow-xl border border-slate-200 z-[100]"
+        >
+          {LANGUAGES.map((lang) => (
+            <button
+              key={lang.code}
+              type="button"
+              role="option"
+              aria-selected={currentLang.code === lang.code}
+              onClick={() => handleSelect(lang)}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
+                currentLang.code === lang.code
+                  ? 'bg-emerald-50 text-emerald-800 font-medium'
+                  : 'text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <img src={lang.flagUrl} alt="" className="w-6 h-5 object-cover rounded-sm shrink-0" />
+              <span>{lang.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
