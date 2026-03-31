@@ -167,8 +167,7 @@
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "gdpr": {
-      "pill": "Attento alla privacy UE",
-      "blurb": "Trattiamo i dati personali come descritto nell’informativa privacy e ci orientiamo ai principi GDPR. Non è una certificazione di conformità legale."
+      "pill": "Attento alla privacy UE"
     },
     "contact": {
       "badge": "Contattaci",
@@ -259,7 +258,8 @@
     "footer": {
       "tagline": "Prima lettura assistita da AI su PDF di sostenibilità, orientata a CSRD / ESRS e alle attese UE sui green claims. Output indicativo — non è parere legale.",
       "gdprCompliant": "Pratiche privacy UE",
-      "gdprBadgeCaption": "Vedi informativa",
+      "gdprBadgeAria": "Informativa privacy: come trattiamo i dati personali. Il distintivo è illustrativo, non una certificazione ufficiale.",
+      "gdprBadgeCaption": "Informativa privacy — dettagli e diritti",
       "poweredBy": "Powered by AI",
       "navigation": "Navigazione",
       "regulation": "Normativa",

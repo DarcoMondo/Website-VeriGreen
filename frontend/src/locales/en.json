@@ -167,8 +167,7 @@
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "gdpr": {
-      "pill": "EU privacy–minded",
-      "blurb": "We process personal data as described in our Privacy Policy and aim to follow GDPR principles. This is not a legal certification of compliance."
+      "pill": "EU privacy–minded"
     },
     "contact": {
       "badge": "Contact us",
@@ -259,7 +258,8 @@
     "footer": {
       "tagline": "AI-assisted first look at sustainability PDFs for CSRD / ESRS themes and EU green-claim expectations. Indicative output — not legal advice.",
       "gdprCompliant": "EU privacy practices",
-      "gdprBadgeCaption": "See policy",
+      "gdprBadgeAria": "Privacy Policy: how we process personal data. The badge is illustrative, not an official certification.",
+      "gdprBadgeCaption": "Privacy Policy — details & your rights",
       "poweredBy": "Powered by AI",
       "navigation": "Navigation",
       "regulation": "Regulation",
