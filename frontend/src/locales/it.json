@@ -107,10 +107,10 @@
       "size": "Dimensione massima supportata"
     },
     "regulation": {
-      "badge": "Il panorama normativo",
+      "badge": "Cosa cambia in Europa",
       "title": "Il reporting di sostenibilità UE {{highlight}}",
-      "titleHighlight": "è ora obbligatorio",
-      "intro": "La direttiva CSRD e la proposta Green Claims Directive stanno trasformando il modo in cui le aziende riportano sulla sostenibilità. La non conformità comporta sanzioni fino al 5% del fatturato annuale (Art. 51)."
+      "titleHighlight": "è più stringente",
+      "intro": "L’UE chiede report di sostenibilità più chiari e messaggi ambientali dimostrabili, non slogan. In caso di violazioni gravi le multe possono arrivare fino al 5% del fatturato annuo (quadro CSRD)."
     },
     "features": {
       "badge": "Funzionalità",
@@ -185,12 +185,12 @@
       "signIn": "Accedi"
     },
     "regulationBullets": {
-      "csrdTitle": "Il CSRD si applica a 50.000+ aziende UE",
-      "csrdDesc": "Dal FY2024, le grandi aziende devono rendicontare secondo i 12 standard ESRS, con le PMI dal 2026.",
-      "greenClaimsTitle": "La Green Claims Directive vieta termini vaghi",
-      "greenClaimsDesc": "Termini come \"eco-friendly\", \"verde\" o \"climate neutral\" sono vietati senza prove scientifiche e verifica terza parte.",
-      "penaltiesTitle": "Sanzioni fino al 5% del fatturato annuale",
-      "penaltiesDesc": "L'Art. 51 CSRD autorizza gli Stati membri a imporre sanzioni finanziarie proporzionali al fatturato."
+      "csrdTitle": "Molte più aziende devono pubblicare bilanci di sostenibilità",
+      "csrdDesc": "Le grandi imprese forniscono già dati dettagliati su clima, lavoro e governance; altre entrano a scaglioni. Numeri e testi devono essere coerenti e verificabili.",
+      "greenClaimsTitle": "Basta parole “verdi” senza prove",
+      "greenClaimsDesc": "Frasi come eco-friendly, neutrale in carbonio o 100% green vanno supportate da evidenze solide e spesso da controlli esterni—altrimenti sono fuori regola.",
+      "penaltiesTitle": "Multe che possono pesare sul fatturato",
+      "penaltiesDesc": "Ogni Stato applica le proprie regole, ma per report incompleti o dichiarazioni ambientali fuorvianti le sanzioni possono essere molto elevate."
     },
     "regulationExample": {
       "label": "Esempio: dichiarazione greenwash rilevata",

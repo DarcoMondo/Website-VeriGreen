@@ -107,10 +107,10 @@
       "size": "Max Report Size Supported"
     },
     "regulation": {
-      "badge": "The Regulatory Landscape",
-      "title": "EU Sustainability Reporting {{highlight}}",
-      "titleHighlight": "Is Now Mandatory",
-      "intro": "The Corporate Sustainability Reporting Directive (CSRD) and the proposed Green Claims Directive are transforming how companies report on sustainability. Non-compliance carries penalties of up to 5% of annual turnover under Article 51."
+      "badge": "What’s changing in the EU",
+      "title": "EU sustainability reporting {{highlight}}",
+      "titleHighlight": "is getting stricter",
+      "intro": "EU rules now expect clearer sustainability reports and green claims you can back up—not buzzwords. Serious breaches can mean fines up to 5% of annual turnover under the CSRD framework."
     },
     "features": {
       "badge": "Features",
@@ -185,12 +185,12 @@
       "signIn": "Sign In"
     },
     "regulationBullets": {
-      "csrdTitle": "CSRD applies to 50,000+ EU companies",
-      "csrdDesc": "From FY2024, large companies must report under the 12 European Sustainability Reporting Standards (ESRS), with SMEs following from 2026.",
-      "greenClaimsTitle": "Green Claims Directive bans vague language",
-      "greenClaimsDesc": "Terms like \"eco-friendly\", \"green\", or \"climate neutral\" are prohibited without robust scientific evidence and third-party verification.",
-      "penaltiesTitle": "Penalties up to 5% of annual turnover",
-      "penaltiesDesc": "CSRD Article 51 empowers Member States to impose financial penalties proportionate to turnover for non-compliant reporting."
+      "csrdTitle": "Far more firms must publish sustainability information",
+      "csrdDesc": "Large companies already file detailed data on climate, people, and governance; others join on a phased timetable. Figures and wording must stay consistent and stand up to review.",
+      "greenClaimsTitle": "Fluffy “green” wording is under tighter checks",
+      "greenClaimsDesc": "Phrases like eco-friendly, climate neutral, or 100% green need solid proof—and often independent checks—or they risk breaking EU rules on environmental claims.",
+      "penaltiesTitle": "Fines can scale with how much you earn",
+      "penaltiesDesc": "Each country sets the details, but sanctions for weak reports or misleading green messages can be severe."
     },
     "regulationExample": {
       "label": "Example: Greenwash Claim Detected",
