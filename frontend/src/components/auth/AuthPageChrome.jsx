@@ -11,8 +11,11 @@ export function AuthPageShell({ children }) {
       </div>
       <AuthNav />
       <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
-        <div className="flex flex-1 w-full min-h-0 items-center justify-center px-4 sm:px-6 py-6 sm:py-10 overflow-y-auto overscroll-y-contain">
-          {children}
+        {/* min-h-full + justify-center: short forms stay visually centered; tall signup scrolls with breathing room top/bottom */}
+        <div className="flex flex-1 w-full min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
+          <div className="flex w-full min-h-full flex-col justify-center px-5 sm:px-8 py-9 pb-14 sm:py-11 sm:pb-[4.5rem]">
+            {children}
+          </div>
         </div>
       </div>
     </div>
@@ -24,7 +27,7 @@ export function AuthUnifiedLayout({ children }) {
   return (
     <div className="w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xl shadow-slate-200/40 ring-1 ring-emerald-500/10 min-h-0">
       <div className="h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" aria-hidden />
-      <div className="px-5 py-6 sm:px-8 sm:py-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
+      <div className="px-5 py-7 sm:px-8 sm:py-9 pb-[max(1.75rem,env(safe-area-inset-bottom))]">{children}</div>
     </div>
   )
 }
