@@ -5,6 +5,7 @@ import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Cl
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 import SeoHead from '../components/SeoHead'
+import AppBackofficeShell from '../components/AppBackofficeShell'
 import api from '../utils/axiosConfig'
 
 const INDUSTRY_KEYS = [
@@ -237,7 +238,7 @@ export default function UploadPage() {
         description={t('seo.upload.description')}
         keywords={t('seo.upload.keywords')}
       />
-      <div className="min-h-screen p-4 sm:p-6 lg:p-8 page-enter">
+      <AppBackofficeShell>
       <div className="max-w-6xl mx-auto">
         {/* Welcome Header */}
         <div className="mb-8">
@@ -653,7 +654,7 @@ export default function UploadPage() {
           </div>
         )}
       </div>
-    </div>
+      </AppBackofficeShell>
     </>
   )
 }

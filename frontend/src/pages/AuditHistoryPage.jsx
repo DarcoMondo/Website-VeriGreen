@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import api from '../utils/axiosConfig'
+import AppBackofficeShell from '../components/AppBackofficeShell'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 
@@ -211,17 +212,17 @@ export default function AuditHistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <AppBackofficeShell className="flex flex-col items-center justify-center py-24">
         <div className="text-center">
           <Loader2 className="w-10 h-10 text-emerald-600 animate-spin mx-auto mb-4" />
           <p className="text-slate-500 text-sm">{t('history.loadingHistory')}</p>
         </div>
-      </div>
+      </AppBackofficeShell>
     )
   }
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 page-enter">
+    <AppBackofficeShell>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
@@ -291,7 +292,7 @@ export default function AuditHistoryPage() {
         )}
 
         {/* Audit List */}
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-sm shadow-slate-200/40 ring-1 ring-slate-100/70">
           {/* Toolbar */}
           <div className="p-3.5 border-b border-slate-100 flex flex-col sm:flex-row gap-2.5 items-start sm:items-center justify-between">
             <div className="relative flex-1 max-w-sm">
@@ -476,6 +477,6 @@ export default function AuditHistoryPage() {
           )}
         </div>
       </div>
-    </div>
+    </AppBackofficeShell>
   )
 }

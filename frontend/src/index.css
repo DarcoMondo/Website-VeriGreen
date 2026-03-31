@@ -42,7 +42,7 @@
   }
   
   .card {
-    @apply bg-white rounded-xl shadow-sm hover:shadow-md p-6 border border-slate-200 transition-shadow duration-300;
+    @apply bg-white rounded-xl shadow-sm shadow-slate-200/30 hover:shadow-md hover:shadow-slate-200/45 p-6 border border-slate-200/90 ring-1 ring-slate-100/50 transition-shadow duration-300;
   }
   
   .input-field {

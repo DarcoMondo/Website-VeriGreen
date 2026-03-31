@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../components/Toast'
 import api from '../utils/axiosConfig'
+import AppBackofficeShell from '../components/AppBackofficeShell'
 
 const PLAN_ICONS = {
   free: Sparkles,
@@ -216,7 +217,7 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 lg:p-8 page-enter pb-16">
+    <AppBackofficeShell>
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Page header */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -544,6 +545,6 @@ export default function AccountPage() {
           )}
         </section>
       </div>
-    </div>
+    </AppBackofficeShell>
   )
 }

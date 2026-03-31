@@ -11,6 +11,7 @@ import FineEstimator from '../components/FineEstimator'
 import RemediationItem from '../components/RemediationItem'
 import { saveAuditAsPdf } from '../utils/saveAuditPdf'
 import api from '../utils/axiosConfig'
+import AppBackofficeShell from '../components/AppBackofficeShell'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
@@ -121,7 +122,7 @@ export default function DashboardPage() {
   const scoreDrivers = Array.isArray(safeAuditData.scoreDrivers) ? safeAuditData.scoreDrivers : []
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 page-enter">
+    <AppBackofficeShell>
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-sm text-slate-400 mb-6">
@@ -178,7 +179,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div
-            className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3"
+            className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300"
             title={t('dashboard.complianceScoreHelp')}
           >
             <div className={`p-2 rounded-lg ${
@@ -194,7 +195,7 @@ export default function DashboardPage() {
               <p className="text-[10px] text-slate-400 mt-0.5 leading-snug line-clamp-2">{t('dashboard.complianceScoreHelp')}</p>
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
             <div className={`p-2 rounded-lg ${
               riskLevel === 'low' ? 'bg-emerald-100' : riskLevel === 'medium' ? 'bg-amber-100' : 'bg-red-100'
             }`}>
@@ -207,7 +208,7 @@ export default function DashboardPage() {
               <p className="text-sm font-bold text-slate-900 capitalize">{riskLevel}</p>
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
             <div className={`p-2 rounded-lg ${remediationCount > 0 ? 'bg-amber-100' : 'bg-emerald-100'}`}>
               <Zap className={`w-5 h-5 ${remediationCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`} />
             </div>
@@ -284,31 +285,40 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 border-b border-slate-200 mb-6">
+        {/* Tabs — segmented control */}
+        <div
+          className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center rounded-2xl bg-slate-100/95 p-1.5 ring-1 ring-slate-200/70 shadow-inner"
+          role="tablist"
+        >
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'dashboard'}
             onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-all duration-200 border-b-2 rounded-t-lg ${
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
               activeTab === 'dashboard'
-                ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                ? 'bg-white text-emerald-800 shadow-md shadow-slate-200/50 ring-1 ring-slate-200/80'
+                : 'text-slate-600 hover:bg-white/60 hover:text-slate-800'
             }`}
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-4 h-4 shrink-0" />
             {t('dashboard.auditOverview')}
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'remediation'}
             onClick={() => setActiveTab('remediation')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-all duration-200 border-b-2 rounded-t-lg ${
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
               activeTab === 'remediation'
-                ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                ? 'bg-white text-emerald-800 shadow-md shadow-slate-200/50 ring-1 ring-slate-200/80'
+                : 'text-slate-600 hover:bg-white/60 hover:text-slate-800'
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="w-4 h-4 shrink-0" />
             {t('dashboard.remediation')}
             {remediationCount > 0 && (
-              <span className="ml-1 px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-700 rounded-full">
+              <span className="ml-0.5 min-w-[1.25rem] px-2 py-0.5 text-center text-xs font-bold bg-amber-100 text-amber-800 rounded-full tabular-nums">
                 {remediationCount}
               </span>
             )}
@@ -486,6 +496,6 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
-    </div>
+    </AppBackofficeShell>
   )
 }

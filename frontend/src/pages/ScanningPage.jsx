@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CheckCircle2, Loader2, Shield, Database, Newspaper, Calculator, Lightbulb, AlertTriangle } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import api from '../utils/axiosConfig'
+import AppBackofficeShell from '../components/AppBackofficeShell'
 
 const STEP_KEYS = [
   { id: 1, labelKey: 'scanning.step1Label', detailKey: 'scanning.step1Detail', icon: Shield },
@@ -134,7 +135,7 @@ export default function ScanningPage() {
   }, [uploadData, navigate, setAuditData])
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 page-enter">
+    <AppBackofficeShell className="flex flex-col items-center justify-center">
       <div className="w-full max-w-3xl">
         {/* Header */}
         <div className="text-center mb-8">
@@ -306,6 +307,6 @@ export default function ScanningPage() {
           </div>
         )}
       </div>
-    </div>
+    </AppBackofficeShell>
   )
 }
