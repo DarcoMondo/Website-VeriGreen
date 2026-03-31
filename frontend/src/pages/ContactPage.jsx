@@ -5,7 +5,6 @@ import LanguageSwitcher from '../components/LanguageSwitcher'
 import SeoHead from '../components/SeoHead'
 import LandingContactForm from '../components/LandingContactForm'
 import ContactLeadIntro from '../components/ContactLeadIntro'
-import BrandMarkLink from '../components/BrandMarkLink'
 
 const VALID_PLANS = ['Free', 'Pro', 'Business', 'Enterprise']
 
@@ -51,26 +50,26 @@ export default function ContactPage() {
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900/92 via-emerald-900/85 to-slate-900/92" />
-        <div className="absolute top-4 right-4 z-20">
-          <LanguageSwitcher variant="compact" light />
-        </div>
 
-        <div className="relative z-10 min-h-screen py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto w-full">
-            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label={t('contact.backAria')}
-                className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-200 hover:border-white/40 hover:bg-white/18 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/90 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900/80 active:scale-[0.98]"
-              >
-                <ArrowLeft className="h-4 w-4 shrink-0 opacity-90" strokeWidth={2.25} aria-hidden />
-                {t('contact.back')}
-              </button>
-              <div className="hidden h-8 w-px shrink-0 bg-white/20 sm:block" aria-hidden />
-              <BrandMarkLink to="/" variant="light" className="sm:pl-1" />
+        <header className="absolute top-0 left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5">
+          <div className="max-w-4xl mx-auto w-full flex flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label={t('contact.backAria')}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-sm font-semibold text-white/90 backdrop-blur-md transition-colors hover:border-white/50 hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/90 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900/90"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0 opacity-95" strokeWidth={2.25} aria-hidden />
+              {t('contact.back')}
+            </button>
+            <div className="shrink-0">
+              <LanguageSwitcher variant="compact" light />
             </div>
+          </div>
+        </header>
 
+        <div className="relative z-10 min-h-screen px-4 sm:px-6 lg:px-8 pt-[4.75rem] sm:pt-[5.25rem] pb-12 sm:pb-16">
+          <div className="max-w-4xl mx-auto w-full">
             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6 sm:p-8 text-left">
               <ContactLeadIntro titleAs="h1" />
               <LandingContactForm

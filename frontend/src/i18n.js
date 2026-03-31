@@ -15,8 +15,10 @@ i18n
     fallbackLng: 'en',
     supportedLngs: ['en', 'it'],
     interpolation: { escapeValue: false },
+    // Prima scelta salvata (localStorage), altrimenti lingua del browser, poi <html lang>.
+    // Coerente con l’aspettativa tipica: preferenza esplicita vince; prima visita segue il dispositivo.
     detection: {
-      order: ['localStorage'],
+      order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
       lookupLocalStorage: 'verigreen_lang',
     },

@@ -17,8 +17,8 @@
   },
   "notFound": {
     "code": "404",
-    "title": "Pagina non trovata",
-    "description": "Questa pagina non esiste oppure il link non è più valido. Controlla l’indirizzo oppure torna alla home.",
+    "title": "Questa pagina non c’è più",
+    "description": "L’indirizzo potrebbe essere sbagliato o la pagina è stata spostata. Ti riportiamo al punto di partenza.",
     "ctaHome": "Torna alla home",
     "ctaLogin": "Accedi",
     "ctaDashboard": "Dashboard"

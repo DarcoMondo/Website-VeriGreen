@@ -1,89 +1,49 @@
-import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown } from 'lucide-react'
 
 const LANGUAGES = [
-  { code: 'en', flagUrl: 'https://flagcdn.com/w40/gb.png', label: 'English' },
-  { code: 'it', flagUrl: 'https://flagcdn.com/w40/it.png', label: 'Italiano' },
+  { code: 'en', label: 'English' },
+  { code: 'it', label: 'Italiano' },
 ]
 
+/**
+ * Selettore lingua con <select> nativo: stesso pattern di molti siti istituzionali ed e-commerce,
+ * accessibile da tastiera e screen reader, senza bandiere (le bandiere ≠ lingue — es. inglese non è solo UK).
+ */
 export default function LanguageSwitcher({ variant = 'default', light = false, className = '' }) {
   const { t, i18n } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef(null)
 
-  const currentLang = LANGUAGES.find(l => i18n.language?.startsWith(l.code)) || LANGUAGES[0]
+  const value =
+    LANGUAGES.find((l) => i18n.resolvedLanguage?.startsWith(l.code))?.code ||
+    LANGUAGES.find((l) => i18n.language?.startsWith(l.code))?.code ||
+    'en'
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+  const compact = variant === 'compact'
+  const padding = compact ? 'pl-3 pr-9 py-2' : 'pl-3.5 pr-10 py-2.5'
+  const textSize = 'text-sm font-medium'
 
-  const handleSelect = (lang) => {
-    i18n.changeLanguage(lang.code)
-    setOpen(false)
-  }
-
-  const baseClasses = variant === 'compact'
-    ? 'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border'
-    : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border'
-
-  const themeClasses = light
-    ? 'text-white/90 hover:text-white hover:bg-white/10 border-white/30 hover:border-white/50'
-    : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border-slate-200 hover:border-emerald-200'
+  const theme = light
+    ? 'text-white border-white/35 bg-white/10 hover:bg-white/15 focus:border-white/55 focus:ring-emerald-400/50'
+    : 'text-slate-800 border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 focus:border-emerald-400 focus:ring-emerald-500/25'
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className={`${baseClasses} ${themeClasses}`}
+    <div className={className}>
+      <label htmlFor="verigreen-lang-select" className="sr-only">
+        {t('common.selectLanguage')}
+      </label>
+      <select
+        id="verigreen-lang-select"
+        value={value}
+        onChange={(e) => i18n.changeLanguage(e.target.value)}
         title={t('common.selectLanguage')}
         aria-label={t('common.selectLanguage')}
-        aria-haspopup="listbox"
-        aria-expanded={open}
+        className={`${padding} ${textSize} w-full min-w-[8.5rem] max-w-full cursor-pointer rounded-lg border shadow-sm transition-colors focus:outline-none focus:ring-2 ${theme}`}
       >
-        <img
-          src={currentLang.flagUrl}
-          alt=""
-          className="w-5 h-4 object-cover rounded-sm"
-        />
-        <span>{currentLang.label}</span>
-        <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && (
-        <div
-          role="listbox"
-          className="absolute right-0 mt-1.5 min-w-[160px] py-1 bg-white rounded-xl shadow-xl border border-slate-200 z-[100]"
-        >
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.code}
-              role="option"
-              aria-selected={currentLang.code === lang.code}
-              onClick={() => handleSelect(lang)}
-              className={`w-full flex items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
-                currentLang.code === lang.code
-                  ? 'bg-emerald-50 text-emerald-700 font-medium'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <img
-                src={lang.flagUrl}
-                alt=""
-                className="w-6 h-5 object-cover rounded-sm"
-              />
-              <span>{lang.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+        {LANGUAGES.map((lang) => (
+          <option key={lang.code} value={lang.code}>
+            {lang.label}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

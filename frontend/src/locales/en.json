@@ -17,8 +17,8 @@
   },
   "notFound": {
     "code": "404",
-    "title": "Page not found",
-    "description": "This page doesn’t exist, or the link is out of date. Check the URL or go back to the home page.",
+    "title": "This page has wandered off",
+    "description": "The address may be wrong or the page was moved. Let’s get you back to familiar ground.",
     "ctaHome": "Back to home",
     "ctaLogin": "Sign in",
     "ctaDashboard": "Dashboard"
