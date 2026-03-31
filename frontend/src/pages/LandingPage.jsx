@@ -98,7 +98,8 @@ export default function LandingPage() {
         '@type': 'Organization',
         name: 'VeriGreen',
         url: baseUrl,
-        description: t('seo.home.description'),
+        description:
+          'AI-assisted preliminary screening for sustainability reports: CSRD / ESRS gaps, greenwashing-style wording, and indicative EU regulatory context — not legal advice.',
         logo: `${baseUrl}/og-image.jpg`,
       },
       {
@@ -107,7 +108,8 @@ export default function LandingPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         url: baseUrl,
-        description: t('seo.home.description'),
+        description:
+          'Upload a PDF for a first-pass review against CSRD-related ESRS themes and EU environmental-claim expectations. Outputs are indicative; qualified professionals remain responsible for compliance.',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       },
     ],

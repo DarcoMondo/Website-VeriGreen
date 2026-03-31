@@ -89,7 +89,7 @@
     "terms": "Termini"
   },
   "landing": {
-    "badge": "CSRD (2022/2464) · ESRS · green claims e dichiarazioni ambientali UE",
+    "badge": "CSRD (2022/2464) · ESRS · contesto green claims UE",
     "heroTitle": "Individua il rischio {{highlight}} prima della pubblicazione",
     "heroHighlight": "tipo greenwashing",
     "heroSubtitle": "Carica il PDF del report di sostenibilità per una prima lettura chiara con AI: dove mancano elementi in stile ESRS, quali frasi chiedono più prove e cosa sistemare dopo. Risultato indicativo — non è parere legale né audit legale obbligatorio.",
@@ -117,7 +117,7 @@
       "title": "Segnali chiari per un {{highlight}}",
       "titleHighlight": "report più solido",
       "subtitle": "Un caricamento, un output ordinato: gap, rischi di linguaggio, bozze di testo e riferimenti utili — in linguaggio semplice.",
-      "f1Title": "Verifica linguaggio a rischio greenwashing",
+      "f1Title": "Controllo stile greenwashing",
       "f1Desc": "Evidenzia affermazioni ambientali troppo generiche o forti che possono richiedere confini, metriche o prove più chiare — in linea con attese in stile CSRD e con la Direttiva (UE) 2024/1788 sui green claims (in vigore; date chiave dal 27 settembre 2026).",
       "f2Title": "Spunti su gap CSRD / ESRS",
       "f2Desc": "Mette in luce temi che spesso mancano in stile ESRS (clima, inquinamento, lavoro, governance, ecc.) usando i 12 ESRS (ESRS 1 e 2, E1–E5, S1–S4, G1). È un aiuto a checklist, non una certificazione.",
@@ -163,12 +163,12 @@
       "tailored": "personalizzato"
     },
     "trust": {
-      "badge": "Affidabilità e chiarezza",
+      "badge": "Affidabilità",
       "title": "Tutto ciò che serve per procedere",
-      "subtitle": "Limiti trasparenti, output supportati da evidenze e un percorso di upgrade lineare."
+      "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "gdpr": {
-      "pill": "Privacy e GDPR (UE)"
+      "pill": "Attento alla privacy UE"
     },
     "contact": {
       "badge": "Contattaci",

@@ -89,7 +89,7 @@
     "terms": "Terms"
   },
   "landing": {
-    "badge": "CSRD (2022/2464) · ESRS · EU green claims & environmental statements",
+    "badge": "CSRD (2022/2464) · ESRS · EU green claims context",
     "heroTitle": "Catch {{highlight}} risk before publication",
     "heroHighlight": "greenwashing-style",
     "heroSubtitle": "Upload your sustainability PDF for a clear, AI-assisted first review: where ESRS-style disclosures look thin, wording may need proof, and what to fix next. Indicative only — not a legal opinion or statutory audit.",
@@ -165,10 +165,10 @@
     "trust": {
       "badge": "Trust & clarity",
       "title": "Everything you need to move forward",
-      "subtitle": "Transparent limits, evidence-backed outputs, and a straightforward upgrade path."
+      "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "gdpr": {
-      "pill": "Privacy & GDPR (EU)"
+      "pill": "EU privacy–minded"
     },
     "contact": {
       "badge": "Contact us",
