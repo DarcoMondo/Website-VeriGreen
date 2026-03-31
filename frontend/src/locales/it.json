@@ -17,9 +17,9 @@
   },
   "seo": {
     "home": {
-      "title": "VeriGreen | Audit conformità CSRD con intelligenza artificiale",
-      "description": "Audit di conformità CSRD e Green Claims Directive con AI. Analizza i report di sostenibilità, individua il greenwashing e ottieni piani di remediation — con un solo caricamento.",
-      "keywords": "CSRD, Green Claims Directive, conformità sostenibilità, rilevamento greenwashing, ESRS, conformità UE, audit report di sostenibilità"
+      "title": "VeriGreen | Audit CSRD, ESRS e greenwashing (IA)",
+      "description": "Audit IA per CSRD / ESRS e Green Claims: analizza i report, individua il greenwashing, piani di rimedio—un upload PDF.",
+      "keywords": "CSRD, ESRS, Green Claims Directive, audit report sostenibilità, greenwashing, conformità UE, PDF"
     },
     "login": {
       "title": "Accedi | VeriGreen — screening report CSRD ed ESRS",
@@ -260,7 +260,8 @@
     "footer": {
       "tagline": "Audit di conformità CSRD con AI. Rileva greenwashing, identifica gap normativi e genera piani di rimedio — tutto in una piattaforma.",
       "gdprCompliant": "Conforme al GDPR",
-      "gdprBadgeCaption": "Conforme",
+      "gdprBadgeAria": "Informativa privacy — come usiamo i dati. Distintivo illustrativo, non sigillo ufficiale.",
+      "gdprBadgeCaption": "Informativa privacy",
       "poweredBy": "Powered by AI",
       "navigation": "Navigazione",
       "regulation": "Normativa",
@@ -415,7 +416,6 @@
     "placeholderName": "Il tuo nome",
     "placeholderEmail": "tuo@esempio.com",
     "placeholderMessage": "Scrivi qui il tuo messaggio",
-    "backToHome": "Torna alla home",
     "responseTime": "Tempi di risposta: di solito entro 24–48 ore."
   },
   "scanning": {
@@ -631,7 +631,6 @@
     "disclaimerBody": "Questa analisi è prodotta solo a scopo informativo e di pre-audit. Non costituisce consulenza legale, certificazione o determinazione di conformità. La valutazione finale spetta a professionisti qualificati. È un sistema assistito da AI per screening anticipato e controllo qualità, utile a individuare possibili aree da approfondire nelle prime fasi del reporting."
   },
   "legal": {
-    "backHome": "Torna alla home",
     "backApp": "Torna all’app",
     "privacy": {
       "title": "Informativa sulla privacy",

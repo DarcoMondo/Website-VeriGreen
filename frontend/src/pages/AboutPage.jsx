@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Shield, Target, FileText, AlertCircle, ArrowLeft } from 'lucide-react'
+import { Shield, Target, FileText, AlertCircle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import SeoHead from '../components/SeoHead'
+import BrandMarkLink from '../components/BrandMarkLink'
 
 export default function AboutPage() {
   const { t } = useTranslation()
@@ -21,13 +21,7 @@ export default function AboutPage() {
         {!isAuthenticated ? (
           <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
             <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-600 font-medium text-sm transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4 shrink-0" />
-                {t('contact.backToHome')}
-              </Link>
+              <BrandMarkLink to="/" />
               <LanguageSwitcher variant="compact" />
             </div>
           </header>

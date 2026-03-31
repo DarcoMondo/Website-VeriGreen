@@ -17,9 +17,9 @@
   },
   "seo": {
     "home": {
-      "title": "VeriGreen | AI-Powered CSRD Compliance Auditing",
-      "description": "AI-powered CSRD and Green Claims Directive compliance auditing. Scan sustainability reports, detect greenwashing, and get actionable remediation plans — all in one upload.",
-      "keywords": "CSRD, Green Claims Directive, sustainability compliance, greenwashing detection, ESRS, EU compliance, sustainability report audit"
+      "title": "VeriGreen | CSRD, ESRS & greenwashing audit (AI)",
+      "description": "AI audit for CSRD / ESRS and Green Claims: scan sustainability reports, catch greenwashing, get remediation plans—one PDF upload.",
+      "keywords": "CSRD, ESRS, Green Claims Directive, sustainability report audit, greenwashing, EU compliance, PDF"
     },
     "login": {
       "title": "Sign in | VeriGreen — CSRD & ESRS sustainability screening",
@@ -260,7 +260,8 @@
     "footer": {
       "tagline": "AI-powered CSRD compliance auditing. Detect greenwashing, identify regulatory gaps, and generate remediation plans — all in one platform.",
       "gdprCompliant": "GDPR compliant",
-      "gdprBadgeCaption": "Compliant",
+      "gdprBadgeAria": "Privacy Policy — how we use your data. Badge is illustrative, not an official seal.",
+      "gdprBadgeCaption": "Privacy Policy",
       "poweredBy": "Powered by AI",
       "navigation": "Navigation",
       "regulation": "Regulation",
@@ -415,7 +416,6 @@
     "placeholderName": "Your name",
     "placeholderEmail": "you@example.com",
     "placeholderMessage": "Write your message here",
-    "backToHome": "Back to home",
     "responseTime": "Response time: usually within 24–48 hours."
   },
   "scanning": {
@@ -631,7 +631,6 @@
     "disclaimerBody": "This analysis is generated for informational and pre-audit purposes only. It does not constitute legal advice, certification, or a determination of regulatory compliance. Final assessment must be performed by qualified professionals. This is an AI-assisted early-warning and quality screening system to help identify potential areas for further review early in the reporting process."
   },
   "legal": {
-    "backHome": "Back to home",
     "backApp": "Back to app",
     "privacy": {
       "title": "Privacy Policy",

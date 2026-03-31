@@ -94,8 +94,24 @@ export default function LandingPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', name: 'VeriGreen', url: baseUrl, description: 'AI-powered CSRD and Green Claims Directive compliance auditing.', logo: `${baseUrl}/og-image.jpg` },
-      { '@type': 'WebApplication', name: 'VeriGreen', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: baseUrl, description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+      {
+        '@type': 'Organization',
+        name: 'VeriGreen',
+        url: baseUrl,
+        description:
+          'AI-powered CSRD, ESRS and Green Claims audit: scan sustainability reports for greenwashing and compliance gaps.',
+        logo: `${baseUrl}/og-image.jpg`,
+      },
+      {
+        '@type': 'WebApplication',
+        name: 'VeriGreen',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: baseUrl,
+        description:
+          'Upload a sustainability PDF for CSRD / ESRS-style checks, greenwashing signals, and remediation guidance.',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      },
     ],
   }
 
@@ -444,10 +460,14 @@ export default function LandingPage() {
         <footer className="bg-slate-900 border-t border-slate-800 py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-              <div className="flex items-center gap-2">
+              <Link
+                to="/"
+                className="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+                aria-label="VeriGreen — home"
+              >
                 <Shield className="w-5 h-5 text-emerald-400" />
                 <span className="font-bold text-white">Veri<span className="text-emerald-400">Green</span></span>
-              </div>
+              </Link>
               <p className="text-slate-400 text-sm text-center md:text-left max-w-md">{t('landing.footer.tagline')}</p>
               <div className="flex flex-wrap justify-center gap-4">
                 <button onClick={() => scrollToSection('features')} className="text-slate-400 hover:text-emerald-400 text-sm transition-colors">{t('nav.features')}</button>
@@ -458,8 +478,30 @@ export default function LandingPage() {
                 <Link to={primaryCta} className="text-emerald-400 hover:text-emerald-300 font-semibold text-sm">{primaryCtaLabel}</Link>
               </div>
             </div>
-            <div className="mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <p className="text-sm text-slate-500">{t('landing.footer.copyright', { year: new Date().getFullYear() })}</p>
+            <div className="mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <p className="text-sm text-slate-500 text-center sm:text-left order-2 sm:order-1">
+                {t('landing.footer.copyright', { year: new Date().getFullYear() })}
+              </p>
+              <Link
+                to="/privacy"
+                className="order-1 sm:order-2 inline-flex flex-col items-center sm:items-end gap-1.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 rounded-lg"
+                aria-label={t('landing.footer.gdprBadgeAria')}
+              >
+                <span className="rounded-lg bg-white p-2 sm:p-2.5 ring-1 ring-white/10 shadow-sm transition group-hover:ring-emerald-400/30">
+                  <img
+                    src="/images/gdpr-compliant-badge.png"
+                    alt=""
+                    className="h-9 sm:h-10 w-auto max-h-10 object-contain object-center"
+                    width={120}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                <span className="text-[10px] text-slate-500 group-hover:text-emerald-400/90 transition-colors max-w-[11rem] text-center sm:text-right leading-tight">
+                  {t('landing.footer.gdprBadgeCaption')}
+                </span>
+              </Link>
             </div>
           </div>
         </footer>

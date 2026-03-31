@@ -19,10 +19,11 @@ export function AuthPageShell({ children }) {
   )
 }
 
-/** Single centered card — standard login / sign-up form */
+/** Single centered card — aligned with landing pricing / contact panels */
 export function AuthUnifiedLayout({ children }) {
   return (
-    <div className="w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xl min-h-0">
+    <div className="w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xl shadow-slate-200/40 ring-1 ring-emerald-500/10 min-h-0">
+      <div className="h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" aria-hidden />
       <div className="px-5 py-6 sm:px-8 sm:py-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
     </div>
   )
@@ -52,11 +53,11 @@ export function AuthFormHeading({ eyebrow, title }) {
   return (
     <div className="mb-5 sm:mb-6">
       {eyebrow ? (
-        <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-3">
+        <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full mb-3 border border-emerald-100">
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
     </div>
   )
 }

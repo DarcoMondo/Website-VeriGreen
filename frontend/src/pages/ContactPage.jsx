@@ -1,10 +1,10 @@
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft } from 'lucide-react'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import SeoHead from '../components/SeoHead'
 import LandingContactForm from '../components/LandingContactForm'
 import ContactLeadIntro from '../components/ContactLeadIntro'
+import BrandMarkLink from '../components/BrandMarkLink'
 
 const VALID_PLANS = ['Free', 'Pro', 'Business', 'Enterprise']
 
@@ -46,13 +46,9 @@ export default function ContactPage() {
 
         <div className="relative z-10 min-h-screen py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto w-full">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-white/90 hover:text-white mb-8 font-medium transition-colors text-sm"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              {t('contact.backToHome')}
-            </Link>
+            <div className="mb-8">
+              <BrandMarkLink to="/" variant="light" />
+            </div>
 
             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6 sm:p-8 text-left">
               <ContactLeadIntro titleAs="h1" />
