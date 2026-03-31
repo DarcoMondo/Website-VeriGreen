@@ -15,6 +15,14 @@
     "toggleMenu": "Toggle menu",
     "notAvailable": "N/A"
   },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "This page doesn’t exist, or the link is out of date. Check the URL or go back to the home page.",
+    "ctaHome": "Back to home",
+    "ctaLogin": "Sign in",
+    "ctaDashboard": "Dashboard"
+  },
   "seo": {
     "home": {
       "title": "VeriGreen | CSRD, ESRS & greenwashing audit (AI)",
@@ -59,6 +67,11 @@
     "authCallback": {
       "title": "Completing sign-in | VeriGreen",
       "description": "Secure authentication in progress. You will be redirected to your VeriGreen workspace shortly."
+    },
+    "notFound": {
+      "title": "404 | Page not found — VeriGreen",
+      "description": "The page you requested does not exist or has been moved.",
+      "keywords": "404, VeriGreen"
     }
   },
   "auth": {

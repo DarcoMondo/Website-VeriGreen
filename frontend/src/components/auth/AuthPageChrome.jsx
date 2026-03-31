@@ -11,11 +11,10 @@ export function AuthPageShell({ children }) {
       </div>
       <AuthNav />
       <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
+        {/* justify-start: long signup/login forms scroll from the top; avoid vertical centering in scroll area (felt “stuck” to bottom on 13"). */}
         <div className="flex flex-1 w-full min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
-          {/* Large bottom padding + optional spacer: visible gap above dock / home indicator on 13" MacBooks */}
-          <div className="flex w-full min-h-full flex-col justify-center px-5 sm:px-8 box-border pt-8 sm:pt-10 pb-[max(12rem,calc(env(safe-area-inset-bottom,0px)+10rem))] sm:pb-[max(14rem,calc(env(safe-area-inset-bottom,0px)+11rem))]">
-            {children}
-            <div className="h-10 sm:h-14 shrink-0 pointer-events-none" aria-hidden />
+          <div className="w-full flex flex-col items-center px-5 sm:px-8 box-border pt-8 sm:pt-10 pb-[max(10rem,calc(env(safe-area-inset-bottom,0px)+8rem))] sm:pb-[max(12rem,calc(env(safe-area-inset-bottom,0px)+9rem))]">
+            <div className="w-full max-w-md">{children}</div>
           </div>
         </div>
       </div>
@@ -26,7 +25,7 @@ export function AuthPageShell({ children }) {
 /** Single centered card — aligned with landing pricing / contact panels */
 export function AuthUnifiedLayout({ children }) {
   return (
-    <div className="w-full max-w-md mx-auto mb-2 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xl shadow-slate-200/40 ring-1 ring-emerald-500/10 min-h-0">
+    <div className="w-full max-w-md mx-auto mb-6 sm:mb-10 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xl shadow-slate-200/40 ring-1 ring-emerald-500/10 min-h-0">
       <div className="h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" aria-hidden />
       <div className="px-5 py-7 sm:px-8 sm:py-9 pb-[max(2rem,calc(env(safe-area-inset-bottom,0px)+1.25rem))]">{children}</div>
     </div>
