@@ -168,8 +168,7 @@
       "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
     },
     "gdpr": {
-      "pill": "GDPR compliant",
-      "blurb": "We process data in line with GDPR. Built to be a secure, transparent app."
+      "pill": "GDPR compliant"
     },
     "contact": {
       "badge": "Contact us",

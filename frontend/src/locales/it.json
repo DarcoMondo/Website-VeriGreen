@@ -168,8 +168,7 @@
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "gdpr": {
-      "pill": "Conforme GDPR",
-      "blurb": "I dati sono trattati in linea con il GDPR. Un’app pensata per essere sicura e trasparente."
+      "pill": "Conforme GDPR"
     },
     "contact": {
       "badge": "Contattaci",

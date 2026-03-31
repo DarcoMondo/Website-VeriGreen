@@ -5,7 +5,7 @@ import {
   FileSearch, Wrench, BarChart3, AlertTriangle,
   ArrowRight, Zap, ChevronDown, BookOpen, FileText,
   Scale, Leaf, CreditCard, Sparkles,
-  Building, TrendingUp, Eye, ShieldCheck, Lock
+  Building, TrendingUp, Eye, ShieldCheck
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
@@ -396,18 +396,6 @@ export default function LandingPage() {
                 <p className="text-slate-600 text-sm">{t('landing.trust.subtitle')}</p>
               </div>
             </AnimatedSection>
-            <div
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto mb-10 px-4 py-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/70"
-              role="note"
-            >
-              <div className="flex items-center gap-2 shrink-0" aria-hidden>
-                <ShieldCheck className="w-10 h-10 text-emerald-600" strokeWidth={1.75} />
-                <Lock className="w-8 h-8 text-slate-600" strokeWidth={1.75} />
-              </div>
-              <p className="text-sm text-slate-700 text-center sm:text-left leading-snug">
-                {t('landing.gdpr.blurb')}
-              </p>
-            </div>
             <div className="grid sm:grid-cols-2 gap-4 mb-10">
               {[
                 { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
