@@ -17,9 +17,9 @@
   },
   "seo": {
     "home": {
-      "title": "VeriGreen | Pre-audit AI su CSRD, ESRS e green claims UE",
-      "description": "Screening preliminare di PDF di sostenibilità con AI: spunti in stile ESRS, linguaggio a rischio greenwashing, contesto CSRD (2022/2464) e regole UE sulle dichiarazioni ambientali (2024/1788). Esito indicativo—non parere né attestazione.",
-      "keywords": "CSRD, Direttiva (UE) 2022/2464, ESRS, rendicontazione di sostenibilità, dichiarazioni ambientali, Direttiva (UE) 2024/1788, greenwashing, pre-audit, PDF sostenibilità, UE"
+      "title": "VeriGreen | Audit conformità CSRD con intelligenza artificiale",
+      "description": "Audit di conformità CSRD e Green Claims Directive con AI. Analizza i report di sostenibilità, individua il greenwashing e ottieni piani di remediation — con un solo caricamento.",
+      "keywords": "CSRD, Green Claims Directive, conformità sostenibilità, rilevamento greenwashing, ESRS, conformità UE, audit report di sostenibilità"
     },
     "login": {
       "title": "Accedi | VeriGreen — screening report CSRD ed ESRS",
@@ -89,10 +89,10 @@
     "terms": "Termini"
   },
   "landing": {
-    "badge": "CSRD (2022/2464) · ESRS · contesto green claims UE",
-    "heroTitle": "Individua il rischio {{highlight}} prima della pubblicazione",
-    "heroHighlight": "tipo greenwashing",
-    "heroSubtitle": "Carica il PDF del report di sostenibilità per una prima lettura chiara con AI: dove mancano elementi in stile ESRS, quali frasi chiedono più prove e cosa sistemare dopo. Risultato indicativo — non è parere legale né audit legale obbligatorio.",
+    "badge": "Conformità CSRD e Green Claims Directive",
+    "heroTitle": "Ferma il {{highlight}} prima che fermi te",
+    "heroHighlight": "greenwashing",
+    "heroSubtitle": "Audit di conformità con AI che analizza i report di sostenibilità, rileva dichiarazioni fuorvianti e genera un piano di rimedio — tutto in un upload.",
     "startAudit": "Avvia il tuo audit",
     "seeHowItWorks": "Scopri come funziona",
     "uploadNewReport": "Carica nuovo report",
@@ -101,44 +101,44 @@
     "poweredByAI": "Powered by AI",
     "loggedInAs": "Accesso come",
     "stats": {
-      "companies": "Soggetti nel perimetro CSRD (ordine di grandezza UE)",
-      "esrs": "Insieme ESRS sotto il CSRD (12 standard)",
-      "fine": "Art. 51 CSRD — tetto sanzioni (sul fatturato)",
-      "size": "Dimensione massima del PDF caricabile"
+      "companies": "Aziende interessate dal CSRD",
+      "esrs": "Standard ESRS coperti",
+      "fine": "Multa massima (Art. 51)",
+      "size": "Dimensione massima supportata"
     },
     "regulation": {
-      "badge": "Le norme UE che contano per il tuo report",
-      "title": "Obblighi di informativa sulla sostenibilità {{highlight}}",
-      "titleHighlight": "per molte imprese UE",
-      "intro": "La direttiva sulla rendicontazione di sostenibilità delle imprese (CSRD), Direttiva (UE) 2022/2464, allarga il numero di soggetti che devono pubblicare informazioni dettagliate sulla sostenibilità. I contenuti seguono gli European Sustainability Reporting Standards (ESRS) adottati dalla Commissione. Per le dichiarazioni ambientali valgono regole UE più stringenti con la Direttiva (UE) 2024/1788 (date chiave dal 27 settembre 2026). L’articolo 51 CSRD consente agli Stati membri sanzioni amministrative; per le persone giuridiche il tetto può arrivare fino al 5% del fatturato netto mondiale annuo — la disciplina nazionale definisce come si applica nella pratica."
+      "badge": "Il panorama normativo",
+      "title": "Il reporting di sostenibilità UE {{highlight}}",
+      "titleHighlight": "è ora obbligatorio",
+      "intro": "La direttiva CSRD e la proposta Green Claims Directive stanno trasformando il modo in cui le aziende riportano sulla sostenibilità. La non conformità comporta sanzioni fino al 5% del fatturato annuale (Art. 51)."
     },
     "features": {
-      "badge": "Cosa fa VeriGreen",
-      "title": "Segnali chiari per un {{highlight}}",
-      "titleHighlight": "report più solido",
-      "subtitle": "Un caricamento, un output ordinato: gap, rischi di linguaggio, bozze di testo e riferimenti utili — in linguaggio semplice.",
-      "f1Title": "Controllo stile greenwashing",
-      "f1Desc": "Evidenzia affermazioni ambientali troppo generiche o forti che possono richiedere confini, metriche o prove più chiare — in linea con attese in stile CSRD e con la Direttiva (UE) 2024/1788 sui green claims (in vigore; date chiave dal 27 settembre 2026).",
-      "f2Title": "Spunti su gap CSRD / ESRS",
-      "f2Desc": "Mette in luce temi che spesso mancano in stile ESRS (clima, inquinamento, lavoro, governance, ecc.) usando i 12 ESRS (ESRS 1 e 2, E1–E5, S1–S4, G1). È un aiuto a checklist, non una certificazione.",
-      "f3Title": "Testi suggeriti e passi successivi",
-      "f3Desc": "Propone riscritture e una lista prioritaria da far rivedere a Legale e Sostenibilità. La versione finale resta sempre vostra.",
-      "f4Title": "Fascia sanzioni illustrativa (art. 51 CSRD)",
-      "f4Desc": "Mostra solo una fascia illustrativa basata sul fatturato — non una previsione di quanto chiederà un’autorità. L’articolo 51 fissa un massimo che gli Stati possono usare nelle sanzioni.",
+      "badge": "Funzionalità",
+      "title": "Tutto ciò che serve per la {{highlight}}",
+      "titleHighlight": "piena conformità",
+      "subtitle": "Un toolkit completo per la conformità con AI. Dal rilevamento al rimedio, ogni aspetto coperto.",
+      "f1Title": "Rilevamento greenwashing con AI",
+      "f1Desc": "Il motore AI analizza i report di sostenibilità rispetto a CSRD e Green Claims Directive, segnalando dichiarazioni vaghe, fuorvianti o non supportate.",
+      "f2Title": "Gap analysis CSRD",
+      "f2Desc": "Individua disclosure ESRS mancanti, metriche incomplete e sezioni non conformi. Breakdown gap-by-gap sui 12 standard ESRS.",
+      "f3Title": "Motore di rimedio intelligente",
+      "f3Desc": "Non solo problemi: anche le soluzioni. L'AI genera riscritture precise, suggerisce fonti e fornisce un piano d'azione prioritizzato.",
+      "f4Title": "Stima sanzioni normative",
+      "f4Desc": "Calcola l'esposizione potenziale alle sanzioni dell'Art. 51 CSRD (fino al 5% del fatturato). Valuta il rischio prima di pubblicare.",
       "f5Title": "Evidence Locker",
       "f5Desc": "Confronta le tue dichiarazioni con dati reali — notizie, Wikipedia, benchmark settoriali — per verificare ogni affermazione.",
-      "f6Title": "Punteggio indicativo",
-      "f6Desc": "Un indicatore in stile 0–100 riassume la confidenza del modello sui segnali — non è un certificato di conformità legale e non sostituisce l’assurance."
+      "f6Title": "Confidence Scoring",
+      "f6Desc": "Un punteggio 0–100 mostra il livello di conformità con breakdown visivi per categoria e standard ESRS."
     },
     "howItWorks": {
       "badge": "Come funziona",
-      "title": "Dal PDF alla revisione strutturata {{highlight}}",
-      "titleHighlight": "in 3 passaggi",
-      "subtitle": "Senza integrazioni IT. Carichi il report e ricevi risultati leggibili da condividere in azienda.",
+      "title": "Da upload a conformità {{highlight}}",
+      "titleHighlight": "in 3 step",
+      "subtitle": "Nessuna configurazione complessa. Nessun consulente. Carica il report e ottieni subito insight conformi.",
       "step1": "Carica il report",
       "step1Desc": "Trascina il report di sostenibilità in PDF. Supportiamo file fino a 100MB.",
       "step2": "L'AI analizza tutto",
-      "step2Desc": "Il modello legge il testo estratto, lo confronta con temi in stile ESRS e riferimenti normativi UE e aggiunge, dove serve, un contesto esterno leggero (notizie, fonti pubbliche).",
+      "step2Desc": "Il motore AI legge ogni dichiarazione, incrocia le normative UE e verifica le fonti esterne.",
       "step3": "Risultati azionabili",
       "step3Desc": "Ricevi una dashboard di conformità con punteggi, gap, livelli di rischio e piano di rimedio passo-passo.",
       "readyCta": "Pronto per il tuo audit?",
@@ -168,7 +168,8 @@
       "subtitle": "Limiti chiari, output supportati da evidenze e un semplice percorso di upgrade."
     },
     "gdpr": {
-      "pill": "Attento alla privacy UE"
+      "pill": "Conforme GDPR",
+      "blurb": "I dati sono trattati in linea con il GDPR. Un’app pensata per essere sicura e trasparente."
     },
     "contact": {
       "badge": "Contattaci",
@@ -176,21 +177,21 @@
       "subtitle": "Lascia i tuoi contatti e ti ricontatteremo con suggerimenti pratici su come usare VeriGreen nel tuo caso specifico."
     },
     "finalCta": {
-      "badge": "Una piattaforma: carica, rivedi, migliora",
-      "title": "Metti sotto controllo il tuo {{highlight}}",
-      "titleHighlight": "report di sostenibilità",
-      "authenticated": "Carica il PDF e ottieni una revisione strutturata orientata a CSRD / ESRS con bozze di correzione — risultato indicativo, per il vostro processo interno.",
-      "anonymous": "Crea un account gratuito, carica il PDF e ottieni la stessa revisione strutturata — senza carta di credito.",
+      "badge": "Upload, scansione e correzione — tutto in una piattaforma",
+      "title": "Pronto ad auditare il tuo {{highlight}}?",
+      "titleHighlight": "report di sostenibilità?",
+      "authenticated": "Carica il report di sostenibilità e ricevi un'analisi completa di conformità CSRD con indicazioni di rimedio.",
+      "anonymous": "Crea un account, carica il PDF e ricevi un'analisi completa di conformità CSRD — senza carta di credito.",
       "createAccount": "Crea il tuo account",
       "signIn": "Accedi"
     },
     "regulationBullets": {
-      "csrdTitle": "CSRD — Direttiva (UE) 2022/2464",
-      "csrdDesc": "Regole graduali portano molte grandi imprese e società quotate UE (e in seguito alcune più piccole) alla rendicontazione obbligatoria con ESRS adottati dalla Commissione.",
-      "greenClaimsTitle": "Dichiarazioni ambientali — Direttiva (UE) 2024/1788",
-      "greenClaimsDesc": "Definisce regole UE su come le dichiarazioni ambientali esplicite devono essere fondate e presentate. Gli Stati attuano con misure nazionali; tra le date rilevanti c’è l’applicazione dal 27 settembre 2026.",
-      "penaltiesTitle": "Sanzioni — articolo 51 CSRD",
-      "penaltiesDesc": "Gli Stati devono prevedere sanzioni efficaci. Per le persone giuridiche le multe possono arrivare fino al 5% del fatturato netto mondiale annuo — la legge nazionale definisce procedure e importi tipici."
+      "csrdTitle": "Il CSRD si applica a 50.000+ aziende UE",
+      "csrdDesc": "Dal FY2024, le grandi aziende devono rendicontare secondo i 12 standard ESRS, con le PMI dal 2026.",
+      "greenClaimsTitle": "La Green Claims Directive vieta termini vaghi",
+      "greenClaimsDesc": "Termini come \"eco-friendly\", \"verde\" o \"climate neutral\" sono vietati senza prove scientifiche e verifica terza parte.",
+      "penaltiesTitle": "Sanzioni fino al 5% del fatturato annuale",
+      "penaltiesDesc": "L'Art. 51 CSRD autorizza gli Stati membri a imporre sanzioni finanziarie proporzionali al fatturato."
     },
     "regulationExample": {
       "label": "Esempio: dichiarazione greenwash rilevata",
@@ -198,16 +199,16 @@
       "issue": "Nessun anno base, metodologia o verifica terza parte forniti"
     },
     "heroBadges": {
-      "complianceScore": "Punteggio indicativo",
-      "complianceScale": "Vista modello 0–100",
-      "autoRemediation": "Suggerimenti di testo",
-      "aiFixes": "Bozze da approvare"
+      "complianceScore": "Punteggio conformità",
+      "complianceScale": "Scala 0–100",
+      "autoRemediation": "Auto-rimedio",
+      "aiFixes": "Correzioni AI"
     },
     "pricingFeatures": {
       "free1": "Fino a 3 upload documento al giorno",
       "free1b": "Conservi fino a 3 audit in cronologia",
       "free2": "Eliminare un audit non ripristina gli upload di oggi",
-      "free3": "Revisione orientata a ESRS e green claims UE",
+      "free3": "Report ESRS & Green Claims",
       "free4": "Esportazione PDF",
       "pro1": "Fino a 50 upload documento al giorno",
       "pro1b": "Conservi fino a 50 audit in cronologia",
@@ -245,22 +246,21 @@
       "limitPopupQ": "Cosa attiva il popup dei limiti?",
       "limitPopupA": "Quando raggiungi il limite giornaliero di upload o la cronologia è piena per il tuo piano, l'upload viene bloccato fino al giorno successivo o finché non liberi uno slot eliminando un audit.",
       "afterAuditQ": "Cosa ricevo dopo l'audit?",
-      "afterAuditA": "Un riepilogo con punteggio indicativo, gap segnalati e piano di rimedio da integrare nel vostro processo interno — da far validare a chi è competente."
+      "afterAuditA": "Un riepilogo di conformità con punteggio, gap rilevati e piano di rimedio prioritizzato da usare nel report."
     },
     "why": {
       "badge": "Cosa ottieni",
-      "title": "Indicazioni pratiche e chiare",
-      "desc": "VeriGreen evidenzia punti deboli, propone formulazioni più solide e collega i temi agli ESRS — così i vostri esperti usano il tempo sul merito, non sul copia-incolla.",
-      "bullet1": "Copertura in stile checklist sui 12 ESRS (ESRS 1 e 2, E1–E5, S1–S4, G1)",
-      "bullet2": "Incroci leggeri con notizie e link di riferimento",
-      "bullet3": "Bozze di riscrittura da approvare — nulla viene depositato al posto vostro",
-      "bullet4": "Piano di rimedio prioritario con etichette ESRS dove serve"
+      "title": "Insight di conformità azionabili",
+      "desc": "VeriGreen non si limita a segnalare problemi. Genera un piano di rimedio con mappatura ESRS e evidenze per supportare le tue dichiarazioni.",
+      "bullet1": "Copre tutti i 12 standard ESRS (E1–E5, S1–S4, G1, ESRS 1 & 2)",
+      "bullet2": "Incrocia le dichiarazioni con notizie e dati reali",
+      "bullet3": "Riscritture AI per le sezioni non conformi",
+      "bullet4": "Piano di rimedio prioritizzato con mappatura ESRS"
     },
     "footer": {
-      "tagline": "Prima lettura assistita da AI su PDF di sostenibilità, orientata a CSRD / ESRS e alle attese UE sui green claims. Output indicativo — non è parere legale.",
-      "gdprCompliant": "Pratiche privacy UE",
-      "gdprBadgeAria": "Informativa privacy: come trattiamo i dati personali. Il distintivo è illustrativo, non una certificazione ufficiale.",
-      "gdprBadgeCaption": "Informativa privacy — dettagli e diritti",
+      "tagline": "Audit di conformità CSRD con AI. Rileva greenwashing, identifica gap normativi e genera piani di rimedio — tutto in una piattaforma.",
+      "gdprCompliant": "Conforme al GDPR",
+      "gdprBadgeCaption": "Conforme",
       "poweredBy": "Powered by AI",
       "navigation": "Navigazione",
       "regulation": "Normativa",

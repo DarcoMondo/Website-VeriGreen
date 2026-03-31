@@ -5,7 +5,7 @@ import {
   FileSearch, Wrench, BarChart3, AlertTriangle,
   ArrowRight, Zap, ChevronDown, BookOpen, FileText,
   Scale, Leaf, CreditCard, Sparkles,
-  Building, TrendingUp, Eye, ShieldCheck
+  Building, TrendingUp, Eye, ShieldCheck, Lock
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
@@ -64,9 +64,9 @@ const STEP_KEYS = [
 ]
 
 const STAT_KEYS = [
-  { value: '~50k', labelKey: 'landing.stats.companies', icon: Building },
+  { value: '50,000+', labelKey: 'landing.stats.companies', icon: Building },
   { value: '12', labelKey: 'landing.stats.esrs', icon: FileText },
-  { value: '≤5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
+  { value: '5%', labelKey: 'landing.stats.fine', icon: AlertTriangle },
   { value: '100MB', labelKey: 'landing.stats.size', icon: Upload },
 ]
 
@@ -94,24 +94,8 @@ export default function LandingPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        name: 'VeriGreen',
-        url: baseUrl,
-        description:
-          'AI-assisted preliminary screening for sustainability reports: CSRD / ESRS gaps, greenwashing-style wording, and indicative EU regulatory context — not legal advice.',
-        logo: `${baseUrl}/og-image.jpg`,
-      },
-      {
-        '@type': 'WebApplication',
-        name: 'VeriGreen',
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web',
-        url: baseUrl,
-        description:
-          'Upload a PDF for a first-pass review against CSRD-related ESRS themes and EU environmental-claim expectations. Outputs are indicative; qualified professionals remain responsible for compliance.',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-      },
+      { '@type': 'Organization', name: 'VeriGreen', url: baseUrl, description: 'AI-powered CSRD and Green Claims Directive compliance auditing.', logo: `${baseUrl}/og-image.jpg` },
+      { '@type': 'WebApplication', name: 'VeriGreen', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: baseUrl, description: 'Scan sustainability reports, detect greenwashing, and get actionable remediation plans.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     ],
   }
 
@@ -179,7 +163,7 @@ export default function LandingPage() {
               </div>
               <div className="relative mt-6 lg:mt-0">
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2 shadow-2xl">
-                  <img src="/images/hero-verigreen.jpeg" alt="Compliance dashboard" className="rounded-xl w-full" />
+                  <img src="/hero-verigreen.jpeg" alt="Compliance dashboard" className="rounded-xl w-full" />
                   <div className="absolute -bottom-3 -left-3 bg-white rounded-xl shadow-xl px-4 py-2 flex items-center gap-2">
                     <Shield className="w-5 h-5 text-emerald-600" />
                     <span className="text-sm font-bold text-slate-900">{t('landing.heroBadges.complianceScore')}</span>
@@ -396,6 +380,18 @@ export default function LandingPage() {
                 <p className="text-slate-600 text-sm">{t('landing.trust.subtitle')}</p>
               </div>
             </AnimatedSection>
+            <div
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto mb-10 px-4 py-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/70"
+              role="note"
+            >
+              <div className="flex items-center gap-2 shrink-0" aria-hidden>
+                <ShieldCheck className="w-10 h-10 text-emerald-600" strokeWidth={1.75} />
+                <Lock className="w-8 h-8 text-slate-600" strokeWidth={1.75} />
+              </div>
+              <p className="text-sm text-slate-700 text-center sm:text-left leading-snug">
+                {t('landing.gdpr.blurb')}
+              </p>
+            </div>
             <div className="grid sm:grid-cols-2 gap-4 mb-10">
               {[
                 { icon: Cpu, titleKey: 'landing.trustCards.fastTitle', descKey: 'landing.trustCards.fastDesc' },
@@ -462,30 +458,8 @@ export default function LandingPage() {
                 <Link to={primaryCta} className="text-emerald-400 hover:text-emerald-300 font-semibold text-sm">{primaryCtaLabel}</Link>
               </div>
             </div>
-            <div className="mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <p className="text-sm text-slate-500 text-center sm:text-left order-2 sm:order-1">
-                {t('landing.footer.copyright', { year: new Date().getFullYear() })}
-              </p>
-              <Link
-                to="/privacy"
-                className="order-1 sm:order-2 inline-flex flex-col items-center sm:items-end gap-1.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 rounded-lg"
-                aria-label={t('landing.footer.gdprBadgeAria')}
-              >
-                <span className="rounded-lg bg-white p-2 sm:p-2.5 ring-1 ring-white/10 shadow-sm transition group-hover:ring-emerald-400/30">
-                  <img
-                    src="/images/gdpr-compliant-badge.png"
-                    alt=""
-                    className="h-9 sm:h-10 w-auto max-h-10 object-contain object-center"
-                    width={120}
-                    height={40}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </span>
-                <span className="text-[10px] text-slate-500 group-hover:text-emerald-400/90 transition-colors max-w-[11rem] text-center sm:text-right leading-tight">
-                  {t('landing.footer.gdprBadgeCaption')}
-                </span>
-              </Link>
+            <div className="mt-8 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <p className="text-sm text-slate-500">{t('landing.footer.copyright', { year: new Date().getFullYear() })}</p>
             </div>
           </div>
         </footer>
