@@ -9,7 +9,6 @@ import {
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import api from '../utils/axiosConfig'
 import AppBackofficeShell from '../components/AppBackofficeShell'
-import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 
 const RISK_COLORS = {
@@ -71,7 +70,6 @@ export default function AuditHistoryPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { setAuditData } = useAuditContext()
   const toast = useToast()
   const [audits, setAudits] = useState([])
   const [stats, setStats] = useState(null)
@@ -80,7 +78,6 @@ export default function AuditHistoryPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [sortOrder, setSortOrder] = useState('desc')
   const [deletingId, setDeletingId] = useState(null)
-  const [openingId, setOpeningId] = useState(null)
   const [page, setPage] = useState(1)
 
   const highlightId = searchParams.get('highlight')
@@ -144,36 +141,13 @@ export default function AuditHistoryPage() {
     }
   }, [highlightId, audits, loading, setSearchParams])
 
-  const handleOpenAudit = async (auditId) => {
+  const handleOpenAudit = (auditId) => {
     const row = audits.find((a) => a.id === auditId)
     if (row?.status === 'pending' || row?.status === 'processing') {
       toast.info(t('history.stillProcessing'))
       return
     }
-    setOpeningId(auditId)
-    try {
-      const res = await api.get(`/api/audits/${auditId}`)
-      const audit = res.data
-      if (audit.status === 'failed') {
-        toast.error(audit.processingError || t('history.auditFailed'))
-        setOpeningId(null)
-        return
-      }
-      if (audit.status === 'pending' || audit.status === 'processing') {
-        toast.info(t('history.stillProcessing'))
-        setOpeningId(null)
-        return
-      }
-      setAuditData({
-        ...audit.results,
-        auditId: audit.id,
-        auditUuid: audit.uuid,
-      })
-      navigate('/dashboard')
-    } catch (err) {
-      toast.error(t('history.loadAuditFailed'))
-      setOpeningId(null)
-    }
+    navigate(`/dashboard/${auditId}`)
   }
 
   const handleDelete = async (auditId) => {
@@ -403,20 +377,11 @@ export default function AuditHistoryPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenAudit(audit.id)}
-                              disabled={openingId === audit.id}
-                              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors disabled:opacity-70 disabled:cursor-wait"
+                              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                             >
-                              {openingId === audit.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              )}
+                              <ExternalLink className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">
-                                {openingId === audit.id
-                                  ? t('history.loading')
-                                  : st === 'failed'
-                                    ? t('history.errorDetails')
-                                    : t('history.view')}
+                                {st === 'failed' ? t('history.errorDetails') : t('history.view')}
                               </span>
                             </button>
                           )}

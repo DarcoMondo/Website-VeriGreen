@@ -494,9 +494,8 @@
   },
   "dashboard": {
     "loading": "Caricamento dati audit...",
-    "hubTitle": "Dashboard",
-    "hubSubtitle": "Nessun report è aperto in questa sessione. Apri un audit dalla cronologia o carica un nuovo PDF: punteggi, rischi e piano di rimedio compaiono qui dopo il caricamento.",
-    "openHistory": "Cronologia audit",
+    "invalidAuditLink": "Questo link al report non è valido.",
+    "backToAuditList": "Torna alla dashboard",
     "goToUpload": "Vai alla pagina Upload",
     "audits": "Audit",
     "company": "Azienda",

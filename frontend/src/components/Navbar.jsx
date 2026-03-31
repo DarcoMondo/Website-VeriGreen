@@ -27,7 +27,12 @@ export default function Navbar() {
     { path: '/account', labelKey: 'nav.account', icon: User },
   ]
 
-  const isActive = (path) => location.pathname === path
+  const isActive = (path) => {
+    if (path === '/dashboard') {
+      return location.pathname === '/dashboard' || /^\/dashboard\/\d+/.test(location.pathname)
+    }
+    return location.pathname === path
+  }
 
   return (
     <header className="bg-white/90 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-50 shadow-sm shadow-slate-900/[0.04]">

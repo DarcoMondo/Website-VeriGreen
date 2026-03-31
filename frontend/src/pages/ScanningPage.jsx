@@ -86,7 +86,7 @@ export default function ScanningPage() {
           setIsComplete(true)
           await new Promise(r => setTimeout(r, 400))
           if (cancelled) return
-          navigate(`/history?highlight=${response.data.auditId}`, { replace: true })
+          navigate(`/dashboard?highlight=${response.data.auditId}`, { replace: true })
           return
         }
         if (response.data) {
@@ -102,7 +102,8 @@ export default function ScanningPage() {
           setIsComplete(true)
           await new Promise(r => setTimeout(r, 700))
           if (cancelled) return
-          navigate('/dashboard')
+          const aid = response.data?.auditId
+          navigate(aid != null ? `/dashboard/${aid}` : '/dashboard')
         } else {
           setError(t('scanning.noDataReceived'))
         }

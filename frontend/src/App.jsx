@@ -17,6 +17,8 @@ import { AuditContext } from './context/AuditContext'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
+import HistoryRedirect from './components/HistoryRedirect'
+import ProcessingRedirect from './components/ProcessingRedirect'
 import { ToastProvider } from './components/Toast'
 
 /**
@@ -77,7 +79,15 @@ function AppLayout() {
           path="/processing/:auditId"
           element={
             <ProtectedRoute>
-              <Navigate to="/history" replace />
+              <ProcessingRedirect />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/:auditId"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
             </ProtectedRoute>
           }
         />
@@ -85,7 +95,7 @@ function AppLayout() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <AuditHistoryPage />
             </ProtectedRoute>
           }
         />
@@ -93,7 +103,7 @@ function AppLayout() {
           path="/remediation"
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <Navigate to="/dashboard" replace />
             </ProtectedRoute>
           }
         />
@@ -101,7 +111,7 @@ function AppLayout() {
           path="/history"
           element={
             <ProtectedRoute>
-              <AuditHistoryPage />
+              <HistoryRedirect />
             </ProtectedRoute>
           }
         />

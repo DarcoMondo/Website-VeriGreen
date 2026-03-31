@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useLocation, Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap, BookMarked, LayoutDashboard, History as HistoryIcon, Upload as UploadIcon } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowRight, TrendingUp, Download as DownloadIcon, FileText, RefreshCw, Trash2, ChevronRight, Building2, Calendar, BarChart3, Zap, BookMarked, Loader2 } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
 import SanctionRiskGauge from '../components/SanctionRiskGauge'
@@ -15,6 +15,8 @@ import AppBackofficeShell from '../components/AppBackofficeShell'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
+  const { auditId: auditIdParam } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
   const toast = useToast()
@@ -23,10 +25,14 @@ export default function DashboardPage() {
   const [riskLocked, setRiskLocked] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard')
   const [deleting, setDeleting] = useState(false)
+  const auditNumericId = auditIdParam ? Number(auditIdParam) : NaN
+  const [loadStatus, setLoadStatus] = useState(() =>
+    !auditIdParam || !Number.isInteger(auditNumericId) || auditNumericId < 1 ? 'error_invalid' : 'loading',
+  )
 
-  // Build safe data with defaults
+  // Build safe data with defaults (only for the audit in the URL)
   const safeAuditData = useMemo(() => {
-    if (!auditData) return null
+    if (!auditData || !Number.isInteger(auditNumericId) || auditData.auditId !== auditNumericId) return null
     return {
       ...auditData,
       regulatoryExposureIndicator: auditData.regulatoryExposureIndicator || {
@@ -47,55 +53,96 @@ export default function DashboardPage() {
         carbonBenchmark: {}
       }
     }
-  }, [auditData])
+  }, [auditData, auditNumericId])
 
   useEffect(() => {
-    if (!auditData) {
-      return
-    }
+    setRiskLocked(false)
+  }, [auditIdParam])
 
-    if (!riskLocked && safeAuditData?.regulatoryExposureIndicator) {
+  useEffect(() => {
+    if (searchParams.get('tab') === 'remediation' || location.state?.tab === 'remediation') {
+      setActiveTab('remediation')
+    } else {
+      setActiveTab('dashboard')
+    }
+  }, [auditIdParam, searchParams, location.state])
+
+  useEffect(() => {
+    if (!safeAuditData) return
+    if (!riskLocked && safeAuditData.regulatoryExposureIndicator) {
       setRiskLevel(safeAuditData.regulatoryExposureIndicator.level || 'medium')
       setRiskLocked(true)
     }
+  }, [safeAuditData, riskLocked])
 
-    if (location.pathname === '/remediation' || location.state?.tab === 'remediation') {
-      setActiveTab('remediation')
+  useEffect(() => {
+    if (!auditIdParam || !Number.isInteger(auditNumericId) || auditNumericId < 1) {
+      setLoadStatus('error_invalid')
+      return
     }
-  }, [auditData, safeAuditData, location, riskLocked])
 
-  if (!auditData || !safeAuditData) {
+    let cancelled = false
+    setLoadStatus('loading')
+
+    api
+      .get(`/api/audits/${auditNumericId}`)
+      .then((res) => {
+        if (cancelled) return
+        const audit = res.data
+        if (audit.id !== auditNumericId) return
+        if (audit.status === 'pending' || audit.status === 'processing') {
+          toast.info(t('history.stillProcessing'))
+          navigate(`/dashboard?highlight=${auditNumericId}`, { replace: true })
+          return
+        }
+        if (audit.status === 'failed') {
+          toast.error(audit.processingError || t('history.auditFailed'))
+          navigate('/dashboard', { replace: true })
+          return
+        }
+        setAuditData({
+          ...audit.results,
+          auditId: audit.id,
+          auditUuid: audit.uuid,
+        })
+        setCompanyInfo({
+          companyName: audit.companyName,
+          industry: audit.industry,
+          turnover: audit.turnover ?? 0,
+        })
+        setLoadStatus('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        toast.error(t('history.loadAuditFailed'))
+        navigate('/dashboard', { replace: true })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [auditIdParam, auditNumericId, navigate, setAuditData, setCompanyInfo, t, toast])
+
+  if (loadStatus === 'error_invalid') {
     return (
       <AppBackofficeShell>
-        <div className="max-w-lg mx-auto">
-          <div className="card text-center p-8 sm:p-10 border-slate-200/90 shadow-lg shadow-slate-200/40">
-            <div className="inline-flex rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100 mb-6">
-              <LayoutDashboard className="w-10 h-10 text-emerald-600" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
-              {t('dashboard.hubTitle')}
-            </h1>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-8 max-w-md mx-auto">
-              {t('dashboard.hubSubtitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3">
-              <Link
-                to="/history"
-                className="btn-primary inline-flex items-center justify-center gap-2 py-3.5 rounded-xl shadow-md"
-              >
-                <HistoryIcon className="w-5 h-5 shrink-0" />
-                {t('dashboard.openHistory')}
-              </Link>
-              <Link
-                to="/upload"
-                className="btn-secondary inline-flex items-center justify-center gap-2 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50"
-              >
-                <UploadIcon className="w-5 h-5 shrink-0" />
-                {t('nav.uploadReport')}
-              </Link>
-            </div>
+        <div className="max-w-md mx-auto">
+          <div className="card text-center p-8">
+            <p className="text-slate-600 text-sm mb-6">{t('dashboard.invalidAuditLink')}</p>
+            <Link to="/dashboard" className="btn-primary inline-flex items-center justify-center rounded-xl py-3 px-6">
+              {t('dashboard.backToAuditList')}
+            </Link>
           </div>
         </div>
+      </AppBackofficeShell>
+    )
+  }
+
+  if (loadStatus === 'loading' || !safeAuditData) {
+    return (
+      <AppBackofficeShell className="flex flex-col items-center justify-center py-24">
+        <Loader2 className="w-10 h-10 text-emerald-600 animate-spin mb-4" aria-hidden />
+        <p className="text-slate-500 text-sm">{t('dashboard.loading')}</p>
       </AppBackofficeShell>
     )
   }
@@ -110,7 +157,7 @@ export default function DashboardPage() {
       setAuditData(null)
       setUploadData(null)
       setCompanyInfo(null)
-      navigate('/history')
+      navigate('/dashboard')
     } catch (err) {
       toast.error(t('dashboard.deleteFailed'))
       console.error('Delete error:', err)
@@ -152,7 +199,7 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-sm text-slate-400 mb-6">
-          <Link to="/history" className="hover:text-emerald-600 transition-colors">{t('dashboard.audits')}</Link>
+          <Link to="/dashboard" className="hover:text-emerald-600 transition-colors">{t('nav.dashboard')}</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>

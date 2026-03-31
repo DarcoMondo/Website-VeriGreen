@@ -494,9 +494,8 @@
   },
   "dashboard": {
     "loading": "Loading audit data...",
-    "hubTitle": "Dashboard",
-    "hubSubtitle": "No report is open in this session. Open an audit from your history or upload a new PDF — scores, risks, and remediation appear here once a report is loaded.",
-    "openHistory": "Audit history",
+    "invalidAuditLink": "This report link is not valid.",
+    "backToAuditList": "Back to dashboard",
     "goToUpload": "Go to Upload Page",
     "audits": "Audits",
     "company": "Company",

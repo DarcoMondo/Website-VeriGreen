@@ -234,10 +234,10 @@ export default function AccountPage() {
               <ChevronRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/history"
+              to="/dashboard"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 bg-white hover:bg-slate-50 rounded-lg border border-slate-200 transition-colors"
             >
-              {t('nav.history')}
+              {t('nav.dashboard')}
             </Link>
           </div>
         </header>

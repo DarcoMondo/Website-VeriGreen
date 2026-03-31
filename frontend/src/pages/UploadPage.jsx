@@ -185,7 +185,7 @@ export default function UploadPage() {
 
       if (res.data?.auditId) {
         toast.success(t('upload.queuedToast'))
-        navigate(`/history?highlight=${res.data.auditId}`)
+        navigate(`/dashboard?highlight=${res.data.auditId}`)
         return
       }
     } catch (err) {
@@ -525,7 +525,7 @@ export default function UploadPage() {
             <div className="card">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">{t('upload.recentAudits')}</h3>
-                <Link to="/history" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1">
+                <Link to="/dashboard" className="text-xs text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1">
                   <History className="w-3 h-3" />
                   {t('upload.viewAll')}
                 </Link>
@@ -555,7 +555,7 @@ export default function UploadPage() {
                     return (
                       <Link
                         key={audit.id}
-                        to={st === 'pending' || st === 'processing' ? `/history?highlight=${audit.id}` : '/history'}
+                        to={st === 'pending' || st === 'processing' ? `/dashboard?highlight=${audit.id}` : '/dashboard'}
                         className={`block p-3 rounded-lg border border-slate-100 border-l-[3px] ${riskColors[audit.riskLevel] || riskColors.pending} hover:bg-slate-50 transition-colors group`}
                       >
                         <div className="flex items-center justify-between gap-2">
