@@ -13,6 +13,7 @@ export default function PrivacyPage() {
         path="/privacy"
         title={t('seo.privacy.title')}
         description={t('seo.privacy.description')}
+        keywords={t('seo.privacy.keywords')}
       />
       <LegalLayout title={t('legal.privacy.title')}>
         <div className="card bg-amber-50/80 border-amber-200 text-sm text-amber-950">

@@ -1,6 +1,4 @@
-import { CheckCircle2, Shield, Leaf } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Shield } from 'lucide-react'
 import AuthNav from '../AuthNav'
 
 /** Full viewport shell — same palette as landing (#pricing: bg-slate-50) */
@@ -13,91 +11,21 @@ export function AuthPageShell({ children }) {
       </div>
       <AuthNav />
       <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
-        {/* Mobile: scroll full page; desktop: centered with max height */}
-        <div className="flex flex-1 w-full min-h-0 items-stretch justify-center px-0 sm:px-4 py-0 sm:py-4 lg:items-center overflow-y-auto overscroll-y-contain">
-          <div className="w-full max-w-[min(100%,880px)] mx-auto flex flex-col min-h-0 lg:min-h-0 lg:max-h-[calc(100dvh-4.5rem)] lg:justify-center">
-            {children}
-          </div>
+        <div className="flex flex-1 w-full min-h-0 items-center justify-center px-4 sm:px-6 py-6 sm:py-10 overflow-y-auto overscroll-y-contain">
+          {children}
         </div>
       </div>
     </div>
   )
 }
 
-/** One card — landing stats / pricing card vocabulary; mobile-first full-width */
+/** Single centered card — standard login / sign-up form */
 export function AuthUnifiedLayout({ children }) {
   return (
-    <div className="w-full flex flex-col lg:flex-row rounded-none sm:rounded-2xl overflow-hidden bg-white border-y border-slate-200/90 sm:border sm:border-slate-100 sm:shadow-xl min-h-0 flex-1 lg:flex-none lg:min-h-0 lg:max-h-[min(100%,calc(100dvh-4.5rem))]">
-      <AuthMarketingColumn />
-      <div className="flex-1 flex flex-col justify-start lg:justify-center min-w-0 min-h-0 overflow-y-auto lg:overflow-y-auto bg-white">
-        <div className="px-4 py-5 sm:px-7 sm:py-7 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
-      </div>
+    <div className="w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xl min-h-0">
+      <div className="px-5 py-6 sm:px-8 sm:py-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
     </div>
   )
-}
-
-export function AuthMarketingColumn() {
-  const { t } = useTranslation()
-  const items = ['line1', 'line2'].map((k) => t(`authChrome.${k}`))
-
-  const BadgePill = ({ className = '' }) => (
-    <div
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm ${className}`}
-    >
-      <Leaf className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden />
-      <span className="text-[11px] sm:text-xs font-medium text-emerald-100/95 leading-tight">{t('authChrome.badge')}</span>
-    </div>
-  )
-
-  return (
-    <>
-      <div className="lg:hidden shrink-0 px-4 py-3 sm:py-3.5 text-left sm:text-center bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white border-b border-white/10">
-        <div className="max-w-lg sm:mx-auto flex flex-col sm:items-center gap-2">
-          <BadgePill />
-          <p className="text-[13px] sm:text-sm font-semibold leading-snug text-white/95">{t('authChrome.title')}</p>
-        </div>
-      </div>
-
-      <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:w-[min(100%,340px)] shrink-0 relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900 text-white p-8 xl:p-9">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage: `radial-gradient(circle at 20% 20%, rgba(255,255,255,0.25) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(16,185,129,0.35) 0%, transparent 40%)`,
-          }}
-        />
-        <div className="relative z-[1]">
-          <Link to="/" className="inline-flex items-center gap-2.5 mb-7 group">
-            <div className="p-2 rounded-xl bg-white/10 ring-1 ring-white/15 group-hover:bg-white/15 transition-colors">
-              <Shield className="w-6 h-6 text-emerald-300" strokeWidth={1.75} />
-            </div>
-            <span className="font-bold text-xl tracking-tight">
-              Veri<span className="text-emerald-400">Green</span>
-            </span>
-          </Link>
-          <BadgePill className="mb-3" />
-          <h2 className="text-xl xl:text-2xl font-bold leading-snug tracking-tight text-white mb-5">
-            {t('authChrome.title')}
-          </h2>
-          <ul className="space-y-2.5">
-            {items.map((text, i) => (
-              <li key={i} className="flex gap-2.5 text-[13px] text-emerald-50/90 leading-snug">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" strokeWidth={2} />
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="relative z-[1] text-[10px] text-emerald-200/55 leading-snug mt-6 pt-5 border-t border-white/10">
-          {t('authChrome.footerHint')}
-        </p>
-      </aside>
-    </>
-  )
-}
-
-/** @deprecated Prefer AuthMarketingColumn inside AuthUnifiedLayout */
-export function AuthMarketingAside() {
-  return <AuthMarketingColumn />
 }
 
 export function AuthBrandHeader({ subtitle, title, icon: Icon = Shield }) {
@@ -122,13 +50,13 @@ export function AuthBrandHeader({ subtitle, title, icon: Icon = Shield }) {
 
 export function AuthFormHeading({ eyebrow, title }) {
   return (
-    <div className="mb-4 sm:mb-5">
+    <div className="mb-5 sm:mb-6">
       {eyebrow ? (
-        <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-semibold rounded-full mb-2.5 border border-emerald-100/80">
+        <span className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full mb-3">
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
+      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">{title}</h2>
     </div>
   )
 }

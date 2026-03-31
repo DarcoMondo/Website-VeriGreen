@@ -13,6 +13,7 @@ export default function TermsPage() {
         path="/terms"
         title={t('seo.terms.title')}
         description={t('seo.terms.description')}
+        keywords={t('seo.terms.keywords')}
       />
       <LegalLayout title={t('legal.terms.title')}>
         <div className="card bg-amber-50/80 border-amber-200 text-sm text-amber-950">

@@ -15,6 +15,7 @@ export default function AboutPage() {
         path="/about"
         title={t('seo.about.title')}
         description={t('seo.about.description')}
+        keywords={t('seo.about.keywords')}
       />
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
         {!isAuthenticated ? (

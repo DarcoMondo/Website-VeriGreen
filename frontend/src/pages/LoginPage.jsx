@@ -145,17 +145,19 @@ export default function LoginPage() {
         path="/login"
         title={t('seo.login.title')}
         description={t('seo.login.description')}
+        keywords={t('seo.login.keywords')}
       />
       <AuthPageShell>
         <AuthUnifiedLayout>
           <AuthFormHeading eyebrow={t('login.eyebrow')} title={t('login.signIn')} />
+          <p className="text-sm text-slate-500 -mt-3 mb-5 leading-relaxed">{t('login.title')}</p>
 
           {hostedUiAvailable && (
-            <div className="mb-4 space-y-2.5">
+            <div className="mb-5 space-y-3">
               <AuthGoogleButton loading={googleLoading} onClick={handleGoogleLogin}>
                 {googleLoading ? t('login.googleRedirecting') : t('login.continueWithGoogle')}
               </AuthGoogleButton>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 text-center leading-snug px-1">
+              <p className="text-[11px] text-slate-500 text-center leading-snug px-1">
                 <Trans
                   i18nKey="auth.googleLegalNote"
                   components={{

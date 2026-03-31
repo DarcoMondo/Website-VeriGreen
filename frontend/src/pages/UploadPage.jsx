@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Upload, FileText, Building2, Briefcase, Euro, History, ChevronRight, Clock, Shield, Sparkles, AlertTriangle, CheckCircle, X, Globe, Loader2 } from 'lucide-react'
 import { useAuditContext } from '../hooks/useAuditContext'
 import { useToast } from '../components/Toast'
+import SeoHead from '../components/SeoHead'
 import api from '../utils/axiosConfig'
 
 const INDUSTRY_KEYS = [
@@ -229,7 +230,14 @@ export default function UploadPage() {
   const isFormComplete = companyName && industry && file
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 lg:p-8 page-enter">
+    <>
+      <SeoHead
+        path="/upload"
+        title={t('seo.upload.title')}
+        description={t('seo.upload.description')}
+        keywords={t('seo.upload.keywords')}
+      />
+      <div className="min-h-screen p-4 sm:p-6 lg:p-8 page-enter">
       <div className="max-w-6xl mx-auto">
         {/* Welcome Header */}
         <div className="mb-8">
@@ -646,5 +654,6 @@ export default function UploadPage() {
         )}
       </div>
     </div>
+    </>
   )
 }

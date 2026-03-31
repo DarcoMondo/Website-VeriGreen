@@ -31,6 +31,7 @@ export default function ContactPage() {
         path="/contact"
         title={t('seo.contact.title')}
         description={t('seo.contact.description')}
+        keywords={t('seo.contact.keywords')}
       />
       <div className="min-h-screen relative overflow-hidden">
         <img

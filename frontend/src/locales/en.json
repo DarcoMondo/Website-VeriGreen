@@ -17,37 +17,48 @@
   },
   "seo": {
     "home": {
-      "title": "VeriGreen | CSRD & ESRS preliminary report screening",
-      "description": "First-pass AI screening of sustainability PDFs: ESRS-style gap hints, greenwashing-style wording, and indicative CSRD / EU green-claims context. Not legal advice or official assurance.",
-      "keywords": "CSRD, Directive (EU) 2022/2464, ESRS, Directive (EU) 2024/1788, green claims, sustainability report, preliminary audit, EU"
+      "title": "VeriGreen | AI pre-audit for CSRD, ESRS & EU green claims",
+      "description": "Pre-screen sustainability PDFs with AI: ESRS-style gap hints, greenwashing-style wording, CSRD (2022/2464) context, EU environmental-claim rules (2024/1788). Indicative—not legal advice or assurance.",
+      "keywords": "CSRD, Directive (EU) 2022/2464, ESRS, sustainability reporting, corporate sustainability reporting, environmental claims, Directive (EU) 2024/1788, greenwashing, pre-audit, sustainability PDF, EU"
     },
     "login": {
-      "title": "Sign in | VeriGreen",
-      "description": "Sign in to VeriGreen — AI-assisted first-pass screening for sustainability PDFs (CSRD / ESRS)."
+      "title": "Sign in | VeriGreen — CSRD & ESRS sustainability screening",
+      "description": "Sign in to upload sustainability PDFs, run AI pre-audits mapped to CSRD / ESRS themes and EU green-claim expectations, and review remediation suggestions.",
+      "keywords": "VeriGreen login, CSRD, ESRS, sustainability report, sign in, ESG reporting"
     },
     "signup": {
-      "title": "Create account | VeriGreen",
-      "description": "Free account for VeriGreen — preliminary sustainability PDF screening (CSRD / ESRS themes)."
+      "title": "Create free account | VeriGreen — CSRD / ESRS PDF screening",
+      "description": "Register free for AI-assisted sustainability PDF pre-audits: ESRS coverage hints, environmental-claim wording checks, CSRD context. Output is indicative only—not legal advice.",
+      "keywords": "VeriGreen sign up, free account, CSRD, ESRS, sustainability PDF, green claims, register"
+    },
+    "upload": {
+      "title": "Upload sustainability PDF | New CSRD pre-audit — VeriGreen",
+      "description": "Start an AI pre-audit: upload your sustainability report (PDF) for ESRS-style checks, risk signals, and an illustrative CSRD Article 51 band. Indicative—not legal advice.",
+      "keywords": "upload sustainability report, CSRD pre-audit, ESRS PDF, sustainability disclosure, VeriGreen audit"
     },
     "contact": {
-      "title": "Contact VeriGreen | Support",
-      "description": "Contact VeriGreen with questions or help about sustainability report analysis and CSRD compliance."
+      "title": "Contact VeriGreen | CSRD, ESRS & enterprise sustainability screening",
+      "description": "Ask about VeriGreen: sustainability report pre-audits, CSRD / ESRS workflows, EU green claims, plans, volume limits, and onboarding for your team.",
+      "keywords": "VeriGreen contact, CSRD support, ESRS, enterprise, sales, demo"
     },
     "about": {
-      "title": "About VeriGreen | CSRD pre-audit & greenwashing screening",
-      "description": "VeriGreen is an AI-assisted CSRD and greenwashing risk pre-audit tool: early-warning screening for sustainability reports, ESRS gaps, and EU regulatory context."
+      "title": "About VeriGreen | AI sustainability report pre-audit (CSRD & ESRS)",
+      "description": "VeriGreen helps teams pre-screen sustainability PDFs for ESRS-style gaps, greenwashing-style wording, and EU CSRD / green-claims context before publication or assurance.",
+      "keywords": "about VeriGreen, CSRD software, ESRS tool, greenwashing screening, sustainability compliance"
     },
     "privacy": {
-      "title": "Privacy | VeriGreen",
-      "description": "How VeriGreen processes personal data."
+      "title": "Privacy Policy | VeriGreen — GDPR & personal data",
+      "description": "How VeriGreen processes personal data, account details, and uploaded PDFs under GDPR-oriented practices. Full policy, retention, processors, and your rights.",
+      "keywords": "VeriGreen privacy, GDPR, personal data, data protection, sustainability reports"
     },
     "terms": {
       "title": "Terms of Service | VeriGreen",
-      "description": "Terms and conditions for using VeriGreen."
+      "description": "Terms of use for VeriGreen’s AI-assisted sustainability report pre-audit: acceptable use, accounts, liability limits, and that output is indicative—not legal advice.",
+      "keywords": "VeriGreen terms, terms of use, CSRD software agreement"
     },
     "authCallback": {
-      "title": "Signing in | VeriGreen",
-      "description": "Completing secure sign-in with your account."
+      "title": "Completing sign-in | VeriGreen",
+      "description": "Secure authentication in progress. You will be redirected to your VeriGreen workspace shortly."
     }
   },
   "auth": {
@@ -56,17 +67,7 @@
     "callbackErrorTitle": "We could not complete sign-in",
     "callbackMissingParams": "Missing sign-in data. Please start again from the login or sign-up page.",
     "backToLogin": "Back to sign in",
-    "googleLegalNote": "By continuing you accept our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>."
-  },
-  "authNav": {
-    "backHome": "Back to home"
-  },
-  "authChrome": {
-    "badge": "CSRD · ESRS · EU green claims",
-    "title": "A clear first look at your sustainability PDF.",
-    "line1": "Upload once — structured gap hints & wording flags",
-    "line2": "Indicative only — not legal advice",
-    "footerHint": "Same spirit as our landing: fast orientation, your experts decide."
+    "googleLegalNote": "By continuing with Google you accept our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
   },
   "nav": {
     "home": "Home",
@@ -88,7 +89,7 @@
     "terms": "Terms"
   },
   "landing": {
-    "badge": "CSRD (2022/2464) · ESRS · EU green claims context",
+    "badge": "CSRD (2022/2464) · ESRS · EU green claims & environmental statements",
     "heroTitle": "Catch {{highlight}} risk before publication",
     "heroHighlight": "greenwashing-style",
     "heroSubtitle": "Upload your sustainability PDF for a clear, AI-assisted first review: where ESRS-style disclosures look thin, wording may need proof, and what to fix next. Indicative only — not a legal opinion or statutory audit.",
@@ -164,10 +165,10 @@
     "trust": {
       "badge": "Trust & clarity",
       "title": "Everything you need to move forward",
-      "subtitle": "Clear limits, evidence-backed outputs, and a simple upgrade path."
+      "subtitle": "Transparent limits, evidence-backed outputs, and a straightforward upgrade path."
     },
     "gdpr": {
-      "pill": "EU privacy–minded"
+      "pill": "Privacy & GDPR (EU)"
     },
     "contact": {
       "badge": "Contact us",
@@ -322,13 +323,13 @@
     "uploadFirstReport": "Upload your first report above!"
   },
   "login": {
-    "title": "Sign in",
+    "title": "Sign in to access the Compliance Shield",
     "eyebrow": "Welcome back",
-    "signIn": "Sign in",
+    "signIn": "Sign In",
     "email": "Email Address",
     "password": "Password",
     "forgotPassword": "Forgot password?",
-    "submit": "Sign in",
+    "submit": "Sign In",
     "signingIn": "Signing in...",
     "noAccount": "Don't have an account?",
     "signUp": "Sign up",
@@ -358,17 +359,17 @@
     "placeholderEmail": "your.email@example.com",
     "placeholderPassword": "Enter your password",
     "continueWithGoogle": "Continue with Google",
-    "orContinueWithEmail": "Or with email",
+    "orContinueWithEmail": "Or continue with email",
     "googleRedirecting": "Redirecting…"
   },
   "signup": {
     "title": "Create your account",
-    "eyebrow": "Get started",
-    "createAccount": "Create account",
+    "eyebrow": "Join VeriGreen",
+    "createAccount": "Create Account",
     "subtitle": "Create your account to get started",
-    "verifyEyebrow": "Check your inbox",
-    "verifyEmailTitle": "Enter your code",
-    "verificationCodeSent": "We sent a code to {{email}}",
+    "verifyEyebrow": "Almost there",
+    "verifyEmailTitle": "Verify Your Email",
+    "verificationCodeSent": "We've sent a verification code to {{email}}",
     "verificationCode": "Verification Code",
     "enter6DigitCode": "Enter 6-digit code",
     "verifyEmail": "Verify Email",
@@ -386,10 +387,10 @@
     "placeholderEmail": "your.email@example.com",
     "placeholderPassword": "At least 8 characters",
     "placeholderConfirmPassword": "Confirm your password",
-    "mustAcceptLegal": "Accept the Terms and Privacy Policy to continue.",
-    "legalCheckbox": "I agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "mustAcceptLegal": "You must accept the terms and privacy policy to sign up.",
+    "legalCheckbox": "I accept the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "continueWithGoogle": "Continue with Google",
-    "orContinueWithEmail": "Or with email",
+    "orContinueWithEmail": "Or continue with email",
     "googleRedirecting": "Redirecting…"
   },
   "contact": {
