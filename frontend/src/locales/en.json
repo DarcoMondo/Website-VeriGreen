@@ -530,7 +530,7 @@
     "readerGuideIntro": "This screen helps you prepare a stronger sustainability report: it highlights risk areas, ESRS gaps, and exact text you can rewrite. It is a pre-audit aid — not a legal certificate of compliance.",
     "readerGuideStep1Title": "1. Start with the Audit tab",
     "readerGuideStep1Desc": "Read the exposure summary and the bullet list of reasons. Check greenwashing flags and the ESRS checklist to see which standards need work.",
-    "readerGuideStep2Title": "2. Compliance score (strip above)",
+    "readerGuideStep2Title": "2. Compliance score (metrics strip below disclaimer & tabs)",
     "readerGuideStep2Desc": "Higher is better: it reflects fewer severe risk signals in this automated pass. Use it as a compass, not a final verdict.",
     "readerGuideStep3Title": "3. Draft your fixes — Remediation tab",
     "readerGuideStep3Desc": "Each item shows wording from your PDF and a suggested compliant rewrite you can paste or adapt. Copy text, assign an owner, and track due dates in your internal process.",

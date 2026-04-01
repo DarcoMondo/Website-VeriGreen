@@ -204,87 +204,7 @@ export default function DashboardPage() {
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>
 
-        {/* Summary Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
-            <div className="p-2 bg-slate-100 rounded-lg">
-              <Building2 className="w-5 h-5 text-slate-600" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-slate-400 font-medium">{t('dashboard.company')}</p>
-              <p className="text-sm font-bold text-slate-900 truncate">{companyName}</p>
-            </div>
-          </div>
-          <div
-            className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300"
-            title={t('dashboard.complianceScoreHelp')}
-          >
-            <div className={`p-2 rounded-lg ${
-              displayScore >= 70 ? 'bg-emerald-100' : displayScore >= 40 ? 'bg-amber-100' : 'bg-red-100'
-            }`}>
-              <BarChart3 className={`w-5 h-5 ${
-                displayScore >= 70 ? 'text-emerald-600' : displayScore >= 40 ? 'text-amber-600' : 'text-red-600'
-              }`} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-slate-400 font-medium">{t('dashboard.complianceScore')}</p>
-              <p className="text-sm font-bold text-slate-900">{displayScore}/100</p>
-              <p className="text-[10px] text-slate-400 mt-0.5 leading-snug line-clamp-2">{t('dashboard.complianceScoreHelp')}</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
-            <div className={`p-2 rounded-lg ${
-              riskLevel === 'low' ? 'bg-emerald-100' : riskLevel === 'medium' ? 'bg-amber-100' : 'bg-red-100'
-            }`}>
-              <Shield className={`w-5 h-5 ${
-                riskLevel === 'low' ? 'text-emerald-600' : riskLevel === 'medium' ? 'text-amber-600' : 'text-red-600'
-              }`} />
-            </div>
-            <div>
-              <p className="text-xs text-slate-400 font-medium">{t('dashboard.riskLevel')}</p>
-              <p className="text-sm font-bold text-slate-900 capitalize">{riskLevel}</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
-            <div className={`p-2 rounded-lg ${remediationCount > 0 ? 'bg-amber-100' : 'bg-emerald-100'}`}>
-              <Zap className={`w-5 h-5 ${remediationCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`} />
-            </div>
-            <div>
-              <p className="text-xs text-slate-400 font-medium">{t('dashboard.remediations')}</p>
-              <p className="text-sm font-bold text-slate-900">{remediationCount} {remediationCount !== 1 ? t('dashboard.items') : t('dashboard.item')}</p>
-            </div>
-          </div>
-        </div>
-
-        {activeTab === 'dashboard' && scoreDrivers.length > 0 && (
-          <div className="mb-6 bg-white rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between gap-4 mb-3">
-              <h2 className="text-sm font-semibold text-slate-900">{t('dashboard.scoreDriversTitle')}</h2>
-              <span className="text-xs text-slate-500">{t('dashboard.scoreDriversSubtitle')}</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {scoreDrivers.slice(0, 8).map((d, i) => (
-                <div key={i} className="p-3 rounded-lg border border-slate-200 bg-slate-50">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-slate-900 leading-snug">{d.title || t('common.notAvailable')}</p>
-                    {d.severity ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-white text-slate-700 shrink-0">
-                        {t(`dashboard.remediationImpact.${String(d.severity).toLowerCase()}`, { defaultValue: String(d.severity) })}
-                      </span>
-                    ) : null}
-                  </div>
-                  {d.evidence ? (
-                    <p className="text-xs text-slate-600 mt-2 leading-relaxed border-l-2 border-emerald-200 pl-2.5">{d.evidence}</p>
-                  ) : null}
-                  {d.esrsStandard ? (
-                    <p className="text-[10px] text-slate-500 mt-2 font-medium">{d.esrsStandard}</p>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
+        {/* Reader guide — first */}
         <div className="mb-6 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-slate-50/80 p-4 sm:p-5 shadow-sm">
           <h2 className="text-sm font-bold text-emerald-900 flex items-center gap-2 mb-2">
             <BookMarked className="w-4 h-4 shrink-0" />
@@ -410,12 +330,93 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        {/* Disclaimer */}
+        {/* Disclaimer (under tabs, before KPI strip) */}
         {activeTab === 'dashboard' && (
           <div className="mb-6 p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
             <p className="text-xs text-amber-800 leading-relaxed">
               {t('dashboard.disclaimer')}
             </p>
+          </div>
+        )}
+
+        {/* Summary strip — score & KPIs */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
+            <div className="p-2 bg-slate-100 rounded-lg">
+              <Building2 className="w-5 h-5 text-slate-600" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.company')}</p>
+              <p className="text-sm font-bold text-slate-900 truncate">{companyName}</p>
+            </div>
+          </div>
+          <div
+            className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300"
+            title={t('dashboard.complianceScoreHelp')}
+          >
+            <div className={`p-2 rounded-lg ${
+              displayScore >= 70 ? 'bg-emerald-100' : displayScore >= 40 ? 'bg-amber-100' : 'bg-red-100'
+            }`}>
+              <BarChart3 className={`w-5 h-5 ${
+                displayScore >= 70 ? 'text-emerald-600' : displayScore >= 40 ? 'text-amber-600' : 'text-red-600'
+              }`} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.complianceScore')}</p>
+              <p className="text-sm font-bold text-slate-900">{displayScore}/100</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 leading-snug line-clamp-2">{t('dashboard.complianceScoreHelp')}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
+            <div className={`p-2 rounded-lg ${
+              riskLevel === 'low' ? 'bg-emerald-100' : riskLevel === 'medium' ? 'bg-amber-100' : 'bg-red-100'
+            }`}>
+              <Shield className={`w-5 h-5 ${
+                riskLevel === 'low' ? 'text-emerald-600' : riskLevel === 'medium' ? 'text-amber-600' : 'text-red-600'
+              }`} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.riskLevel')}</p>
+              <p className="text-sm font-bold text-slate-900 capitalize">{riskLevel}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-xl border border-slate-200/90 p-4 flex items-center gap-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100/70 hover:shadow-md transition-shadow duration-300">
+            <div className={`p-2 rounded-lg ${remediationCount > 0 ? 'bg-amber-100' : 'bg-emerald-100'}`}>
+              <Zap className={`w-5 h-5 ${remediationCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`} />
+            </div>
+            <div>
+              <p className="text-xs text-slate-400 font-medium">{t('dashboard.remediations')}</p>
+              <p className="text-sm font-bold text-slate-900">{remediationCount} {remediationCount !== 1 ? t('dashboard.items') : t('dashboard.item')}</p>
+            </div>
+          </div>
+        </div>
+
+        {activeTab === 'dashboard' && scoreDrivers.length > 0 && (
+          <div className="mb-6 bg-white rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <h2 className="text-sm font-semibold text-slate-900">{t('dashboard.scoreDriversTitle')}</h2>
+              <span className="text-xs text-slate-500">{t('dashboard.scoreDriversSubtitle')}</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {scoreDrivers.slice(0, 8).map((d, i) => (
+                <div key={i} className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold text-slate-900 leading-snug">{d.title || t('common.notAvailable')}</p>
+                    {d.severity ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-white text-slate-700 shrink-0">
+                        {t(`dashboard.remediationImpact.${String(d.severity).toLowerCase()}`, { defaultValue: String(d.severity) })}
+                      </span>
+                    ) : null}
+                  </div>
+                  {d.evidence ? (
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed border-l-2 border-emerald-200 pl-2.5">{d.evidence}</p>
+                  ) : null}
+                  {d.esrsStandard ? (
+                    <p className="text-[10px] text-slate-500 mt-2 font-medium">{d.esrsStandard}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
