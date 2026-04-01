@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
@@ -25,6 +26,12 @@ export default function ContactPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const initialPlan = planFromQueryParam(searchParams.get('plan'))
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }, [])
 
   const handleBack = () => {
     const idx = typeof window !== 'undefined' ? window.history.state?.idx : undefined

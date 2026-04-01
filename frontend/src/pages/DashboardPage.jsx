@@ -204,42 +204,6 @@ export default function DashboardPage() {
           <span className="text-slate-700 font-medium truncate">{companyName}</span>
         </nav>
 
-        <div className="mb-6 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-slate-50/80 p-4 sm:p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-emerald-900 flex items-center gap-2 mb-2">
-            <BookMarked className="w-4 h-4 shrink-0" />
-            {t('dashboard.readerGuideTitle')}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-            {t('dashboard.readerGuideIntro')}
-          </p>
-          <ol className="space-y-3 text-xs sm:text-sm text-slate-700 list-none">
-            <li className="flex gap-2">
-              <span className="font-bold text-emerald-700 shrink-0">1.</span>
-              <span>
-                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep1Title')}</span>
-                {' — '}
-                {t('dashboard.readerGuideStep1Desc')}
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="font-bold text-emerald-700 shrink-0">2.</span>
-              <span>
-                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep2Title')}</span>
-                {' — '}
-                {t('dashboard.readerGuideStep2Desc')}
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="font-bold text-emerald-700 shrink-0">3.</span>
-              <span>
-                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep3Title')}</span>
-                {' — '}
-                {t('dashboard.readerGuideStep3Desc')}
-              </span>
-            </li>
-          </ol>
-        </div>
-
         {/* Summary Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3">
@@ -321,6 +285,42 @@ export default function DashboardPage() {
           </div>
         )}
 
+        <div className="mb-6 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-slate-50/80 p-4 sm:p-5 shadow-sm">
+          <h2 className="text-sm font-bold text-emerald-900 flex items-center gap-2 mb-2">
+            <BookMarked className="w-4 h-4 shrink-0" />
+            {t('dashboard.readerGuideTitle')}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            {t('dashboard.readerGuideIntro')}
+          </p>
+          <ol className="space-y-3 text-xs sm:text-sm text-slate-700 list-none">
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">1.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep1Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep1Desc')}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">2.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep2Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep2Desc')}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="font-bold text-emerald-700 shrink-0">3.</span>
+              <span>
+                <span className="font-semibold text-slate-900">{t('dashboard.readerGuideStep3Title')}</span>
+                {' — '}
+                {t('dashboard.readerGuideStep3Desc')}
+              </span>
+            </li>
+          </ol>
+        </div>
+
         {/* Header & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
@@ -367,34 +367,46 @@ export default function DashboardPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === 'dashboard'}
+            aria-label={t('dashboard.tabAuditAria')}
             onClick={() => setActiveTab('dashboard')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+            className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-2.5 sm:py-3 text-sm font-semibold transition-all duration-200 ${
               activeTab === 'dashboard'
                 ? 'bg-white text-emerald-800 shadow-md shadow-slate-200/50 ring-1 ring-slate-200/80'
                 : 'text-slate-600 hover:bg-white/60 hover:text-slate-800'
             }`}
           >
-            <Shield className="w-4 h-4 shrink-0" />
-            {t('dashboard.auditOverview')}
+            <span className="inline-flex items-center gap-2">
+              <Shield className="w-4 h-4 shrink-0" aria-hidden />
+              {t('dashboard.auditOverview')}
+            </span>
+            <span className="text-[11px] font-normal text-slate-500 leading-tight text-center hidden sm:block">
+              {t('dashboard.tabAuditHint')}
+            </span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'remediation'}
+            aria-label={t('dashboard.tabRemediationAria')}
             onClick={() => setActiveTab('remediation')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+            className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-2.5 sm:py-3 text-sm font-semibold transition-all duration-200 ${
               activeTab === 'remediation'
                 ? 'bg-white text-emerald-800 shadow-md shadow-slate-200/50 ring-1 ring-slate-200/80'
                 : 'text-slate-600 hover:bg-white/60 hover:text-slate-800'
             }`}
           >
-            <FileText className="w-4 h-4 shrink-0" />
-            {t('dashboard.remediation')}
-            {remediationCount > 0 && (
-              <span className="ml-0.5 min-w-[1.25rem] px-2 py-0.5 text-center text-xs font-bold bg-amber-100 text-amber-800 rounded-full tabular-nums">
-                {remediationCount}
-              </span>
-            )}
+            <span className="inline-flex items-center gap-2 flex-wrap justify-center">
+              <FileText className="w-4 h-4 shrink-0" aria-hidden />
+              {t('dashboard.remediationTab')}
+              {remediationCount > 0 && (
+                <span className="min-w-[1.25rem] px-2 py-0.5 text-center text-xs font-bold bg-amber-100 text-amber-800 rounded-full tabular-nums">
+                  {remediationCount}
+                </span>
+              )}
+            </span>
+            <span className="text-[11px] font-normal text-slate-500 leading-tight text-center hidden sm:block">
+              {t('dashboard.tabRemediationHint')}
+            </span>
           </button>
         </div>
 
