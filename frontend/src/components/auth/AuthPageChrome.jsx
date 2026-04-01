@@ -11,9 +11,10 @@ export function AuthPageShell({ children }) {
       </div>
       <AuthNav />
       <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
-        {/* justify-start: long signup/login forms scroll from the top; avoid vertical centering in scroll area (felt “stuck” to bottom on 13"). */}
-        <div className="flex flex-1 w-full min-h-0 overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
-          <div className="w-full max-w-md mx-auto my-auto px-5 sm:px-8 box-border py-8 sm:py-10 pb-[max(8rem,calc(env(safe-area-inset-bottom,0px)+6rem))] sm:pb-[max(10rem,calc(env(safe-area-inset-bottom,0px)+7rem))]">
+        {/* flex-col + min-h-full + justify-center: short forms centered; tall forms grow past viewport so this area scrolls.
+            (flex-row + default align-items:stretch made the inner as tall as the viewport only → scrollHeight never grew → scroll locked.) */}
+        <div className="flex flex-1 w-full min-h-0 flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
+          <div className="w-full max-w-md mx-auto shrink-0 min-h-full flex flex-col justify-center px-5 sm:px-8 box-border py-8 sm:py-10 pb-[max(8rem,calc(env(safe-area-inset-bottom,0px)+6rem))] sm:pb-[max(10rem,calc(env(safe-area-inset-bottom,0px)+7rem))]">
             {children}
           </div>
         </div>
