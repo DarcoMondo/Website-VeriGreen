@@ -10,14 +10,11 @@ export function AuthPageShell({ children }) {
         <div className="absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-emerald-600/5 blur-3xl hidden sm:block" />
       </div>
       <AuthNav />
-      <div className="relative z-10 flex min-h-dvh min-h-[100svh] flex-col pt-16">
-        {/* flex-col + min-h-full + justify-center: short forms centered; tall forms grow past viewport so this area scrolls.
-            (flex-row + default align-items:stretch made the inner as tall as the viewport only → scrollHeight never grew → scroll locked.) */}
-        <div className="flex flex-1 w-full min-h-0 flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]">
-          <div className="w-full max-w-md mx-auto shrink-0 min-h-full flex flex-col justify-center px-5 sm:px-8 box-border py-8 sm:py-10 pb-[max(8rem,calc(env(safe-area-inset-bottom,0px)+6rem))] sm:pb-[max(10rem,calc(env(safe-area-inset-bottom,0px)+7rem))]">
-            {children}
-          </div>
-        </div>
+      <div className="relative z-10 min-h-dvh min-h-[100svh] pt-16">
+        {/* Body/document scroll only. min-h = area below fixed nav → short forms centered; taller content stretches main past viewport. */}
+        <main className="flex w-full min-h-[max(calc(100dvh-4rem),calc(100svh-4rem))] flex-col items-center justify-center px-5 sm:px-8 box-border py-8 sm:py-10 pb-[max(8rem,calc(env(safe-area-inset-bottom,0px)+6rem))] sm:pb-[max(10rem,calc(env(safe-area-inset-bottom,0px)+7rem))]">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
       </div>
     </div>
   )
