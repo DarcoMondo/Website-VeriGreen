@@ -1,32 +1,36 @@
 import { Wrench } from 'lucide-react'
-import { Disclaimer, Empty, LevelBadge, UnverifiedQuote } from './ui.jsx'
+import { Disclaimer, Empty, LevelBadge, SectionTitle, UnverifiedQuote } from './ui.jsx'
 
 export default function RemediationPlan({ plan }) {
   return (
-    <div className="space-y-4">
-      <h3 className="section-title"><Wrench className="w-5 h-5 text-emerald-600" /> Remediation Plan</h3>
+    <div>
+      <SectionTitle icon={Wrench}>Remediation Plan</SectionTitle>
       {plan.length ? plan.map((r, i) => (
-        <div key={i} className="border border-slate-200 rounded-lg p-4">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="font-semibold text-slate-900">{i + 1}. {r.issue}</span>
+        <div key={i} className="card mb-3">
+          <div className="card-header d-flex flex-wrap align-items-center gap-2">
+            <strong>{i + 1}. {r.issue}</strong>
             <LevelBadge level={r.priority} />
-            {r.esrsStandard && <span className="badge bg-slate-100 text-slate-600">ESRS {String(r.esrsStandard).replace(/^ESRS\s*/i, '')}</span>}
+            {r.esrsStandard && <span className="badge text-bg-light border">ESRS {String(r.esrsStandard).replace(/^ESRS\s*/i, '')}</span>}
           </div>
-          <div className="grid md:grid-cols-2 gap-3 text-sm mb-3">
-            <div className="p-3 rounded-lg bg-red-50 border border-red-100">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase text-red-700 mb-1">
-                Current text {r.currentText && !r.verified && <UnverifiedQuote />}
+          <div className="card-body">
+            <div className="row g-3">
+              <div className="col-md-6">
+                <div className="alert alert-danger mb-0 h-100">
+                  <div className="small fw-semibold text-uppercase mb-1">Current text {r.currentText && !r.verified && <UnverifiedQuote />}</div>
+                  {r.currentText || <span className="fst-italic">No direct quote</span>}
+                </div>
               </div>
-              <p className="text-slate-800">{r.currentText || <span className="italic text-slate-500">No direct quote</span>}</p>
+              <div className="col-md-6">
+                <div className="alert alert-success mb-0 h-100">
+                  <div className="small fw-semibold text-uppercase mb-1">Suggested text</div>
+                  {r.suggestedText}
+                </div>
+              </div>
             </div>
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
-              <div className="text-xs font-semibold uppercase text-emerald-700 mb-1">Suggested text</div>
-              <p className="text-slate-800">{r.suggestedText}</p>
-            </div>
+            {r.rationale && <p className="small mt-3 mb-0"><strong>Why: </strong>{r.rationale}</p>}
           </div>
-          {r.rationale && <p className="text-sm text-slate-600"><span className="font-medium text-slate-700">Why: </span>{r.rationale}</p>}
         </div>
-      )) : <Empty>No remediation suggestions were generated.</Empty>}
+      )) : <div className="mb-3"><Empty>No remediation suggestions were generated.</Empty></div>}
       <Disclaimer>AI-assisted recommendations for further review, not definitive corrections. Review them with your own legal counsel.</Disclaimer>
     </div>
   )

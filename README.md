@@ -12,7 +12,7 @@ Fine Estimator, Remediation Plan, and a PDF export of the whole report.
 ## Stack
 
 - **Backend:** Python 3.11, Flask, PyPDF2, PyJWT, Google Gemini
-- **Frontend:** React + Vite, Tailwind CSS, Lucide React, html2pdf.js
+- **Frontend:** React + Vite, Bootstrap 5, Lucide React, html2pdf.js
 - **Auth:** Amazon Cognito (`amazon-cognito-identity-js`)
 - **External data:** NewsAPI, Wikipedia, Carbon Interface
 - **Infra:** Docker Compose

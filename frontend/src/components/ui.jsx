@@ -1,34 +1,44 @@
 import { Info, ShieldAlert } from 'lucide-react'
 
-export const LEVEL_STYLES = {
-  high: { color: '#ef4444', badge: 'bg-red-50 text-red-700', label: 'High' },
-  medium: { color: '#f59e0b', badge: 'bg-amber-50 text-amber-700', label: 'Medium' },
-  low: { color: '#10b981', badge: 'bg-emerald-50 text-emerald-700', label: 'Low' },
+// Bootstrap contextual colour per risk level
+export const LEVELS = {
+  high: { variant: 'danger', label: 'High' },
+  medium: { variant: 'warning', label: 'Medium' },
+  low: { variant: 'success', label: 'Low' },
 }
+export const levelOf = (level) => LEVELS[level] || LEVELS.medium
 
 export function LevelBadge({ level }) {
-  const s = LEVEL_STYLES[level] || LEVEL_STYLES.medium
-  return <span className={`badge ${s.badge}`}>{s.label}</span>
+  const l = levelOf(level)
+  return <span className={`badge text-bg-${l.variant}`}>{l.label}</span>
 }
 
 // Shown when the model's "quote" is not an exact substring of the extracted report text
 export function UnverifiedQuote() {
   return (
-    <span className="badge bg-slate-100 text-slate-600" title="This text was not found verbatim in the extracted report text">
-      <ShieldAlert className="w-3 h-3" /> quote not verified
+    <span className="badge text-bg-secondary" title="This text was not found verbatim in the extracted report text">
+      <ShieldAlert size={12} /> quote not verified
     </span>
   )
 }
 
 export function Disclaimer({ children }) {
   return (
-    <div className="flex gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
-      <Info className="w-4 h-4 shrink-0" />
-      <p>{children}</p>
+    <div className="alert alert-warning d-flex gap-2 small mb-0" role="alert">
+      <Info size={16} className="flex-shrink-0 mt-1" />
+      <div>{children}</div>
     </div>
   )
 }
 
 export function Empty({ children }) {
-  return <p className="text-sm text-slate-500 italic">{children}</p>
+  return <p className="text-body-secondary fst-italic small mb-0">{children}</p>
+}
+
+export function SectionTitle({ icon: Icon, children }) {
+  return (
+    <h5 className="d-flex align-items-center gap-2 mb-3">
+      <Icon size={20} /> {children}
+    </h5>
+  )
 }

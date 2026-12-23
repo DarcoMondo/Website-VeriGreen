@@ -1,98 +1,99 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, CircleDashed, ClipboardList, XCircle } from 'lucide-react'
+import { ClipboardList } from 'lucide-react'
+import { SectionTitle } from './ui.jsx'
 
 const STATUS = {
-  indicated: { icon: CheckCircle2, cls: 'text-emerald-600', badge: 'bg-emerald-50 text-emerald-700', label: 'Indicated' },
-  partial: { icon: CircleDashed, cls: 'text-amber-500', badge: 'bg-amber-50 text-amber-700', label: 'Partial · requires review' },
-  missing: { icon: XCircle, cls: 'text-red-500', badge: 'bg-red-50 text-red-700', label: 'Not found' },
+  indicated: { variant: 'success', label: 'Indicated' },
+  partial: { variant: 'warning', label: 'Partial · requires review' },
+  missing: { variant: 'danger', label: 'Not found' },
 }
 
 function Flag({ ok, label }) {
-  return (
-    <span className={`badge ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-      {ok ? '✓' : '✗'} {label}
-    </span>
-  )
+  return <span className={`badge me-1 ${ok ? 'text-bg-success' : 'text-bg-light border'}`}>{ok ? '✓' : '✗'} {label}</span>
 }
 
-function Standard({ item, defaultOpen }) {
-  const [open, setOpen] = useState(defaultOpen)
-  const s = STATUS[item.status]
-  const Icon = s.icon
-  return (
-    <div className="border border-slate-200 rounded-lg">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-left">
-        <Icon className={`w-5 h-5 ${s.cls}`} />
-        <span className="font-semibold text-slate-900 w-8">{item.code}</span>
-        <span className="flex-1 text-slate-700">{item.name}</span>
-        <span className={`badge ${s.badge}`}>{s.label}</span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div className="px-4 pb-4 grid sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <div className="text-xs font-semibold uppercase text-emerald-700 mb-1">Present in report</div>
-            {item.found.length ? <ul className="list-disc pl-5 space-y-1 text-slate-700">{item.found.map((f, i) => <li key={i}>{f}</li>)}</ul>
-              : <p className="text-slate-400 italic">Nothing identified</p>}
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase text-red-700 mb-1">Appears missing</div>
-            {item.missing.length ? <ul className="list-disc pl-5 space-y-1 text-slate-700">{item.missing.map((f, i) => <li key={i}>{f}</li>)}</ul>
-              : <p className="text-slate-400 italic">No gaps identified</p>}
-          </div>
-        </div>
-      )}
-    </div>
-  )
+function List({ items, empty }) {
+  return items.length ? <ul className="mb-0">{items.map((f, i) => <li key={i}>{f}</li>)}</ul>
+    : <p className="text-body-secondary fst-italic mb-0">{empty}</p>
 }
 
 export default function EsrsChecklist({ esrs, emissions, doubleMateriality, quantitativeData, expandAll = false }) {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="section-title"><ClipboardList className="w-5 h-5 text-emerald-600" /> Emissions, double materiality & quantitative data</h3>
-        <div className="grid sm:grid-cols-3 gap-3 mb-3">
-          {['scope1', 'scope2', 'scope3'].map((k, i) => (
-            <div key={k} className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-              <div className="font-semibold text-slate-900 mb-2">Scope {i + 1}</div>
-              <div className="flex flex-wrap gap-1 mb-2">
-                <Flag ok={emissions[k].quantified} label="data" />
-                <Flag ok={emissions[k].baseline} label="baseline" />
-                <Flag ok={emissions[k].target} label="target" />
-              </div>
-              {emissions[k].note && <p className="text-xs text-slate-600">{emissions[k].note}</p>}
-            </div>
-          ))}
-        </div>
-        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="font-semibold text-slate-900 mr-1">Double materiality</span>
-            <Flag ok={doubleMateriality.impactMateriality} label="impact materiality" />
-            <Flag ok={doubleMateriality.financialMateriality} label="financial materiality" />
-          </div>
-          {doubleMateriality.note && <p className="text-xs text-slate-600">{doubleMateriality.note}</p>}
-        </div>
-        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 mt-3">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="font-semibold text-slate-900 mr-1">Quantitative data</span>
-            <Flag ok={quantitativeData.baselines} label="baselines" />
-            <Flag ok={quantitativeData.targets} label="targets" />
-            <Flag ok={quantitativeData.trends3Years} label="trends (3+ years)" />
-            <Flag ok={quantitativeData.methodologies} label="methodologies" />
-          </div>
-          {quantitativeData.note && <p className="text-xs text-slate-600">{quantitativeData.note}</p>}
-        </div>
-      </div>
+  const [open, setOpen] = useState(() => new Set(expandAll ? esrs.map((e) => e.code) : []))
+  const toggle = (code) => setOpen((prev) => {
+    const next = new Set(prev)
+    next.has(code) ? next.delete(code) : next.add(code)
+    return next
+  })
 
-      <div>
-        <h3 className="section-title"><ClipboardList className="w-5 h-5 text-emerald-600" /> ESRS Checklist</h3>
-        <div className="space-y-2">
-          {esrs.map((item) => <Standard key={item.code} item={item} defaultOpen={expandAll} />)}
-        </div>
-        <p className="text-xs text-slate-400 mt-3">
-          Shows whether disclosures appear present in the text, not whether they are compliant.
-        </p>
+  return (
+    <div>
+      <SectionTitle icon={ClipboardList}>Emissions, double materiality & quantitative data</SectionTitle>
+      <div className="row g-3 mb-3">
+        {['scope1', 'scope2', 'scope3'].map((k, i) => (
+          <div key={k} className="col-md-4">
+            <div className="card h-100">
+              <div className="card-body">
+                <h6 className="card-title">Scope {i + 1}</h6>
+                <div className="mb-2">
+                  <Flag ok={emissions[k].quantified} label="data" />
+                  <Flag ok={emissions[k].baseline} label="baseline" />
+                  <Flag ok={emissions[k].target} label="target" />
+                </div>
+                {emissions[k].note && <p className="card-text small text-body-secondary">{emissions[k].note}</p>}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+      <ul className="list-group mb-4">
+        <li className="list-group-item">
+          <strong className="me-2">Double materiality</strong>
+          <Flag ok={doubleMateriality.impactMateriality} label="impact materiality" />
+          <Flag ok={doubleMateriality.financialMateriality} label="financial materiality" />
+          {doubleMateriality.note && <div className="small text-body-secondary mt-1">{doubleMateriality.note}</div>}
+        </li>
+        <li className="list-group-item">
+          <strong className="me-2">Quantitative data</strong>
+          <Flag ok={quantitativeData.baselines} label="baselines" />
+          <Flag ok={quantitativeData.targets} label="targets" />
+          <Flag ok={quantitativeData.trends3Years} label="trends (3+ years)" />
+          <Flag ok={quantitativeData.methodologies} label="methodologies" />
+          {quantitativeData.note && <div className="small text-body-secondary mt-1">{quantitativeData.note}</div>}
+        </li>
+      </ul>
+
+      <SectionTitle icon={ClipboardList}>ESRS Checklist</SectionTitle>
+      <div className="accordion">
+        {esrs.map((item) => {
+          const s = STATUS[item.status]
+          const isOpen = open.has(item.code)
+          return (
+            <div key={item.code} className="accordion-item">
+              <h2 className="accordion-header">
+                <button type="button" className={`accordion-button ${isOpen ? '' : 'collapsed'}`} onClick={() => toggle(item.code)}>
+                  <strong className="me-2">{item.code}</strong> {item.name}
+                  <span className={`badge text-bg-${s.variant} ms-auto me-3`}>{s.label}</span>
+                </button>
+              </h2>
+              <div className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}>
+                <div className="accordion-body row">
+                  <div className="col-md-6">
+                    <h6 className="text-success">Present in report</h6>
+                    <List items={item.found} empty="Nothing identified" />
+                  </div>
+                  <div className="col-md-6">
+                    <h6 className="text-danger">Appears missing</h6>
+                    <List items={item.missing} empty="No gaps identified" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <p className="small text-body-secondary mt-2 mb-0">
+        Shows whether disclosures appear present in the text, not whether they are compliant.
+      </p>
     </div>
   )
 }

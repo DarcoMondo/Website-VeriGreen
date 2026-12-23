@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Download, Loader2, RotateCcw } from 'lucide-react'
+import { Download, RotateCcw } from 'lucide-react'
 import { useAudit } from '../context/AuditContext.jsx'
 import RiskGauge from '../components/RiskGauge.jsx'
 import FineEstimator from '../components/FineEstimator.jsx'
@@ -17,17 +17,20 @@ const TABS = [
   { id: 'remediation', label: 'Remediation Plan' },
 ]
 
-function Section({ id, r }) {
+const DISCLAIMER = 'Preliminary AI-assisted screening for early-warning purposes only. It indicates whether disclosures appear present and flags potential risk signals; it is not a compliance determination or legal advice.'
+
+function Section({ id, r, expandAll = false }) {
   switch (id) {
     case 'overview':
       return (
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2"><RiskGauge exposure={r.regulatoryExposure} /></div>
-          <FineEstimator turnover={r.turnover} exposure={r.regulatoryExposure} />
+        <div className="row g-4">
+          <div className="col-lg-8"><RiskGauge exposure={r.regulatoryExposure} /></div>
+          <div className="col-lg-4"><FineEstimator turnover={r.turnover} exposure={r.regulatoryExposure} /></div>
         </div>
       )
     case 'esrs':
-      return <EsrsChecklist esrs={r.esrs} emissions={r.emissions} doubleMateriality={r.doubleMateriality} quantitativeData={r.quantitativeData} />
+      return <EsrsChecklist esrs={r.esrs} emissions={r.emissions} doubleMateriality={r.doubleMateriality}
+        quantitativeData={r.quantitativeData} expandAll={expandAll} />
     case 'greenwashing':
       return <GreenwashingSignals greenwashing={r.greenwashing} />
     case 'evidence':
@@ -42,8 +45,8 @@ function Section({ id, r }) {
 function ReportHeader({ r }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">{r.companyName}</h1>
-      <p className="text-sm text-slate-500">
+      <h1 className="h3 mb-1">{r.companyName}</h1>
+      <p className="text-body-secondary small mb-0">
         {r.industry} · {new Date(r.auditDate).toLocaleString()} · {r.document.pages} pages ·{' '}
         {r.document.charactersAnalyzed.toLocaleString()} of {r.document.characters.toLocaleString()} characters analysed · {r.model}
       </p>
@@ -75,7 +78,7 @@ export default function ResultsPage() {
           image: { type: 'jpeg', quality: 0.95 },
           html2canvas: { scale: 2, useCORS: true },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'], avoid: ['.avoid-break'] },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['.card', 'tr', 'li'] },
         })
         .from(reportRef.current)
         .save()
@@ -85,56 +88,48 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
         <ReportHeader r={r} />
-        <div className="flex gap-2 shrink-0">
-          <button onClick={reset} className="btn-secondary"><RotateCcw className="w-4 h-4" /> New analysis</button>
-          <button onClick={downloadPdf} disabled={exporting} className="btn-primary">
-            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Download PDF
+        <div className="d-flex gap-2 flex-shrink-0">
+          <button onClick={reset} className="btn btn-outline-secondary d-flex align-items-center gap-2">
+            <RotateCcw size={16} /> New analysis
+          </button>
+          <button onClick={downloadPdf} disabled={exporting} className="btn btn-primary d-flex align-items-center gap-2">
+            {exporting ? <span className="spinner-border spinner-border-sm" aria-hidden="true" /> : <Download size={16} />} Download PDF
           </button>
         </div>
       </div>
 
-      <Disclaimer>
-        Preliminary AI-assisted screening for early-warning purposes only. It indicates whether disclosures
-        appear present and flags potential risk signals; it is not a compliance determination or legal advice.
-      </Disclaimer>
+      <div className="mb-3"><Disclaimer>{DISCLAIMER}</Disclaimer></div>
 
-      <div className="card p-0">
-        <nav className="flex overflow-x-auto border-b border-slate-200 px-2">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 -mb-px ${
-                tab === t.id ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              {t.label}
-              {counts[t.id] > 0 && <span className="ml-1.5 badge bg-slate-100 text-slate-600">{counts[t.id]}</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="p-6"><Section id={tab} r={r} /></div>
+      <div className="card shadow-sm">
+        <div className="card-header">
+          <ul className="nav nav-tabs card-header-tabs">
+            {TABS.map((t) => (
+              <li key={t.id} className="nav-item">
+                <button type="button" className={`nav-link ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+                  {t.label}
+                  {counts[t.id] > 0 && <span className="badge text-bg-secondary ms-2">{counts[t.id]}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="card-body p-4"><Section id={tab} r={r} /></div>
       </div>
 
       {/* Off-screen, all sections stacked: this is what gets exported to PDF */}
       <div style={{ position: 'fixed', left: '-10000px', top: 0, width: '800px' }} aria-hidden>
-        <div ref={reportRef} className="bg-white p-6 space-y-8 text-slate-900">
-          <div className="border-b border-slate-200 pb-4">
-            <div className="text-xs font-semibold text-emerald-700 uppercase mb-1">VeriGreen · AI-assisted CSRD pre-audit</div>
-            <ReportHeader r={r} />
-          </div>
-          <Disclaimer>
-            Preliminary AI-assisted screening for early-warning purposes only. Not a compliance determination or legal advice.
-          </Disclaimer>
-          <RiskGauge exposure={r.regulatoryExposure} />
-          <div className="avoid-break"><FineEstimator turnover={r.turnover} exposure={r.regulatoryExposure} /></div>
-          <EsrsChecklist esrs={r.esrs} emissions={r.emissions} doubleMateriality={r.doubleMateriality} quantitativeData={r.quantitativeData} expandAll />
-          <GreenwashingSignals greenwashing={r.greenwashing} />
-          <EvidenceLocker items={r.evidenceLocker} sources={r.externalSources} />
-          <RemediationPlan plan={r.remediationPlan} />
+        <div ref={reportRef} className="bg-white p-4">
+          <p className="text-success fw-semibold small text-uppercase mb-1">VeriGreen · AI-assisted CSRD pre-audit</p>
+          <div className="border-bottom pb-3 mb-3"><ReportHeader r={r} /></div>
+          <div className="mb-4"><Disclaimer>{DISCLAIMER}</Disclaimer></div>
+          <div className="mb-4"><RiskGauge exposure={r.regulatoryExposure} /></div>
+          <div className="mb-4"><FineEstimator turnover={r.turnover} exposure={r.regulatoryExposure} /></div>
+          {['esrs', 'greenwashing', 'evidence', 'remediation'].map((id) => (
+            <div key={id} className="mb-4"><Section id={id} r={r} expandAll /></div>
+          ))}
         </div>
       </div>
     </div>
