@@ -8,6 +8,10 @@ export const LEVELS = {
 }
 export const levelOf = (level) => LEVELS[level] || LEVELS.medium
 
+// 845 KB, 3.2 MB
+export const formatSize = (bytes) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+
 export function LevelBadge({ level }) {
   const l = levelOf(level)
   return <span className={`badge text-bg-${l.variant}`}>{l.label}</span>

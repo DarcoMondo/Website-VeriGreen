@@ -5,7 +5,9 @@ import { LevelBadge, SectionTitle, levelOf } from './ui.jsx'
 export default function RiskGauge({ exposure }) {
   const { level, confidence, summary, reasons } = exposure
   const { variant, label } = levelOf(level)
-  const color = `var(--bs-${variant})`
+  // Arc needs >= 3:1 against the card (WCAG 1.4.11): danger and success pass (4.5:1),
+  // warning yellow does not (1.6:1), so it uses Bootstrap's dark warning tone (8:1).
+  const color = variant === 'warning' ? 'var(--bs-warning-text-emphasis)' : `var(--bs-${variant})`
   const pct = Math.round(confidence * 100)
   const r = 70
   const c = 2 * Math.PI * r
@@ -22,7 +24,7 @@ export default function RiskGauge({ exposure }) {
                 strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c} />
             </svg>
             <div className="position-absolute top-50 start-50 translate-middle">
-              <div className={`fs-3 fw-bold text-${variant}`}>{label}</div>
+              <div className={`fs-4 fw-bold text-${variant}-emphasis`}>{label}</div>
               <div className="small text-body-secondary">confidence {pct}%</div>
             </div>
           </div>

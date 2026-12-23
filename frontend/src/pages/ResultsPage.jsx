@@ -16,6 +16,14 @@ const TABS = [
   { id: 'evidence', label: 'Evidence Locker' },
   { id: 'remediation', label: 'Remediation Plan' },
 ]
+// What the number on each tab counts (ESRS: standards that are partial or not found, i.e. to review)
+const COUNT_LABEL = {
+  esrs: ['standard to review', 'standards to review'],
+  greenwashing: ['claim flagged', 'claims flagged'],
+  evidence: ['comparison', 'comparisons'],
+  remediation: ['suggestion', 'suggestions'],
+}
+const countLabel = (id, n) => COUNT_LABEL[id][n === 1 ? 0 : 1]
 
 const DISCLAIMER = 'Preliminary AI-assisted screening for early-warning purposes only. It indicates whether disclosures appear present and flags potential risk signals; it is not a compliance determination or legal advice.'
 
@@ -110,7 +118,11 @@ export default function ResultsPage() {
               <li key={t.id} className="nav-item">
                 <button type="button" className={`nav-link ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
                   {t.label}
-                  {counts[t.id] > 0 && <span className="badge text-bg-secondary ms-2">{counts[t.id]}</span>}
+                  {counts[t.id] > 0 && (
+                    <span className="badge text-bg-secondary ms-2" title={`${counts[t.id]} ${countLabel(t.id, counts[t.id])}`}>
+                      {counts[t.id]}<span className="visually-hidden"> {countLabel(t.id, counts[t.id])}</span>
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

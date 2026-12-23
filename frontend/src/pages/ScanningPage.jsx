@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Circle, FileText } from 'lucide-react'
 import { useAudit } from '../context/AuditContext.jsx'
+import { formatSize } from '../components/ui.jsx'
 
 // The backend runs the analysis pipeline in a single request, so after the upload the stages
 // advance on a timer to show what is happening; the last stage stays active until the response
@@ -11,8 +12,6 @@ const STAGES = [
   { label: 'Scanning News for Compliance Risks', detail: 'NewsAPI integration', at: 6 },
   { label: 'Calculating Regulatory Exposure Indicator', detail: 'Risk assessment based on CSRD Article 51 (Gemini analysis)', at: 10 },
 ]
-
-const mb = (bytes) => (bytes / 1024 / 1024).toFixed(1)
 
 function ProgressBar({ value, animated = false, label }) {
   return (
@@ -53,7 +52,7 @@ export default function ScanningPage() {
                 <FileText size={18} className="text-primary flex-shrink-0" />
                 <span className="fw-semibold text-truncate flex-grow-1">{fileInfo?.name}</span>
                 <span className="small text-body-secondary">
-                  {upload.done ? `Uploaded · ${mb(upload.total)} MB` : `${mb(upload.loaded)} / ${mb(upload.total)} MB · ${uploadPct}%`}
+                  {upload.done ? `Uploaded · ${formatSize(upload.total)}` : `${formatSize(upload.loaded)} / ${formatSize(upload.total)} · ${uploadPct}%`}
                 </span>
               </div>
               <ProgressBar value={uploadPct} animated={!upload.done} label="Upload progress" />
@@ -67,7 +66,7 @@ export default function ScanningPage() {
                 return (
                   <li key={s.label} className="list-group-item d-flex gap-3 px-0">
                     {done ? <CheckCircle2 size={20} className="text-success flex-shrink-0" />
-                      : active ? <span className="spinner-border spinner-border-sm text-primary flex-shrink-0 mt-1" aria-hidden="true" />
+                      : active ? <span className="spinner-border spinner-border-sm text-primary flex-shrink-0" style={{ width: 20, height: 20 }} aria-hidden="true" />
                       : <Circle size={20} className="text-body-tertiary flex-shrink-0" />}
                     <div>
                       <div className={done || active ? 'fw-semibold' : 'text-body-secondary'}>{s.label}</div>

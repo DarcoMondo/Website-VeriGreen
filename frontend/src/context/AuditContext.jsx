@@ -12,7 +12,7 @@ function postWithProgress(url, body, token, onProgress) {
     xhr.open('POST', url)
     xhr.setRequestHeader('Authorization', `Bearer ${token}`)
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded, e.total)
-    xhr.upload.onload = () => onProgress(1, 1)
+    xhr.upload.onload = () => onProgress(null, null) // upload complete: keep the last known size
     xhr.onload = () => {
       let data = {}
       try { data = JSON.parse(xhr.responseText) } catch { /* non-JSON error page */ }
@@ -50,7 +50,7 @@ export function AuditProvider({ children }) {
       // The frontend automatically attaches the Cognito ID token to API requests
       const token = await getIdToken()
       const { status, data } = await postWithProgress('/api/audit', body, token, (loaded, total) =>
-        setUpload({ loaded, total, done: loaded >= total }),
+        setUpload((u) => (loaded === null ? { ...u, loaded: u.total, done: true } : { loaded, total, done: loaded >= total })),
       )
       if (status === 401) {
         signOut()

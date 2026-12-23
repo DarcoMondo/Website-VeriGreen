@@ -46,8 +46,8 @@ function Sources({ sources }) {
               <p className="card-text mb-1">~{carbon.sector_average} {carbon.unit}</p>
               <p className="small text-body-secondary mb-2">{carbon.industry} · {carbon.source}</p>
               {carbon.grid_factor
-                ? <p className="small mb-0">Grid factor: {carbon.grid_factor.value} {carbon.grid_factor.unit} (Carbon Interface)</p>
-                : <Empty>Carbon Interface: {carbon.error ? 'request failed' : 'CARBON_INTERFACE_API_KEY not set'}</Empty>}
+                ? <p className="small mb-0">Grid factor: {carbon.grid_factor.value} {carbon.grid_factor.unit} ({carbon.grid_factor.source})</p>
+                : <Empty>Grid emission factor unavailable</Empty>}
             </>
           ) : <Empty>Not available.</Empty>}
         </div></div>

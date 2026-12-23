@@ -21,8 +21,7 @@ dist-ssr/
 *.log
 npm-debug.log*
 
-# Uploads
-backend/uploads/
+# Reports
 *.pdf
 
 # IDE

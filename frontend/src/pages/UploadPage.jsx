@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { FileText, ScanSearch, UploadCloud, X } from 'lucide-react'
 import { useAudit } from '../context/AuditContext.jsx'
+import { formatSize } from '../components/ui.jsx'
 
 const MAX_MB = 100
 const INDUSTRIES = [
@@ -75,7 +76,7 @@ export default function UploadPage() {
                   <FileText size={32} className="text-primary" />
                   <div className="text-start">
                     <div className="fw-semibold">{file.name}</div>
-                    <div className="small text-body-secondary">{(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                    <div className="small text-body-secondary">{formatSize(file.size)}</div>
                   </div>
                   <button type="button" className="btn btn-sm btn-outline-secondary" aria-label="Remove file"
                     onClick={(e) => { e.stopPropagation(); setFile(null) }}>

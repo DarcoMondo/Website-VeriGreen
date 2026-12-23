@@ -71,8 +71,8 @@ export default function EsrsChecklist({ esrs, emissions, doubleMateriality, quan
             <div key={item.code} className="accordion-item">
               <h2 className="accordion-header">
                 <button type="button" className={`accordion-button ${isOpen ? '' : 'collapsed'}`} onClick={() => toggle(item.code)}>
-                  <strong className="me-2">{item.code}</strong> {item.name}
-                  <span className={`badge text-bg-${s.variant} ms-auto me-3`}>{s.label}</span>
+                  <span className="flex-grow-1"><strong className="me-2">{item.code}</strong> {item.name}</span>
+                  <span className={`badge text-bg-${s.variant} me-3`}>{s.label}</span>
                 </button>
               </h2>
               <div className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}>

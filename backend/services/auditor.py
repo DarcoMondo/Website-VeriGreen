@@ -209,6 +209,7 @@ class AuditorService:
             "industry": industry,
         }
         if not self.carbon_api_key:
+            logger.info("CARBON_INTERFACE_API_KEY not set: grid emission factor skipped")
             return benchmark
         try:
             url = "https://www.carboninterface.com/api/v1/estimates"
@@ -227,6 +228,7 @@ class AuditorService:
                 "source": "Carbon Interface",
             }
         except Exception as e:
+            logger.warning("Carbon Interface failed: %s", e)
             benchmark["error"] = str(e)
         return benchmark
 
