@@ -1,345 +1,87 @@
-import { createContext, useState, useEffect, useCallback, useMemo } from 'react'
-import {
-  CognitoUser,
-  AuthenticationDetails,
-  CognitoUserSession,
-  CognitoIdToken,
-  CognitoAccessToken,
-  CognitoRefreshToken,
-} from 'amazon-cognito-identity-js'
-import { userPool, COGNITO_CLIENT_ID } from '../config/cognito'
-import { jwtDecode } from 'jwt-decode'
-import { calculateSecretHash, userFromIdTokenPayload } from '../utils/cognitoHelper'
-import {
-  isCognitoHostedUiConfigured,
-  startGoogleHostedUiSignIn,
-} from '../utils/cognitoHostedUi'
-import api from '../utils/axiosConfig'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { AuthenticationDetails, CognitoUser, CognitoUserAttribute } from 'amazon-cognito-identity-js'
+import { userPool } from '../config/cognito.js'
 
-export const AuthContext = createContext(null)
+// Amazon Cognito authentication (amazon-cognito-identity-js): registration, email
+// verification, login, password reset and session handling (tokens + refresh).
+const AuthContext = createContext(null)
+
+const cognitoUserFor = (email) => new CognitoUser({ Username: email.trim().toLowerCase(), Pool: userPool })
+
+// Wrap the SDK's callback style into Promises
+const call = (fn) => new Promise((resolve, reject) => fn((err, res) => (err ? reject(err) : resolve(res))))
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(null) // { email }
   const [loading, setLoading] = useState(true)
 
+  // Restore a previous session (tokens are kept in localStorage by the SDK)
   useEffect(() => {
-    // Check if user is already logged in
-    const checkAuth = async () => {
-      const cognitoUser = userPool.getCurrentUser()
-      if (cognitoUser) {
-        try {
-          cognitoUser.getSession((err, session) => {
-            if (err || !session.isValid()) {
-              setUser(null)
-              setLoading(false)
-              return
-            }
-            const idToken = session.getIdToken().getJwtToken()
-            const decoded = jwtDecode(idToken)
-            setUser(userFromIdTokenPayload(decoded))
-            setLoading(false)
-          })
-        } catch (error) {
-          setUser(null)
-          setLoading(false)
-        }
-      } else {
-        setLoading(false)
-      }
+    const current = userPool?.getCurrentUser()
+    if (!current) {
+      setLoading(false)
+      return
     }
-    checkAuth()
-  }, [])
-
-  const applyOAuthTokens = useCallback((tokens) => {
-    const idToken = tokens.id_token
-    const accessToken = tokens.access_token
-    const refreshToken = tokens.refresh_token
-    if (!idToken || !accessToken) {
-      return Promise.reject(new Error('Invalid sign-in response'))
-    }
-    const decoded = jwtDecode(idToken)
-    const username = decoded['cognito:username']
-    if (!username) {
-      return Promise.reject(new Error('Invalid account token'))
-    }
-
-    const session = new CognitoUserSession({
-      IdToken: new CognitoIdToken({ IdToken: idToken }),
-      AccessToken: new CognitoAccessToken({ AccessToken: accessToken }),
-      ...(refreshToken && {
-        RefreshToken: new CognitoRefreshToken(refreshToken),
-      }),
+    current.getSession((err, session) => {
+      if (!err && session?.isValid()) setUser({ email: session.getIdToken().payload.email })
+      setLoading(false)
     })
-
-    const cognitoUser = new CognitoUser({
-      Username: username,
-      Pool: userPool,
-    })
-    cognitoUser.setSignInUserSession(session)
-
-    setUser(userFromIdTokenPayload(decoded))
-    return Promise.resolve()
   }, [])
 
-  const signInWithGoogle = useCallback(async (options = {}) => {
-    if (!isCognitoHostedUiConfigured()) {
-      throw new Error('Google sign-in is not configured')
-    }
-    const postLoginPath = options.postLoginPath ?? '/upload'
-    await startGoogleHostedUiSignIn(postLoginPath)
-  }, [])
-
-  const hostedUiAvailable = useMemo(() => isCognitoHostedUiConfigured(), [])
-
-  const signIn = async (username, password) => {
-    try {
-      // Check if we need to calculate SECRET_HASH
-      // If CLIENT_SECRET is defined in config, calculate and add it
-      let secretHash = null
-      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
-      if (clientSecret) {
-        secretHash = await calculateSecretHash(
-          username,
-          COGNITO_CLIENT_ID,
-          clientSecret
-        )
-      }
-
-      const authenticationDetails = new AuthenticationDetails({
-        Username: username,
-        Password: password,
-        ...(secretHash && { SecretHash: secretHash })
-      })
-
-      const cognitoUser = new CognitoUser({
-        Username: username,
-        Pool: userPool
-      })
-
-      return new Promise((resolve, reject) => {
-        cognitoUser.authenticateUser(authenticationDetails, {
-          onSuccess: (result) => {
-            const idToken = result.getIdToken().getJwtToken()
-            const decoded = jwtDecode(idToken)
-            setUser(userFromIdTokenPayload(decoded))
-            resolve(result)
-          },
-          onFailure: (err) => {
-            reject(err)
-          }
-        })
-      })
-    } catch (error) {
-      return Promise.reject(error)
-    }
-  }
-
-  const signUp = async (email, password, attributes = {}) => {
-    try {
-      // Check if we need to calculate SECRET_HASH
-      let secretHash = null
-      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
-      if (clientSecret) {
-        secretHash = await calculateSecretHash(
-          email,
-          COGNITO_CLIENT_ID,
-          clientSecret
-        )
-      }
-
-      const attributeList = Object.keys(attributes).map(key => ({
-        Name: key,
-        Value: attributes[key]
-      }))
-
-      return new Promise((resolve, reject) => {
-        userPool.signUp(
-          email,
-          password,
-          attributeList,
-          null,
-          (err, result) => {
-            if (err) {
-              reject(err)
-              return
-            }
-            resolve(result)
-          },
-          secretHash ? { SecretHash: secretHash } : undefined
-        )
-      })
-    } catch (error) {
-      return Promise.reject(error)
-    }
-  }
-
-  const confirmSignUp = async (username, code) => {
-    try {
-      // Check if we need to calculate SECRET_HASH
-      let secretHash = null
-      const clientSecret = import.meta.env.VITE_COGNITO_CLIENT_SECRET
-      if (clientSecret) {
-        secretHash = await calculateSecretHash(
-          username,
-          COGNITO_CLIENT_ID,
-          clientSecret
-        )
-      }
-
-      const cognitoUser = new CognitoUser({
-        Username: username,
-        Pool: userPool
-      })
-
-      return new Promise((resolve, reject) => {
-        cognitoUser.confirmRegistration(
-          code,
-          true,
-          (err, result) => {
-            if (err) {
-              reject(err)
-              return
-            }
-            resolve(result)
-          },
-          secretHash ? { SecretHash: secretHash } : undefined
-        )
-      })
-    } catch (error) {
-      return Promise.reject(error)
-    }
-  }
-
-  const signOut = () => {
-    const cognitoUser = userPool.getCurrentUser()
-    if (cognitoUser) {
-      cognitoUser.signOut()
-    }
-    setUser(null)
-  }
-
-  const changePassword = (oldPassword, newPassword) => {
+  function signIn(email, password) {
+    const cognitoUser = cognitoUserFor(email)
+    const authenticationDetails = new AuthenticationDetails({ Username: email.trim().toLowerCase(), Password: password })
     return new Promise((resolve, reject) => {
-      const cognitoUser = userPool.getCurrentUser()
-      if (!cognitoUser) {
-        reject(new Error('User not authenticated'))
-        return
-      }
-
-      cognitoUser.getSession((err, session) => {
-        if (err || !session.isValid()) {
-          reject(new Error('Invalid session'))
-          return
-        }
-
-        cognitoUser.changePassword(oldPassword, newPassword, (err, result) => {
-          if (err) {
-            reject(err)
-            return
-          }
-          resolve(result)
-        })
-      })
-    })
-  }
-
-  /**
-   * Deletes DB data + Cognito user via backend AdminDeleteUser (no client OAuth admin scope).
-   * confirmationEmail must match the signed-in account email (case-insensitive).
-   */
-  const deleteAccount = async (confirmationEmail) => {
-    const cognitoUser = userPool.getCurrentUser()
-    if (!cognitoUser) {
-      throw new Error('User not authenticated')
-    }
-
-    const expectedRaw = (user?.email || user?.username || '').trim()
-    if (!expectedRaw) {
-      throw new Error('NO_ACCOUNT_EMAIL')
-    }
-    const expected = expectedRaw.toLowerCase()
-    const provided = (confirmationEmail || '').trim().toLowerCase()
-    if (provided !== expected) {
-      throw new Error('EMAIL_MISMATCH')
-    }
-
-    try {
-      await api.delete('/api/account', {
-        data: { confirmationEmail: confirmationEmail.trim() },
-      })
-    } catch (err) {
-      const code = err?.response?.data?.code
-      if (code === 'EMAIL_MISMATCH') throw new Error('EMAIL_MISMATCH')
-      if (code === 'NO_ACCOUNT_EMAIL') throw new Error('NO_ACCOUNT_EMAIL')
-      if (code === 'NO_COGNITO_USERNAME') throw new Error('NO_COGNITO_USERNAME')
-      if (code === 'ADMIN_DELETE_DISABLED') throw new Error('ADMIN_DELETE_DISABLED')
-      if (code === 'AWS_CREDENTIALS_MISSING') throw new Error('AWS_CREDENTIALS_MISSING')
-      if (code === 'COGNITO_DELETE_FAILED') throw new Error('COGNITO_DELETE_FAILED')
-      const msg = err?.response?.data?.error || err?.message || 'DELETE_FAILED'
-      throw new Error(msg)
-    }
-
-    cognitoUser.signOut()
-    setUser(null)
-  }
-
-  const forgotPassword = (username) => {
-    return new Promise((resolve, reject) => {
-      const cognitoUser = new CognitoUser({
-        Username: username,
-        Pool: userPool
-      })
-
-      cognitoUser.forgotPassword({
+      cognitoUser.authenticateUser(authenticationDetails, {
         onSuccess: (result) => {
-          resolve(result)
+          const idToken = result.getIdToken()
+          setUser({ email: idToken.payload.email })
+          resolve(idToken.getJwtToken())
         },
-        onFailure: (err) => {
-          reject(err)
-        }
+        onFailure: reject,
       })
     })
   }
 
-  const confirmPassword = (username, code, newPassword) => {
-    return new Promise((resolve, reject) => {
-      const cognitoUser = new CognitoUser({
-        Username: username,
-        Pool: userPool
-      })
+  function signUp(email, password) {
+    const attributes = [new CognitoUserAttribute({ Name: 'email', Value: email.trim().toLowerCase() })]
+    return call((cb) => userPool.signUp(email.trim().toLowerCase(), password, attributes, null, cb))
+  }
 
-      cognitoUser.confirmPassword(code, newPassword, {
-        onSuccess: () => {
-          resolve()
-        },
-        onFailure: (err) => {
-          reject(err)
-        }
-      })
+  const confirmSignUp = (email, code) => call((cb) => cognitoUserFor(email).confirmRegistration(code.trim(), true, cb))
+  const resendCode = (email) => call((cb) => cognitoUserFor(email).resendConfirmationCode(cb))
+
+  function forgotPassword(email) {
+    return new Promise((resolve, reject) => {
+      cognitoUserFor(email).forgotPassword({ onSuccess: resolve, onFailure: reject, inputVerificationCode: resolve })
     })
+  }
+
+  function confirmNewPassword(email, code, newPassword) {
+    return new Promise((resolve, reject) => {
+      cognitoUserFor(email).confirmPassword(code.trim(), newPassword, { onSuccess: resolve, onFailure: reject })
+    })
+  }
+
+  function signOut() {
+    userPool?.getCurrentUser()?.signOut()
+    setUser(null)
+  }
+
+  // Current ID token for API requests; getSession() refreshes it with the refresh token if expired
+  function getIdToken() {
+    const current = userPool?.getCurrentUser()
+    if (!current) return Promise.reject(new Error('Not signed in'))
+    return call((cb) => current.getSession(cb)).then((session) => session.getIdToken().getJwtToken())
   }
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        signIn,
-        signInWithGoogle,
-        applyOAuthTokens,
-        hostedUiAvailable,
-        signUp,
-        confirmSignUp,
-        signOut,
-        changePassword,
-        deleteAccount,
-        forgotPassword,
-        confirmPassword,
-        isAuthenticated: !!user
-      }}
+      value={{ user, loading, signIn, signUp, confirmSignUp, resendCode, forgotPassword, confirmNewPassword, signOut, getIdToken }}
     >
       {children}
     </AuthContext.Provider>
   )
 }
 
+export const useAuth = () => useContext(AuthContext)

@@ -1,152 +1,48 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom'
-import { useState, useEffect } from 'react'
-import LandingPage from './pages/LandingPage'
-import UploadPage from './pages/UploadPage'
-import ScanningPage from './pages/ScanningPage'
-import DashboardPage from './pages/DashboardPage'
-import AuditHistoryPage from './pages/AuditHistoryPage'
-import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
-import AuthCallbackPage from './pages/AuthCallbackPage'
-import AccountPage from './pages/AccountPage'
-import AboutPage from './pages/AboutPage'
-import ContactPage from './pages/ContactPage'
-import PrivacyPage from './pages/PrivacyPage'
-import TermsPage from './pages/TermsPage'
-import NotFoundPage from './pages/NotFoundPage'
-import { AuditContext } from './context/AuditContext'
-import { AuthProvider } from './context/AuthContext'
-import ProtectedRoute from './components/ProtectedRoute'
-import Navbar from './components/Navbar'
-import HistoryRedirect from './components/HistoryRedirect'
-import ProcessingRedirect from './components/ProcessingRedirect'
-import { ToastProvider } from './components/Toast'
+import { Leaf, Loader2, LogOut } from 'lucide-react'
+import { useAuth } from './context/AuthContext.jsx'
+import { useAudit } from './context/AuditContext.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import UploadPage from './pages/UploadPage.jsx'
+import ScanningPage from './pages/ScanningPage.jsx'
+import ResultsPage from './pages/ResultsPage.jsx'
 
-/**
- * Cognito often redirects to site root (e.g. https://xxx.cloudfront.net/?code=… or ?error=…).
- * Forward to /auth/callback so token exchange and error UI run inside the SPA (not Cognito’s static page).
- */
-function OAuthRootCatch() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  useEffect(() => {
-    if (location.pathname !== '/') return
-    const q = new URLSearchParams(location.search)
-    const hasOAuthReturn =
-      (q.get('code') && q.get('state')) || q.get('error')
-    if (hasOAuthReturn) {
-      navigate(`/auth/callback${location.search}`, { replace: true })
-    }
-  }, [location.pathname, location.search, navigate])
-  return null
-}
+export default function App() {
+  const { user, loading, signOut } = useAuth()
+  const { step, reset } = useAudit()
 
-function AppLayout() {
-  const location = useLocation()
-  // Hide the app Navbar on landing, login, and signup pages
-  const hideNavbar = ['/', '/login', '/signup', '/auth/callback', '/contact', '/about', '/privacy', '/terms'].includes(location.pathname)
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600" /></div>
+  }
+  if (!user) return <LoginPage />
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
-      {!hideNavbar && <Navbar />}
-      <Routes>
-        {/* Public routes */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/auth/callback" element={<AuthCallbackPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/terms" element={<TermsPage />} />
-        {/* Protected routes */}
-        <Route
-          path="/upload"
-          element={
-            <ProtectedRoute>
-              <UploadPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/scanning"
-          element={
-            <ProtectedRoute>
-              <ScanningPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/processing/:auditId"
-          element={
-            <ProtectedRoute>
-              <ProcessingRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/:auditId"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <AuditHistoryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/remediation"
-          element={
-            <ProtectedRoute>
-              <Navigate to="/dashboard" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/history"
-          element={
-            <ProtectedRoute>
-              <HistoryRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <AccountPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+          <button onClick={reset} className="flex items-center gap-2 font-bold text-slate-900">
+            <Leaf className="w-5 h-5 text-emerald-600" />
+            VeriGreen
+            <span className="badge bg-emerald-50 text-emerald-700 ml-1">demo</span>
+          </button>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-slate-500 hidden sm:block truncate">{user.email}</span>
+            <button onClick={() => { reset(); signOut() }} className="flex items-center gap-1 text-slate-600 hover:text-slate-900">
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+        {step === 'upload' && <UploadPage />}
+        {step === 'scanning' && <ScanningPage />}
+        {step === 'results' && <ResultsPage />}
+      </main>
+
+      <footer className="text-center text-xs text-slate-400 py-6 px-4">
+        Preliminary screening tool for demonstration purposes. Output is AI-generated and does not
+        constitute a compliance determination or legal advice.
+      </footer>
     </div>
   )
 }
-
-function App() {
-  const [auditData, setAuditData] = useState(null)
-  const [companyInfo, setCompanyInfo] = useState(null)
-  const [uploadData, setUploadData] = useState(null)
-
-  return (
-    <AuthProvider>
-      <ToastProvider>
-        <AuditContext.Provider value={{ auditData, setAuditData, companyInfo, setCompanyInfo, uploadData, setUploadData }}>
-          <Router>
-            <OAuthRootCatch />
-            <AppLayout />
-          </Router>
-        </AuditContext.Provider>
-      </ToastProvider>
-    </AuthProvider>
-  )
-}
-
-export default App

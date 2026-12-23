@@ -1,250 +1,100 @@
-import { AlertTriangle, CheckCircle, HelpCircle, ExternalLink, Newspaper, Globe, BarChart3 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { ExternalLink, Scale } from 'lucide-react'
+import { Disclaimer, Empty, UnverifiedQuote } from './ui.jsx'
 
-export default function EvidenceLocker({ evidence }) {
-  const { t } = useTranslation()
+const VERDICT = {
+  POTENTIAL_INCONSISTENCY: { label: 'Potential inconsistency', cls: 'bg-red-50 text-red-700' },
+  CONSISTENT_WITH: { label: 'Consistent with', cls: 'bg-emerald-50 text-emerald-700' },
+  REQUIRES_FURTHER_REVIEW: { label: 'Requires further review', cls: 'bg-amber-50 text-amber-700' },
+}
+const SOURCE_LABEL = { news: 'News', wikipedia: 'Wikipedia', carbon_benchmark: 'Carbon benchmark' }
 
-  // Handle both null/undefined and empty data
-  if (!evidence) {
-    return (
-      <div className="text-center py-8 text-slate-600">
-        <p>{t('evidenceLocker.noContext')}</p>
-      </div>
-    )
-  }
-
-  // If evidence is an array (legacy format), render array format
-  if (Array.isArray(evidence)) {
-    if (evidence.length === 0) {
-      return (
-        <div className="text-center py-8 text-slate-600">
-          <p>{t('evidenceLocker.noContext')}</p>
-        </div>
-      )
-    }
-
-    return (
-      <div className="space-y-4">
-        {evidence.map((item, index) => (
-          <EvidenceItem key={index} item={item} />
-        ))}
-      </div>
-    )
-  }
-
-  // Evidence is an object with { newsArticles, wikipedia, carbonBenchmark }
-  const newsArticles = evidence.newsArticles || []
-  const wikipedia = evidence.wikipedia || {}
-  const carbonBenchmark = evidence.carbonBenchmark || {}
-
-  const hasNews = newsArticles.length > 0
-  const hasWiki = wikipedia.summary || wikipedia.url
-  const hasBenchmark = carbonBenchmark.sector_average != null
-
-  if (!hasNews && !hasWiki && !hasBenchmark) {
-    return (
-      <div className="text-center py-8 text-slate-600">
-        <p>{t('evidenceLocker.noContext')}</p>
-      </div>
-    )
-  }
-
+function Sources({ sources }) {
+  const { news_articles: newsArticles = [], wikipedia = {}, carbon_benchmark: carbonBenchmark = {} } = sources || {}
   return (
-    <div className="space-y-6">
-      {/* News Articles Section */}
-      {hasNews && (
-        <div className="p-5 rounded-lg border-2 border-blue-200 bg-blue-50">
-          <div className="flex items-center gap-2 mb-4">
-            <Newspaper className="w-5 h-5 text-blue-600" />
-            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.recentNews')}</h4>
-            <span className="ml-auto px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-              {newsArticles.length} {newsArticles.length === 1 ? t('evidenceLocker.articlesFound') : t('evidenceLocker.articlesFound_other')}
-            </span>
-          </div>
-          <div className="space-y-3">
-            {newsArticles.map((article, idx) => (
-              <div key={idx} className="p-4 bg-white rounded-lg border border-slate-200">
-                <h5 className="font-medium text-slate-800 mb-1">
-                  {article.title || t('evidenceLocker.untitledArticle')}
-                </h5>
-                {article.description && (
-                  <p className="text-sm text-slate-600 mb-2">{article.description}</p>
-                )}
-                <div className="flex items-center gap-4 text-xs text-slate-500">
-                  {article.source?.name && (
-                    <span>{t('evidenceLocker.source')} {article.source.name}</span>
-                  )}
-                  {article.publishedAt && (
-                    <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
-                  )}
-                  {article.url && (
-                    <a
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      {t('evidenceLocker.readMore')}
-                    </a>
-                  )}
-                </div>
-              </div>
+    <div className="grid md:grid-cols-3 gap-3 text-sm">
+      <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div className="font-semibold text-slate-900 mb-2">News (NewsAPI)</div>
+        {newsArticles.length ? (
+          <ul className="space-y-2">
+            {newsArticles.map((a, i) => (
+              <li key={i}>
+                <a href={a.url} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline">{a.title}</a>
+                <div className="text-xs text-slate-500">{a.source} · {a.publishedAt?.slice(0, 10)}</div>
+              </li>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* Wikipedia Section */}
-      {hasWiki && (
-        <div className="p-5 rounded-lg border-2 border-indigo-200 bg-indigo-50">
-          <div className="flex items-center gap-2 mb-4">
-            <Globe className="w-5 h-5 text-indigo-600" />
-            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.wikipediaSummary')}</h4>
-          </div>
-          <div className="p-4 bg-white rounded-lg border border-slate-200">
-            {wikipedia.summary && (
-              <p className="text-sm text-slate-700 mb-3">{wikipedia.summary}</p>
+          </ul>
+        ) : <Empty>No articles (or NEWS_API_KEY not set).</Empty>}
+      </div>
+      <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div className="font-semibold text-slate-900 mb-2">Wikipedia</div>
+        {wikipedia.summary ? (
+          <>
+            <p className="text-slate-600 line-clamp-6">{wikipedia.summary}</p>
+            {wikipedia.url && <a href={wikipedia.url} target="_blank" rel="noreferrer" className="text-xs text-emerald-700 hover:underline">Open page</a>}
+          </>
+        ) : <Empty>No page found for this company name.</Empty>}
+      </div>
+      <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div className="font-semibold text-slate-900 mb-2">Carbon benchmark</div>
+        {carbonBenchmark.sector_average ? (
+          <>
+            <p className="text-slate-700">~{carbonBenchmark.sector_average} {carbonBenchmark.unit}</p>
+            <p className="text-xs text-slate-500">{carbonBenchmark.industry} · {carbonBenchmark.source}</p>
+            {carbonBenchmark.grid_factor ? (
+              <p className="text-xs text-slate-600 mt-2">
+                Grid factor: {carbonBenchmark.grid_factor.value} {carbonBenchmark.grid_factor.unit} (Carbon Interface)
+              </p>
+            ) : (
+              <p className="text-xs text-slate-400 mt-2">Carbon Interface: {carbonBenchmark.error ? 'request failed' : 'CARBON_INTERFACE_API_KEY not set'}</p>
             )}
-            {wikipedia.url && (
-              <a
-                href={wikipedia.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-700 font-medium"
-              >
-                <ExternalLink className="w-3 h-3" />
-                {t('evidenceLocker.viewFullWikipediaPage')}
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Carbon Benchmark Section */}
-      {hasBenchmark && (
-        <div className="p-5 rounded-lg border-2 border-emerald-200 bg-emerald-50">
-          <div className="flex items-center gap-2 mb-4">
-            <BarChart3 className="w-5 h-5 text-emerald-600" />
-            <h4 className="font-semibold text-slate-900">{t('evidenceLocker.carbonBenchmark')}</h4>
-          </div>
-          <div className="p-4 bg-white rounded-lg border border-slate-200">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.sectorAverage')}</p>
-                <p className="text-lg font-bold text-slate-900">
-                  {carbonBenchmark.sector_average} {carbonBenchmark.unit || 'tCO2e'}
-                </p>
-              </div>
-              {carbonBenchmark.industry && (
-                <div>
-                  <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.industry')}</p>
-                  <p className="text-sm text-slate-700">{carbonBenchmark.industry}</p>
-                </div>
-              )}
-              {carbonBenchmark.source && (
-                <div>
-                  <p className="text-xs font-medium text-slate-500 mb-1">{t('evidenceLocker.dataSource')}</p>
-                  <p className="text-sm text-slate-700">{carbonBenchmark.source}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        ) : <Empty>Not available.</Empty>}
+      </div>
     </div>
   )
 }
 
-// Sub-component for legacy array-based evidence items
-function EvidenceItem({ item }) {
-  const { t } = useTranslation()
-  const getVerdictIcon = (verdict) => {
-    const verdictUpper = verdict?.toUpperCase()
-    if (verdictUpper === 'POTENTIAL_INCONSISTENCY' || verdictUpper?.includes('INCONSISTENCY')) {
-      return <AlertTriangle className="w-5 h-5 text-red-600" />
-    } else if (verdictUpper === 'CONSISTENT_WITH' || verdictUpper?.includes('CONSISTENT')) {
-      return <CheckCircle className="w-5 h-5 text-emerald-600" />
-    } else {
-      return <HelpCircle className="w-5 h-5 text-yellow-600" />
-    }
-  }
-
-  const getVerdictColor = (verdict) => {
-    const verdictUpper = verdict?.toUpperCase()
-    if (verdictUpper === 'POTENTIAL_INCONSISTENCY' || verdictUpper?.includes('INCONSISTENCY')) {
-      return 'border-red-200 bg-red-50'
-    } else if (verdictUpper === 'CONSISTENT_WITH' || verdictUpper?.includes('CONSISTENT')) {
-      return 'border-emerald-200 bg-emerald-50'
-    } else {
-      return 'border-yellow-200 bg-yellow-50'
-    }
-  }
-
-  const formatVerdictLabel = (verdict) => {
-    const verdictUpper = verdict?.toUpperCase()
-    if (verdictUpper === 'POTENTIAL_INCONSISTENCY' || verdictUpper?.includes('INCONSISTENCY')) {
-      return t('evidenceLocker.potentialInconsistency')
-    } else if (verdictUpper === 'CONSISTENT_WITH' || verdictUpper?.includes('CONSISTENT')) {
-      return t('evidenceLocker.consistentWith')
-    } else {
-      return t('evidenceLocker.requiresFurtherReview')
-    }
-  }
-
+export default function EvidenceLocker({ items, sources }) {
   return (
-    <div className={`p-6 rounded-lg border-2 ${getVerdictColor(item.verdict)}`}>
-      <div className="flex items-start gap-3 mb-4">
-        {getVerdictIcon(item.verdict)}
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-medium ${
-                item.verdict?.toUpperCase() === 'POTENTIAL_INCONSISTENCY' || item.verdict?.toUpperCase()?.includes('INCONSISTENCY')
-                  ? 'bg-red-100 text-red-800'
-                  : item.verdict?.toUpperCase() === 'CONSISTENT_WITH' || item.verdict?.toUpperCase()?.includes('CONSISTENT')
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}
-            >
-              {formatVerdictLabel(item.verdict)}
-            </span>
-            <span className="text-xs text-slate-500">
-              {t('evidenceLocker.source')} {item.source || t('evidenceLocker.unknown')}
-            </span>
-          </div>
+    <div className="space-y-5">
+      <h3 className="section-title"><Scale className="w-5 h-5 text-emerald-600" /> Evidence Locker</h3>
+      {items.length ? (
+        <div className="space-y-3">
+          {items.map((it, i) => {
+            const v = VERDICT[it.verdict]
+            return (
+              <div key={i} className="border border-slate-200 rounded-lg overflow-hidden">
+                <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-50 border-b border-slate-200">
+                  <span className={`badge ${v.cls}`}>{v.label}</span>
+                  <span className="text-xs text-slate-500">source: {SOURCE_LABEL[it.source] || it.source}</span>
+                  {!it.verified && <UnverifiedQuote />}
+                </div>
+                <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-sm">
+                  <div className="p-3">
+                    <div className="text-xs font-semibold uppercase text-slate-500 mb-1">Corporate claim</div>
+                    <p className="text-slate-800 italic">“{it.corporateClaim}”</p>
+                  </div>
+                  <div className="p-3">
+                    <div className="text-xs font-semibold uppercase text-slate-500 mb-1">External contextual signal</div>
+                    <p className="text-slate-700">{it.externalFact}</p>
+                    {it.sourceUrl && (
+                      <a href={it.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline mt-1">
+                        <ExternalLink className="w-3 h-3" /> source
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
-      </div>
+      ) : <Empty>No claim could be meaningfully compared with the external sources.</Empty>}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-white rounded-lg border border-slate-200">
-          <h5 className="font-semibold text-slate-800 mb-2 text-sm">
-            {t('evidenceLocker.corporateClaim')}
-          </h5>
-          <p className="text-sm text-slate-700 italic">
-            &ldquo;{item.corporateClaim || t('common.notAvailable')}&rdquo;
-          </p>
-        </div>
-        <div className="p-4 bg-white rounded-lg border border-slate-200">
-          <h5 className="font-semibold text-slate-800 mb-2 text-sm">
-            {t('evidenceLocker.externalContextSignal')}
-          </h5>
-          <p className="text-sm text-slate-700 mb-2">
-            {item.externalFact || t('evidenceLocker.noExternalContextData')}
-          </p>
-          {item.sourceUrl && (
-            <a
-              href={item.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium"
-            >
-              <ExternalLink className="w-3 h-3" />
-              {t('evidenceLocker.viewSource')}
-            </a>
-          )}
-        </div>
+      <div>
+        <div className="text-xs font-semibold uppercase text-slate-500 mb-2">External sources used</div>
+        <Sources sources={sources} />
       </div>
+      <Disclaimer>External data is contextual only: it is used for consistency checks and does not constitute proof or a legal determination.</Disclaimer>
     </div>
   )
 }

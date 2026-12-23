@@ -1,118 +1,19 @@
+# docker compose up --build   ->   http://localhost:8080
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: verigreen-db
-    environment:
-      - POSTGRES_DB=verigreen
-      - POSTGRES_USER=scanner
-      - POSTGRES_PASSWORD=scanner_secret_2026
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks:
-      - verigreen-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U scanner -d verigreen"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    container_name: verigreen-redis
-    networks:
-      - verigreen-network
-    restart: unless-stopped
-
-  # Account deletion calls Cognito AdminDeleteUser via boto3. Inside Docker there is no instance profile unless
-  # you pass credentials. Add to your project .env (never commit real keys):
-  #   AWS_ACCESS_KEY_ID=...
-  #   AWS_SECRET_ACCESS_KEY=...
-  #   AWS_DEFAULT_REGION=eu-west-1   # same as COGNITO_REGION
-  # IAM user/role needs: cognito-idp:AdminDeleteUser on the User Pool ARN.
-  # On ECS/EC2 with task/instance role, omit keys and attach that policy to the role.
-
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: verigreen-backend
-    ports:
-      - "5001:5000"
-    env_file:
-      - .env
-    environment:
-      - FLASK_ENV=production
-      - FLASK_DEBUG=False
-      - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
-      - REDIS_URL=redis://redis:6379/0
-    volumes:
-      - uploads:/app/uploads
-      - /var/log:/var/log
-    networks:
-      - verigreen-network
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    restart: unless-stopped
-
-  # PDF audits run here — if this service is stopped, uploads stay "pending" until STUCK_PENDING_MINUTES, then fail on next history load.
-  worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: verigreen-worker
-    command: ["python", "worker.py"]
-    env_file:
-      - .env
-    environment:
-      - FLASK_ENV=production
-      - DATABASE_URL=postgresql://scanner:scanner_secret_2026@db:5432/verigreen
-      - REDIS_URL=redis://redis:6379/0
-      # Optional: GEMINI_HTTP_TIMEOUT_MS  GEMINI_MODEL  AUDIT_JOB_TIMEOUT  STUCK_*  PDF_*
-      # Output caps (raise only if JSON looks cut off; more output tokens = slightly higher cost):
-      #   GEMINI_MAX_OUTPUT_SINGLE=8192  GEMINI_MAX_OUTPUT_MERGE=8192  GEMINI_MAX_OUTPUT_CHUNK=3072
-    volumes:
-      - uploads:/app/uploads
-      - /var/log:/var/log
-    networks:
-      - verigreen-network
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    restart: unless-stopped
+    build: ./backend            # Flask + Gunicorn, Python 3.11
+    env_file: .env              # GOOGLE_API_KEY, COGNITO_*, optional NEWS_API_KEY / CARBON_INTERFACE_API_KEY
+    # no published port: only reachable by the frontend over the internal Docker network
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: ./frontend       # React (Vite) build served by nginx, which proxies /api to the backend
       args:
-        - VITE_API_URL=https://api.verigreen.ddns.net
-        - VITE_COGNITO_USER_POOL_ID=${VITE_COGNITO_USER_POOL_ID}
-        - VITE_COGNITO_CLIENT_ID=${VITE_COGNITO_CLIENT_ID}
-        - VITE_COGNITO_REGION=${VITE_COGNITO_REGION:-eu-west-1}
-        - VITE_COGNITO_DOMAIN=${VITE_COGNITO_DOMAIN}
-        - VITE_COGNITO_HOSTED_UI_ORIGIN=${VITE_COGNITO_HOSTED_UI_ORIGIN}
-        # Must match Cognito Allowed callback URLs exactly (e.g. CloudFront root with slash: https://xxxx.cloudfront.net/)
-        - VITE_COGNITO_REDIRECT_URI=${VITE_COGNITO_REDIRECT_URI}
-        - VITE_COGNITO_GOOGLE_PROVIDER=${VITE_COGNITO_GOOGLE_PROVIDER}
-    container_name: verigreen-frontend
+        COGNITO_REGION: ${COGNITO_REGION}
+        COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+        COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
     ports:
-      - "5173:5173"
-    networks:
-      - verigreen-network
+      - "8080:80"
     depends_on:
-      - backend
-    restart: unless-stopped
-
-volumes:
-  pgdata:
-  uploads:
-
-networks:
-  verigreen-network:
-    driver: bridge
+      backend:
+        condition: service_healthy   # wait for /api/health before serving

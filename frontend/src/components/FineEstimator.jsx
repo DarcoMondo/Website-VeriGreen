@@ -1,68 +1,42 @@
-import { AlertTriangle } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { Euro } from 'lucide-react'
+import { Disclaimer } from './ui.jsx'
 
-export default function FineEstimator({ turnover, riskData }) {
-  const { t, i18n } = useTranslation()
-  const maxFine = turnover * 0.05 // 5% of turnover per CSRD Article 51
-  const theoreticalMaximumExposure = maxFine * (riskData?.confidenceIndicator || 0.5)
+const LEVEL_WEIGHT = { high: 1, medium: 0.6, low: 0.25 }
+const eur = (n) => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat(i18n.language?.startsWith('it') ? 'it-IT' : 'en-EU', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  }
+// Theoretical maximum exposure under CSRD Article 51: 5% of annual turnover,
+// scaled by risk level and model confidence. Purely illustrative.
+export default function FineEstimator({ turnover, exposure }) {
+  const maxFine = turnover * 0.05
+  const weight = LEVEL_WEIGHT[exposure.level] ?? 0.6
+  const illustrative = maxFine * weight * exposure.confidence
+
+  const rows = [
+    ['Annual turnover', eur(turnover)],
+    ['Theoretical cap (5% of turnover)', eur(maxFine)],
+    [`Risk level weight (${exposure.level})`, `× ${weight}`],
+    ['Model confidence', `× ${exposure.confidence.toFixed(2)}`],
+  ]
 
   return (
     <div>
-      <h3 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-        <AlertTriangle className="w-5 h-5 text-red-600" />
-        {t('dashboard.illustrativeMaxExposure')}
-      </h3>
-      <div className="space-y-4">
-        <div className="p-6 bg-gradient-to-br from-red-50 to-red-100 rounded-lg border-2 border-red-200">
-          <div className="text-center">
-            <div className="text-4xl font-bold text-red-700 mb-2">
-              {formatCurrency(theoreticalMaximumExposure)}
-            </div>
-            <p className="text-sm text-red-600">
-              {t('dashboard.illustrativeMaxExposureNote')}
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">{t('dashboard.annualTurnover')}</span>
-            <span className="font-semibold text-slate-900">
-              {formatCurrency(turnover)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">{t('dashboard.maxFine')}</span>
-            <span className="font-semibold text-slate-900">
-              {formatCurrency(maxFine)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-700">{t('dashboard.confidenceIndicator')}</span>
-            <span className="font-semibold text-slate-900">
-              {((riskData?.confidenceIndicator || 0) * 100).toFixed(1)}%
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-xs text-yellow-800">
-            {t('dashboard.fineEstimatorNote')}
-          </p>
-        </div>
+      <h3 className="section-title"><Euro className="w-5 h-5 text-red-600" /> Fine Estimator</h3>
+      <div className="p-5 rounded-lg bg-red-50 border border-red-200 text-center mb-4">
+        <div className="text-3xl font-bold text-red-700">{eur(illustrative)}</div>
+        <div className="text-xs text-red-600 mt-1">illustrative exposure indicator</div>
       </div>
+      <dl className="space-y-1.5 text-sm mb-4">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between p-2 bg-slate-50 rounded">
+            <dt className="text-slate-600">{k}</dt>
+            <dd className="font-semibold text-slate-900 tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <Disclaimer>
+        For pre-audit purposes only. Actual penalties are set by national transposition laws and
+        enforcement authorities; this figure is not a prediction of any fine.
+      </Disclaimer>
     </div>
   )
 }
-
-
-
