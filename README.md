@@ -2,7 +2,7 @@
 
 ## Introduction
 
-**VeriGreen** is a web app that uses artificial intelligence to pre-audit a sustainability report before CSRD reporting. Upload a PDF and get a preliminary screening of ESRS disclosure gaps, greenwashing risk signals and suggested rewrites, so weak points can be fixed before the report is published. It is the companion demo for the Medium article *"I Built an AI Pre-Audit Tool to Spot Greenwashing Risks Before CSRD Reporting"*.
+**VeriGreen** is a web app that uses artificial intelligence to pre-audit a sustainability report before CSRD reporting. Upload a PDF and get a preliminary screening of ESRS disclosure gaps, greenwashing risk signals and suggested rewrites, so weak points can be fixed before the report is published.
 
 ## Description
 
