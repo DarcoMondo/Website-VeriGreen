@@ -42,6 +42,10 @@ Every quote the model returns is checked against the PDF text, and anything not 
 - **[Google Gemini](https://ai.google.dev/)**: AI model (Gemini 3.5 Flash) that analyses the report and returns structured JSON
 - **[NewsAPI](https://newsapi.org/)**, **[Wikipedia](https://www.wikipedia.org/)** and **[Carbon Interface](https://www.carboninterface.com/)**: External context for the Evidence Locker (NewsAPI and Carbon Interface are optional)
 
+<div align="left">
+  <img src="docs/img/verigreen-data-flow.png" alt="verigreen data flow" width="700"/>
+</div>
+
 ## Getting started
 
 Create a Cognito user pool in the AWS console first: choose *Single-page application*, use *Email* to sign in, and keep an app client with no client secret that allows `ALLOW_USER_SRP_AUTH`.
